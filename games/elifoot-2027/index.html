@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elifoot 2027 Manager — PT-PT</title>
+  <style>
+    :root {
+      --bg: #07110e;
+      --panel: #0e1d18;
+      --panel-2: #142922;
+      --border: #1f4437;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --gold: #facc15;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --cyan: #38bdf8;
+      --text: #ecfdf5;
+      --muted: #94b8aa;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #0e2820 0%, var(--bg) 72%);
+      color: var(--text);
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #0b221a 0%, #103326 50%, #0b221a 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: var(--emerald);
+      color: #04130d;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.06em;
+      font-size: 13px;
+    }
+    .brand-title { font-size: 16px; font-weight: 900; letter-spacing: 0.04em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .kpi {
+      background: rgba(6, 15, 11, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-width: 96px;
+    }
+    .kpi-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-val { font-size: 13px; font-weight: 800; color: var(--emerald-bright); margin-top: 2px; }
+    .kpi-val.gold { color: var(--gold); }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.14s, border-color 0.14s, transform 0.07s;
+    }
+    button:hover { border-color: var(--emerald-bright); background: #19382d; }
+    button:active { transform: scale(0.97); }
+    button.active {
+      background: var(--emerald);
+      color: #04130d;
+      border-color: var(--emerald-bright);
+    }
+    button.primary {
+      background: var(--gold);
+      color: #141103;
+      border-color: #fde047;
+      font-weight: 900;
+    }
+    button.danger {
+      background: rgba(244, 63, 94, 0.18);
+      border-color: var(--rose);
+      color: #fecdd3;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-title { font-size: 14px; font-weight: 900; color: var(--emerald-bright); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+
+    .club-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .club-tile {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .club-tile:hover { border-color: var(--gold); transform: translateY(-1px); }
+    .club-swatch {
+      width: 14px; height: 14px; border-radius: 999px; display: inline-block;
+      border: 1px solid rgba(255,255,255,0.45); vertical-align: middle; margin-right: 6px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: left;
+    }
+    th { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr.user-row { background: rgba(16, 185, 129, 0.14); font-weight: 700; }
+    tr.drag-over { outline: 2px dashed var(--gold); }
+
+    .pos-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.1);
+    }
+    .pos-GR { background: rgba(250, 204, 21, 0.22); color: #fde047; }
+    .pos-DEF { background: rgba(56, 189, 248, 0.22); color: #7dd3fc; }
+    .pos-MED { background: rgba(52, 211, 153, 0.22); color: #6ee7b7; }
+    .pos-AV { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+
+    .pitch-box {
+      background: repeating-linear-gradient(
+        90deg,
+        #0c3b28 0px, #0c3b28 48px,
+        #0f4730 48px, #0f4730 96px
+      );
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 290px;
+      display: grid;
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      position: relative;
+    }
+    .pitch-line {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .shirt {
+      background: rgba(7, 17, 14, 0.88);
+      border: 1px solid var(--emerald-bright);
+      border-radius: 8px;
+      padding: 6px 8px;
+      min-width: 96px;
+      text-align: center;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .shirt:hover { border-color: var(--gold); }
+
+    .scoreboard {
+      background: #060f0b;
+      border: 1px solid var(--emerald);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+    .score-num { font-size: 38px; font-weight: 900; color: var(--gold); letter-spacing: 6px; }
+    .clock-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--emerald-bright);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .ticker {
+      max-height: 270px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .ticker-item {
+      background: var(--panel-2);
+      border-left: 3px solid var(--emerald);
+      padding: 7px 10px;
+      border-radius: 6px;
+    }
+    .ticker-item.goal { border-left-color: var(--gold); background: rgba(250, 204, 21, 0.12); }
+    .ticker-item.card { border-left-color: var(--rose); }
+
+    textarea.json-box {
+      width: 100%;
+      min-height: 240px;
+      background: #050c09;
+      color: #a7f3d0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 11px;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #071b14;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      z-index: 99;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+    .muted { color: var(--muted); font-size: 11px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">ELIFOOT 2027</div>
+        <div>
+          <div class="brand-title" id="topClubName">Seleciona um Clube</div>
+          <div class="brand-sub" id="topSeasonInfo">Época 2026/27 · Jornada 1</div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi"><div class="kpi-lbl">Orçamento</div><div class="kpi-val gold" id="kpiBudget">€0M</div></div>
+        <div class="kpi"><div class="kpi-lbl">Salários/Sem</div><div class="kpi-val" id="kpiWage">€0k</div></div>
+        <div class="kpi"><div class="kpi-lbl">Moral</div><div class="kpi-val" id="kpiMorale">85%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Lugar</div><div class="kpi-val" id="kpiPos">-</div></div>
+      </div>
+
+      <div class="nav-tabs" id="navTabs">
+        <button data-tab="clubs" class="active">Clubes</button>
+        <button data-tab="squad">Plantel & Tática</button>
+        <button data-tab="match">Jogo ao Vivo</button>
+        <button data-tab="standings">Classificação</button>
+        <button data-tab="market">Mercado</button>
+        <button data-tab="finances">Finanças & Treino</button>
+        <button data-tab="io">Guardar / JSON</button>
+      </div>
+    </header>
+
+    <main id="viewContainer"></main>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'elifoot_2027_save_v1';
+
+      const FORMATIONS = {
+        '4-3-3': { GR: 1, DEF: 4, MED: 3, AV: 3 },
+        '4-4-2': { GR: 1, DEF: 4, MED: 4, AV: 2 },
+        '3-5-2': { GR: 1, DEF: 3, MED: 5, AV: 2 },
+        '4-2-3-1': { GR: 1, DEF: 4, MED: 5, AV: 1 }
+      };
+
+      const SEED_CLUBS = [
+        {
+          id: 'benfica', name: 'SL Benfica', league: 'Liga Portugal', color: '#e11d48', budget: 95,
+          players: [
+            p('Trubin', 'GR', 85, 25), p('Tomás Araújo', 'DEF', 83, 24), p('António Silva', 'DEF', 82, 23),
+            p('Samuel Dahl', 'DEF', 80, 23), p('Alexander Bah', 'DEF', 80, 29), p('Fredrik Aursnes', 'MED', 84, 31),
+            p('Georgiy Sudakov', 'MED', 83, 24), p('Enzo Barrenechea', 'MED', 81, 25), p('Rafa Silva', 'AV', 83, 33),
+            p('Vangelis Pavlidis', 'AV', 84, 28), p('Jhon Durán', 'AV', 82, 23), p('Soares Conceição', 'GR', 75, 22),
+            p('Leandro Barreiro', 'MED', 78, 27), p('Gianluca Prestianni', 'AV', 78, 21), p('Henrique Araújo', 'AV', 76, 25)
+          ]
+        },
+        {
+          id: 'sporting', name: 'Sporting CP', league: 'Liga Portugal', color: '#16a34a', budget: 92,
+          players: [
+            p('Rui Silva', 'GR', 83, 32), p('Gonçalo Inácio', 'DEF', 84, 25), p('Zeno Debast', 'DEF', 82, 23),
+            p('Iván Fresneda', 'DEF', 79, 22), p('Maxi Araújo', 'DEF', 80, 27), p('Morten Hjulmand', 'MED', 85, 27),
+            p('Pedro Gonçalves', 'MED', 84, 28), p('Geny Catamo', 'MED', 81, 26), p('Francisco Trincão', 'AV', 83, 27),
+            p('Fotis Ioannidis', 'AV', 82, 27), p('Luis Suárez', 'AV', 81, 29), p('João Virgínia', 'GR', 75, 27),
+            p('Matheus Reis', 'DEF', 77, 32), p('Daniel Bragança', 'MED', 79, 27), p('Rodrigo Ribeiro', 'AV', 75, 21)
+          ]
+        },
+        {
+          id: 'porto', name: 'FC Porto', league: 'Liga Portugal', color: '#2563eb', budget: 88,
+          players: [
+            p('Diogo Costa', 'GR', 86, 27), p('Jakub Kiwior', 'DEF', 82, 27), p('Jan Bednarek', 'DEF', 80, 30),
+            p('Martim Fernandes', 'DEF', 79, 21), p('Alberto Costa', 'DEF', 78, 23), p('Alan Varela', 'MED', 83, 25),
+            p('Gabri Veiga', 'MED', 83, 24), p('Victor Froholdt', 'MED', 80, 21), p('Pepê', 'AV', 82, 29),
+            p('Samu Aghehowa', 'AV', 84, 22), p('Borja Sainz', 'AV', 80, 25), p('Cláudio Ramos', 'GR', 76, 35),
+            p('Stephen Eustáquio', 'MED', 78, 30), p('Rodrigo Mora', 'MED', 79, 19), p('Deniz Gül', 'AV', 75, 22)
+          ]
+        },
+        {
+          id: 'braga', name: 'SC Braga', league: 'Liga Portugal', color: '#dc2626', budget: 44,
+          players: [
+            p('Matheus Lima', 'GR', 79, 26), p('Sikou Niakaté', 'DEF', 78, 27), p('Paulo Oliveira', 'DEF', 77, 34),
+            p('João Moutinho', 'MED', 79, 40), p('Vítor Carvalho', 'MED', 77, 29), p('Rodrigo Zalazar', 'MED', 80, 27),
+            p('Ricardo Horta', 'AV', 82, 32), p('Bruma', 'AV', 80, 32), p('Amine El Ouazzani', 'AV', 77, 25),
+            p('Fran Navarro', 'AV', 77, 28), p('Hornicek', 'GR', 74, 24), p('Gharbi', 'MED', 76, 22)
+          ]
+        },
+        {
+          id: 'vitoria', name: 'Vitória SC', league: 'Liga Portugal', color: '#f8fafc', budget: 26,
+          players: [
+            p('Bruno Varela', 'GR', 77, 32), p('Jorge Fernandes', 'DEF', 75, 29), p('Tomás Ribeiro', 'DEF', 75, 27),
+            p('Tiago Silva', 'MED', 78, 33), p('Tomás Händel', 'MED', 78, 26), p('João Mendes', 'MED', 76, 26),
+            p('Nélson Oliveira', 'AV', 76, 35), p('Gustavo Silva', 'AV', 75, 27), p('Kaio César', 'AV', 75, 22),
+            p('Charles', 'GR', 72, 30), p('Mikel Villanueva', 'DEF', 74, 33), p('Samu', 'MED', 74, 30)
+          ]
+        },
+        {
+          id: 'famalicao', name: 'FC Famalicão', league: 'Liga Portugal', color: '#0ea5e9', budget: 18,
+          players: [
+            p('Luiz Júnior', 'GR', 75, 25), p('Riccieli', 'DEF', 74, 28), p('Justin de Haas', 'DEF', 74, 26),
+            p('Mirko Topic', 'MED', 74, 25), p('Gustavo Sá', 'MED', 77, 22), p('Oscar Aranda', 'AV', 75, 24),
+            p('Sorriso', 'AV', 74, 25), p('Gil Dias', 'AV', 73, 30), p('Zlobin', 'GR', 71, 29),
+            p('Enea Mihaj', 'DEF', 72, 28), p('Mathias de Amorim', 'MED', 72, 22)
+          ]
+        },
+        {
+          id: 'gil', name: 'Gil Vicente FC', league: 'Liga Portugal', color: '#ef4444', budget: 15,
+          players: [
+            p('Andrew', 'GR', 74, 25), p('Rúben Fernandes', 'DEF', 72, 39), p('Zé Carlos', 'DEF', 73, 25),
+            p('Facundo Cáseres', 'MED', 73, 25), p('Kanya Fujimoto', 'MED', 75, 27), p('Félix Correia', 'AV', 75, 25),
+            p('Depú', 'AV', 72, 26), p('Sandro Cruz', 'DEF', 72, 25), p('Brian Araújo', 'GR', 69, 25),
+            p('Jordi Mboula', 'AV', 72, 27), p('Murilo', 'AV', 71, 30)
+          ]
+        },
+        {
+          id: 'estoril', name: 'Estoril Praia', league: 'Liga Portugal', color: '#eab308', budget: 14,
+          players: [
+            p('Joel Robles', 'GR', 73, 36), p('Pedro Álvaro', 'DEF', 73, 26), p('Boma', 'DEF', 72, 24),
+            p('Jandro Orellana', 'MED', 74, 26), p('Yan Maranhão', 'AV', 73, 28), p('Alejandro Marqués', 'AV', 74, 26),
+            p('Wagner Pina', 'DEF', 73, 24), p('Jordan Holsgrove', 'MED', 73, 27), p('Dani Figueira', 'GR', 70, 28),
+            p('Rafik Guitane', 'AV', 72, 27), p('Vinícius Zanocelo', 'MED', 72, 25)
+          ]
+        },
+        {
+          id: 'rioave', name: 'Rio Ave FC', league: 'Liga Portugal', color: '#22c55e', budget: 14,
+          players: [
+            p('Cezary Miszta', 'GR', 73, 24), p('Aderllan Santos', 'DEF', 73, 37), p('Panzo', 'DEF', 72, 26),
+            p('Brandon Aguilera', 'MED', 74, 23), p('João Novais', 'MED', 73, 33), p('Clayton', 'AV', 75, 27),
+            p('Kiko Bondoso', 'AV', 73, 31), p('Omar Richards', 'DEF', 72, 28), p('Jhonatan', 'GR', 70, 35),
+            p('Pohlmann', 'MED', 72, 25), p('André Luiz', 'AV', 72, 24)
+          ]
+        },
+        {
+          id: 'casapia', name: 'Casa Pia AC', league: 'Liga Portugal', color: '#111827', budget: 13,
+          players: [
+            p('Patrick Sequeira', 'GR', 74, 27), p('José Fonte', 'DEF', 73, 43), p('Duarte Goulart', 'DEF', 72, 25),
+            p('Rafael Brito', 'MED', 73, 24), p('Larrazabal', 'DEF', 72, 28), p('Cassiano', 'AV', 73, 36),
+            p('Nuno Moreira', 'AV', 74, 27), p('Max Svensson', 'AV', 72, 25), p('Ricardo Batista', 'GR', 70, 39),
+            p('Telasco Segovia', 'MED', 72, 23), p('Kiki Silva', 'DEF', 71, 27)
+          ]
+        },
+        {
+          id: 'realmadrid', name: 'Real Madrid', league: 'Europa Elite', color: '#f1f5f9', budget: 240,
+          players: [
+            p('Thibaut Courtois', 'GR', 90, 34), p('Antonio Rüdiger', 'DEF', 87, 33), p('Éder Militão', 'DEF', 86, 28),
+            p('Trent Alexander-Arnold', 'DEF', 86, 28), p('Álvaro Carreras', 'DEF', 82, 23), p('Federico Valverde', 'MED', 89, 28),
+            p('Jude Bellingham', 'MED', 90, 23), p('Aurélien Tchouaméni', 'MED', 86, 26), p('Vinícius Júnior', 'AV', 91, 26),
+            p('Kylian Mbappé', 'AV', 92, 28), p('Rodrygo', 'AV', 87, 25), p('Andriy Lunin', 'GR', 82, 27)
+          ]
+        },
+        {
+          id: 'barcelona', name: 'FC Barcelona', league: 'Europa Elite', color: '#991b1b', budget: 210,
+          players: [
+            p('Joan García', 'GR', 85, 25), p('Pau Cubarsí', 'DEF', 85, 19), p('Ronald Araújo', 'DEF', 86, 27),
+            p('Jules Koundé', 'DEF', 86, 28), p('Alejandro Balde', 'DEF', 84, 23), p('Pedri', 'MED', 89, 24),
+            p('Gavi', 'MED', 85, 22), p('Dani Olmo', 'MED', 86, 28), p('Lamine Yamal', 'AV', 90, 19),
+            p('Robert Lewandowski', 'AV', 87, 38), p('Raphinha', 'AV', 88, 30), p('Wojciech Szczęsny', 'GR', 81, 36)
+          ]
+        },
+        {
+          id: 'arsenal', name: 'Arsenal FC', league: 'Europa Elite', color: '#dc2626', budget: 195,
+          players: [
+            p('David Raya', 'GR', 86, 31), p('William Saliba', 'DEF', 88, 25), p('Gabriel Magalhães', 'DEF', 87, 29),
+            p('Jurriën Timber', 'DEF', 83, 25), p('Riccardo Calafiori', 'DEF', 82, 24), p('Martin Ødegaard', 'MED', 89, 28),
+            p('Declan Rice', 'MED', 88, 27), p('Mikel Merino', 'MED', 83, 30), p('Bukayo Saka', 'AV', 89, 25),
+            p('Viktor Gyökeres', 'AV', 87, 28), p('Gabriel Martinelli', 'AV', 83, 25), p('Neto', 'GR', 79, 37)
+          ]
+        },
+        {
+          id: 'mancity', name: 'Manchester City', league: 'Europa Elite', color: '#38bdf8', budget: 230,
+          players: [
+            p('Ederson', 'GR', 88, 33), p('Rúben Dias', 'DEF', 88, 29), p('Josko Gvardiol', 'DEF', 86, 24),
+            p('Rico Lewis', 'DEF', 81, 22), p('Rodri', 'MED', 91, 30), p('Phil Foden', 'MED', 88, 26),
+            p('Omar Marmoush', 'MED', 85, 27), p('Mateo Kovačić', 'MED', 83, 32), p('Jérémy Doku', 'AV', 83, 24),
+            p('Erling Haaland', 'AV', 91, 26), p('Savinho', 'AV', 82, 22), p('Stefan Ortega', 'GR', 81, 34)
+          ]
+        },
+        {
+          id: 'liverpool', name: 'Liverpool FC', league: 'Europa Elite', color: '#b91c1c', budget: 205,
+          players: [
+            p('Alisson Becker', 'GR', 89, 34), p('Virgil van Dijk', 'DEF', 89, 35), p('Ibrahima Konaté', 'DEF', 85, 27),
+            p('Conor Bradley', 'DEF', 80, 23), p('Milos Kerkez', 'DEF', 82, 23), p('Alexis Mac Allister', 'MED', 87, 28),
+            p('Ryan Gravenberch', 'MED', 85, 24), p('Dominik Szoboszlai', 'MED', 85, 26), p('Mohamed Salah', 'AV', 90, 34),
+            p('Alexander Isak', 'AV', 88, 27), p('Luis Díaz', 'AV', 85, 29), p('Giorgi Mamardashvili', 'GR', 83, 26)
+          ]
+        },
+        {
+          id: 'inter', name: 'Inter Milan', league: 'Europa Elite', color: '#1d4ed8', budget: 165,
+          players: [
+            p('Yann Sommer', 'GR', 85, 38), p('Alessandro Bastoni', 'DEF', 88, 27), p('Benjamin Pavard', 'DEF', 84, 30),
+            p('Federico Dimarco', 'DEF', 86, 29), p('Denzel Dumfries', 'DEF', 83, 30), p('Nicolò Barella', 'MED', 88, 29),
+            p('Hakan Çalhanoğlu', 'MED', 86, 32), p('Henrikh Mkhitaryan', 'MED', 82, 37), p('Lautaro Martínez', 'AV', 89, 29),
+            p('Marcus Thuram', 'AV', 86, 29), p('Davide Frattesi', 'MED', 82, 27), p('Josep Martínez', 'GR', 79, 28)
+          ]
+        },
+        {
+          id: 'milan', name: 'AC Milan', league: 'Europa Elite', color: '#e11d48', budget: 155,
+          players: [
+            p('Mike Maignan', 'GR', 87, 31), p('Fikayo Tomori', 'DEF', 83, 29), p('Strahinja Pavlović', 'DEF', 81, 25),
+            p('Theo Hernández', 'DEF', 86, 29), p('Tijjani Reijnders', 'MED', 85, 28), p('Youssouf Fofana', 'MED', 82, 27),
+            p('Christian Pulisic', 'AV', 85, 28), p('Rafael Leão', 'AV', 86, 27), p('Santiago Giménez', 'AV', 82, 25),
+            p('Samuel Chukwueze', 'AV', 80, 27), p('Malick Thiaw', 'DEF', 80, 25), p('Sportiello', 'GR', 76, 34)
+          ]
+        },
+        {
+          id: 'juventus', name: 'Juventus FC', league: 'Europa Elite', color: '#cbd5e1', budget: 150,
+          players: [
+            p('Michele Di Gregorio', 'GR', 83, 29), p('Gleison Bremer', 'DEF', 86, 29), p('Pierre Kalulu', 'DEF', 81, 26),
+            p('Andrea Cambiaso', 'DEF', 82, 26), p('Khéphren Thuram', 'MED', 82, 25), p('Teun Koopmeiners', 'MED', 84, 28),
+            p('Kenan Yıldız', 'AV', 83, 21), p('Francisco Conceição', 'AV', 82, 24), p('Dušan Vlahović', 'AV', 84, 26),
+            p('Nicolò Savona', 'DEF', 77, 23), p('Douglas Luiz', 'MED', 82, 28), p('Mattia Perin', 'GR', 78, 34)
+          ]
+        }
+      ];
+
+      function p(name, pos, ovr, age) {
+        return {
+          id: `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}_${Math.random().toString(36).slice(2, 6)}`,
+          name, pos, ovr, age,
+          fitness: 100,
+          morale: 85,
+          goals: 0,
+          wage: Math.round(ovr * 1.4 - 45)
+        };
+      }
+
+      function playerValue(pl) {
+        return Math.max(2, Math.round((pl.ovr - 62) * (pl.ovr - 62) * 0.14 + (32 - Math.min(34, pl.age)) * 0.6));
+      }
+
+      let state = null;
+      let activeTab = 'clubs';
+      let selectedPlayerId = null;
+      let matchTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function buildSchedule(clubs) {
+        const list = clubs.map(c => c.id);
+        if (list.length % 2 === 1) list.push('BYE');
+        const n = list.length;
+        const rounds = [];
+        const arr = [...list];
+        for (let r = 0; r < n - 1; r++) {
+          const matches = [];
+          for (let i = 0; i < n / 2; i++) {
+            const h = arr[i];
+            const a = arr[n - 1 - i];
+            if (h !== 'BYE' && a !== 'BYE') {
+              matches.push(r % 2 === 0 ? { home: h, away: a } : { home: a, away: h });
+            }
+          }
+          rounds.push(matches);
+          const fixed = arr.shift();
+          arr.splice(1, 0, arr.pop());
+          arr.unshift(fixed);
+        }
+        // Segunda volta
+        const secondHalf = rounds.map(ms => ms.map(m => ({ home: m.away, away: m.home })));
+        return [...rounds, ...secondHalf];
+      }
+
+      function initNewSeason(userClubId = 'benfica') {
+        const clubs = JSON.parse(JSON.stringify(SEED_CLUBS)).map(c => ({
+          ...c,
+          formation: '4-3-3',
+          mentality: 'Equilibrada',
+          starters: c.players.slice(0, 11).map(pl => pl.id),
+          trainingFocus: 'Físico',
+          academyLevel: 1,
+          stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
+        }));
+
+        state = {
+          season: '2026/27',
+          round: 0,
+          userClubId,
+          clubs,
+          schedule: buildSchedule(clubs),
+          freeAgents: [
+            p('Marco Verratti', 'MED', 82, 34),
+            p('Mats Hummels', 'DEF', 81, 38),
+            p('Memphis Depay', 'AV', 81, 33),
+            p('Keylor Navas', 'GR', 79, 40),
+            p('Renato Sanches', 'MED', 78, 29),
+            p('Gonçalo Guedes', 'AV', 78, 30)
+          ],
+          liveMatch: null
+        };
+        normalizeStarters(getUserClub());
+        saveToStorage(true);
+      }
+
+      function getClub(id) {
+        return state.clubs.find(c => c.id === id);
+      }
+      function getUserClub() {
+        return getClub(state.userClubId) || state.clubs[0];
+      }
+
+      function normalizeStarters(club) {
+        const validIds = new Set(club.players.map(pl => pl.id));
+        club.starters = (club.starters || []).filter(id => validIds.has(id));
+        for (const pl of club.players) {
+          if (club.starters.length >= 11) break;
+          if (!club.starters.includes(pl.id)) club.starters.push(pl.id);
+        }
+        club.starters = club.starters.slice(0, 11);
+      }
+
+      function autoPickXI(club) {
+        const req = FORMATIONS[club.formation] || FORMATIONS['4-3-3'];
+        const pool = [...club.players].sort((a, b) => (b.ovr * b.fitness) - (a.ovr * a.fitness));
+        const picked = [];
+        ['GR', 'DEF', 'MED', 'AV'].forEach(pos => {
+          const need = req[pos] || 0;
+          const matches = pool.filter(pl => pl.pos === pos && !picked.includes(pl.id));
+          for (let i = 0; i < need && i < matches.length; i++) picked.push(matches[i].id);
+        });
+        for (const pl of pool) {
+          if (picked.length >= 11) break;
+          if (!picked.includes(pl.id)) picked.push(pl.id);
+        }
+        club.starters = picked.slice(0, 11);
+      }
+
+      function clubRating(club) {
+        const xi = club.players.filter(pl => club.starters.includes(pl.id));
+        const list = xi.length ? xi : club.players.slice(0, 11);
+        const avg = list.reduce((s, pl) => s + pl.ovr * (0.65 + 0.35 * (pl.fitness / 100)), 0) / list.length;
+        const mod = club.mentality === 'Ofensiva' ? 1.5 : club.mentality === 'Defensiva' ? -0.5 : 0.5;
+        return Math.round(avg + mod);
+      }
+
+      function weeklyWages(club) {
+        return club.players.reduce((s, pl) => s + pl.wage, 0);
+      }
+
+      function saveToStorage(silent = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (!silent) showToast('Progresso guardado em localStorage.');
+        } catch (_) {
+          if (!silent) showToast('Falha ao guardar.');
+        }
+      }
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.clubs)) return false;
+          state = parsed;
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      // =====================================================================
+      // SIMULADOR DE JOGO AO VIVO
+      // =====================================================================
+      function prepareRoundMatch() {
+        const roundMatches = state.schedule[state.round % state.schedule.length] || [];
+        const userMatch = roundMatches.find(m => m.home === state.userClubId || m.away === state.userClubId)
+          || { home: state.userClubId, away: state.clubs.find(c => c.id !== state.userClubId).id };
+
+        state.liveMatch = {
+          roundIndex: state.round,
+          homeId: userMatch.home,
+          awayId: userMatch.away,
+          homeGoals: 0,
+          awayGoals: 0,
+          minute: 0,
+          speed: 1,
+          paused: false,
+          finished: false,
+          subsUsed: 0,
+          events: [
+            { min: 0, text: `Apito inicial! ${getClub(userMatch.home).name} vs ${getClub(userMatch.away).name}.`, type: 'info' }
+          ]
+        };
+      }
+
+      function startMatchLoop() {
+        stopMatchLoop();
+        matchTimer = setInterval(() => {
+          const lm = state.liveMatch;
+          if (!lm || lm.paused || lm.finished || activeTab !== 'match') return;
+
+          lm.minute += 1;
+          const hClub = getClub(lm.homeId);
+          const aClub = getClub(lm.awayId);
+          const hRate = clubRating(hClub) + (hClub.mentality === 'Ofensiva' ? 4 : hClub.mentality === 'Defensiva' ? -2 : 0) + 2;
+          const aRate = clubRating(aClub) + (aClub.mentality === 'Ofensiva' ? 4 : aClub.mentality === 'Defensiva' ? -2 : 0);
+
+          const chance = 0.048;
+          if (Math.random() < chance) {
+            const diff = (hRate - aRate) * 0.018;
+            const homeScores = Math.random() < 0.5 + diff;
+            const scorerClub = homeScores ? hClub : aClub;
+            const xi = scorerClub.players.filter(pl => scorerClub.starters.includes(pl.id));
+            const weights = xi.map(pl => pl.pos === 'AV' ? 5 : pl.pos === 'MED' ? 3 : pl.pos === 'DEF' ? 1 : 0.2);
+            const scorer = pickWeighted(xi, weights) || scorerClub.players[0];
+            scorer.goals++;
+
+            if (homeScores) lm.homeGoals++;
+            else lm.awayGoals++;
+
+            lm.events.unshift({
+              min: lm.minute,
+              text: `GOLO! ${scorer.name} (${scorerClub.name}) faz o ${lm.homeGoals}-${lm.awayGoals}!`,
+              type: 'goal'
+            });
+          } else if (Math.random() < 0.015) {
+            const cClub = Math.random() < 0.5 ? hClub : aClub;
+            const xi = cClub.players.filter(pl => cClub.starters.includes(pl.id));
+            const pl = xi[Math.floor(Math.random() * xi.length)] || cClub.players[0];
+            lm.events.unshift({ min: lm.minute, text: `Cartão amarelo para ${pl.name} (${cClub.name}).`, type: 'card' });
+          }
+
+          if (lm.minute >= 90) {
+            finalizeRound();
+          }
+          render();
+        }, 420 / Math.max(1, state.liveMatch?.speed || 1));
+      }
+
+      function stopMatchLoop() {
+        if (matchTimer) { clearInterval(matchTimer); matchTimer = null; }
+      }
+
+      function pickWeighted(items, weights) {
+        const total = weights.reduce((a, b) => a + b, 0);
+        if (total <= 0) return items[0];
+        let r = Math.random() * total;
+        for (let i = 0; i < items.length; i++) {
+          r -= weights[i];
+          if (r <= 0) return items[i];
+        }
+        return items[items.length - 1];
+      }
+
+      function finalizeRound() {
+        const lm = state.liveMatch;
+        if (!lm || lm.finished) return;
+        lm.finished = true;
+        stopMatchLoop();
+
+        const roundMatches = state.schedule[state.round % state.schedule.length] || [];
+        for (const m of roundMatches) {
+          const h = getClub(m.home);
+          const a = getClub(m.away);
+          let hg, ag;
+          if (m.home === lm.homeId && m.away === lm.awayId) {
+            hg = lm.homeGoals;
+            ag = lm.awayGoals;
+          } else {
+            const diff = clubRating(h) + 2 - clubRating(a);
+            hg = Math.max(0, Math.round(Math.random() * 2.2 + Math.max(0, diff * 0.08)));
+            ag = Math.max(0, Math.round(Math.random() * 2.0 + Math.max(0, -diff * 0.08)));
+          }
+          applyMatchStats(h, a, hg, ag);
+        }
+
+        // Receitas de bilheteira & desgaste físico
+        const userClub = getUserClub();
+        const gateIncome = +(1.8 + userClub.academyLevel * 0.4).toFixed(1);
+        userClub.budget = +(userClub.budget + gateIncome - weeklyWages(userClub) / 1000).toFixed(1);
+        for (const c of state.clubs) {
+          for (const pl of c.players) {
+            const played = c.starters.includes(pl.id);
+            pl.fitness = clamp(pl.fitness + (played ? -11 : 9), 42, 100);
+          }
+        }
+
+        lm.events.unshift({ min: 90, text: `Fim do jogo! Bilheteira líquida: +€${gateIncome}M.`, type: 'info' });
+        state.round++;
+        saveToStorage(true);
+        showToast(`Jornada concluída! Resultado: ${lm.homeGoals}-${lm.awayGoals}`);
+      }
+
+      function applyMatchStats(h, a, hg, ag) {
+        h.p++; a.p++;
+        h.gf += hg; h.ga += ag;
+        a.gf += ag; a.ga += hg;
+        if (hg > ag) {
+          h.w++; h.pts += 3; a.l++;
+          h.players.forEach(pl => pl.morale = clamp(pl.morale + 3, 40, 100));
+          a.players.forEach(pl => pl.morale = clamp(pl.morale - 2, 40, 100));
+        } else if (hg < ag) {
+          a.w++; a.pts += 3; h.l++;
+          a.players.forEach(pl => pl.morale = clamp(pl.morale + 3, 40, 100));
+          h.players.forEach(pl => pl.morale = clamp(pl.morale - 2, 40, 100));
+        } else {
+          h.d++; a.d++; h.pts++; a.pts++;
+        }
+      }
+
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+      // =====================================================================
+      // RENDERIZAÇÃO
+      // =====================================================================
+      function renderTopBar() {
+        const u = getUserClub();
+        const table = getStandings();
+        const pos = table.findIndex(c => c.id === u.id) + 1;
+        const avgMorale = Math.round(u.players.reduce((s, pl) => s + pl.morale, 0) / Math.max(1, u.players.length));
+
+        document.getElementById('topClubName').textContent = `${u.name} (${clubRating(u)} OVR)`;
+        document.getElementById('topSeasonInfo').textContent = `Época ${state.season} · Jornada ${state.round + 1}/${state.schedule.length}`;
+        document.getElementById('kpiBudget').textContent = `€${u.budget.toFixed(1)}M`;
+        document.getElementById('kpiWage').textContent = `€${weeklyWages(u)}k`;
+        document.getElementById('kpiMorale').textContent = `${avgMorale}%`;
+        document.getElementById('kpiPos').textContent = `#${pos}`;
+
+        document.querySelectorAll('#navTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+      }
+
+      function getStandings() {
+        return [...state.clubs].sort((a, b) =>
+          (b.stats.pts - a.stats.pts) ||
+          ((b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga)) ||
+          (b.stats.gf - a.stats.gf)
+        );
+      }
+
+      function render() {
+        renderTopBar();
+        const host = document.getElementById('viewContainer');
+        if (activeTab === 'clubs') host.innerHTML = viewClubs();
+        else if (activeTab === 'squad') host.innerHTML = viewSquad();
+        else if (activeTab === 'match') host.innerHTML = viewMatch();
+        else if (activeTab === 'standings') host.innerHTML = viewStandings();
+        else if (activeTab === 'market') host.innerHTML = viewMarket();
+        else if (activeTab === 'finances') host.innerHTML = viewFinances();
+        else if (activeTab === 'io') host.innerHTML = viewIO();
+        bindViewEvents();
+      }
+
+      function viewClubs() {
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Escolher Clube (Base 2026/27)</div>
+              <button class="danger" id="btnResetSeason">Nova Época 2026/27</button>
+            </div>
+            <div class="club-grid">
+              ${state.clubs.map(c => `
+                <div class="club-tile" data-pick-club="${c.id}">
+                  <div><span class="club-swatch" style="background:${c.color}"></span><strong>${c.name}</strong></div>
+                  <div class="muted">${c.league} · OVR ${clubRating(c)}</div>
+                  <div style="font-size:12px;color:var(--gold)">Orçamento: €${c.budget.toFixed(1)}M</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+      }
+
+      function viewSquad() {
+        const u = getUserClub();
+        const xi = u.players.filter(pl => u.starters.includes(pl.id));
+        const bench = u.players.filter(pl => !u.starters.includes(pl.id));
+        const byPos = { GR: [], DEF: [], MED: [], AV: [] };
+        xi.forEach(pl => (byPos[pl.pos] || byPos.MED).push(pl));
+
+        return `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Campo Tático (${u.formation})</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <select id="selFormation" style="background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px">
+                    ${Object.keys(FORMATIONS).map(f => `<option value="${f}" ${u.formation === f ? 'selected' : ''}>${f}</option>`).join('')}
+                  </select>
+                  <button id="btnAutoXI">Auto 11</button>
+                </div>
+              </div>
+              <div class="pitch-box">
+                ${['AV', 'MED', 'DEF', 'GR'].map(pos => `
+                  <div class="pitch-line">
+                    ${byPos[pos].map(pl => `
+                      <div class="shirt" data-toggle-xi="${pl.id}">
+                        <span class="pos-pill pos-${pl.pos}">${pl.pos}</span> <strong>${pl.ovr}</strong>
+                        <div style="margin-top:3px">${pl.name.split(' ').slice(-1)[0]}</div>
+                        <div class="muted">F:${pl.fitness}%</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="muted" style="margin-top:8px">Clica numa camisola ou arrasta linhas na tabela para trocar titulares e suplentes.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Plantel (${u.players.length} jogadores)</div>
+                <div class="muted">Titulares: ${xi.length}/11</div>
+              </div>
+              <div style="max-height:420px;overflow:auto">
+                <table>
+                  <thead><tr><th>Pos</th><th>Jogador</th><th>Idade</th><th>OVR</th><th>Fís</th><th>Mor</th><th>Golos</th><th>Ação</th></tr></thead>
+                  <tbody>
+                    ${u.players.map(pl => {
+                      const isStarter = u.starters.includes(pl.id);
+                      return `
+                        <tr draggable="true" data-drag-id="${pl.id}" class="${isStarter ? 'user-row' : ''}">
+                          <td><span class="pos-pill pos-${pl.pos}">${pl.pos}</span></td>
+                          <td>${pl.name} ${isStarter ? '<span style="color:var(--gold)">★</span>' : ''}</td>
+                          <td>${pl.age}</td>
+                          <td><strong>${pl.ovr}</strong></td>
+                          <td>${pl.fitness}%</td>
+                          <td>${pl.morale}%</td>
+                          <td>${pl.goals}</td>
+                          <td><button data-toggle-xi="${pl.id}" style="padding:4px 8px;font-size:10px">${isStarter ? 'Banco' : '11'}</button></td>
+                        </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function viewMatch() {
+        if (!state.liveMatch) prepareRoundMatch();
+        const lm = state.liveMatch;
+        const h = getClub(lm.homeId);
+        const a = getClub(lm.awayId);
+        const u = getUserClub();
+        const xi = u.players.filter(pl => u.starters.includes(pl.id));
+        const bench = u.players.filter(pl => !u.starters.includes(pl.id));
+
+        return `
+          <div class="card">
+            <div class="scoreboard">
+              <div>
+                <div style="font-size:18px;font-weight:900"><span class="club-swatch" style="background:${h.color}"></span>${h.name}</div>
+                <div class="muted">OVR ${clubRating(h)} · ${h.mentality}</div>
+              </div>
+              <div>
+                <div class="score-num">${lm.homeGoals} - ${lm.awayGoals}</div>
+                <div class="clock-pill">${lm.finished ? 'TERMINADO' : `${lm.minute}'`}</div>
+              </div>
+              <div>
+                <div style="font-size:18px;font-weight:900"><span class="club-swatch" style="background:${a.color}"></span>${a.name}</div>
+                <div class="muted">OVR ${clubRating(a)} · ${a.mentality}</div>
+              </div>
+            </div>
+
+            <div class="card-header" style="margin-top:14px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="primary" id="btnMatchPlay">${lm.finished ? 'Próxima Jornada' : (lm.paused ? 'Retomar' : 'Iniciar / Continuar')}</button>
+                <button id="btnMatchPause">Pausa</button>
+                ${[1, 2, 4].map(sp => `<button data-speed="${sp}" class="${lm.speed === sp ? 'active' : ''}">${sp}x</button>`).join('')}
+                <button id="btnSimInstant">Simular 90'</button>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${['Defensiva', 'Equilibrada', 'Ofensiva'].map(m => `
+                  <button data-mentality="${m}" class="${u.mentality === m ? 'active' : ''}">${m}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div>
+                <div class="card-title" style="margin-bottom:8px">Relato do Jogo</div>
+                <div class="ticker">
+                  ${lm.events.map(ev => `<div class="ticker-item ${ev.type}"><strong>${ev.min}'</strong> ${ev.text}</div>`).join('')}
+                </div>
+              </div>
+              <div>
+                <div class="card-title" style="margin-bottom:8px">Substituições Rápidas (${lm.subsUsed}/3)</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <select id="subOut" style="background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px">
+                    ${xi.map(pl => `<option value="${pl.id}">Sai: ${pl.name} (${pl.pos} ${pl.ovr})</option>`).join('')}
+                  </select>
+                  <select id="subIn" style="background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px">
+                    ${bench.map(pl => `<option value="${pl.id}">Entra: ${pl.name} (${pl.pos} ${pl.ovr})</option>`).join('')}
+                  </select>
+                  <button id="btnSub" ${lm.finished || lm.subsUsed >= 3 || !bench.length ? 'disabled' : ''}>Substituir</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function viewStandings() {
+        const rows = getStandings();
+        return `
+          <div class="card">
+            <div class="card-header"><div class="card-title">Classificação Geral — Época ${state.season}</div></div>
+            <table>
+              <thead><tr><th>#</th><th>Clube</th><th>Liga</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GM</th><th>GS</th><th>DG</th><th>Pts</th></tr></thead>
+              <tbody>
+                ${rows.map((c, i) => `
+                  <tr class="${c.id === state.userClubId ? 'user-row' : ''}">
+                    <td>${i + 1}</td>
+                    <td><span class="club-swatch" style="background:${c.color}"></span>${c.name}</td>
+                    <td class="muted">${c.league}</td>
+                    <td>${c.stats.p}</td><td>${c.stats.w}</td><td>${c.stats.d}</td><td>${c.stats.l}</td>
+                    <td>${c.stats.gf}</td><td>${c.stats.ga}</td><td>${c.stats.gf - c.stats.ga}</td>
+                    <td><strong>${c.stats.pts}</strong></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      function viewMarket() {
+        const u = getUserClub();
+        const rivals = state.clubs.filter(c => c.id !== u.id);
+        const listed = [
+          ...state.freeAgents.map(pl => ({ pl, club: null, tag: 'Livre' })),
+          ...rivals.flatMap(c => c.players.slice(8, 12).map(pl => ({ pl, club: c, tag: c.name })))
+        ];
+
+        return `
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Mercado de Transferências</div><div class="muted">Orçamento: €${u.budget.toFixed(1)}M</div></div>
+              <div style="max-height:430px;overflow:auto">
+                <table>
+                  <thead><tr><th>Jogador</th><th>Pos</th><th>OVR</th><th>Origem</th><th>Preço</th><th>Ação</th></tr></thead>
+                  <tbody>
+                    ${listed.map(({ pl, club, tag }) => {
+                      const price = club ? playerValue(pl) : Math.max(1, Math.round(playerValue(pl) * 0.65));
+                      return `
+                        <tr>
+                          <td>${pl.name}</td>
+                          <td><span class="pos-pill pos-${pl.pos}">${pl.pos}</span></td>
+                          <td><strong>${pl.ovr}</strong></td>
+                          <td class="muted">${tag}</td>
+                          <td style="color:var(--gold)">€${price}M</td>
+                          <td style="display:flex;gap:4px">
+                            <button data-buy="${pl.id}" data-from="${club ? club.id : 'FREE'}" data-price="${price}" style="padding:4px 7px;font-size:10px">Comprar</button>
+                            ${club ? `<button data-loan="${pl.id}" data-from="${club.id}" style="padding:4px 7px;font-size:10px">Empréstimo</button>` : ''}
+                          </td>
+                        </tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">Vender Jogadores do Plantel</div></div>
+              <table>
+                <thead><tr><th>Jogador</th><th>OVR</th><th>Valor</th><th>Ação</th></tr></thead>
+                <tbody>
+                  ${u.players.map(pl => `
+                    <tr>
+                      <td>${pl.name}</td>
+                      <td>${pl.ovr}</td>
+                      <td style="color:var(--gold)">€${playerValue(pl)}M</td>
+                      <td><button class="danger" data-sell="${pl.id}" style="padding:4px 8px;font-size:10px" ${u.players.length <= 12 ? 'disabled' : ''}>Vender</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      function viewFinances() {
+        const u = getUserClub();
+        const upgradeCost = u.academyLevel * 12;
+        return `
+          <div class="grid-3">
+            <div class="card">
+              <div class="card-title" style="margin-bottom:8px">Finanças</div>
+              <div>Orçamento atual: <strong style="color:var(--gold)">€${u.budget.toFixed(1)}M</strong></div>
+              <div style="margin-top:6px">Folha salarial: <strong>€${weeklyWages(u)}k/sem</strong></div>
+              <div class="muted" style="margin-top:8px">A cada jornada recebes bilheteira proporcional ao nível da academia.</div>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:8px">Treino Semanal</div>
+              <select id="selTrain" style="background:var(--panel-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px;width:100%">
+                ${['Físico', 'Tático', 'Finalização'].map(t => `<option value="${t}" ${u.trainingFocus === t ? 'selected' : ''}>Foco: ${t}</option>`).join('')}
+              </select>
+              <button class="primary" id="btnTrainNow" style="margin-top:10px;width:100%">Executar Sessão de Treino (€2.5M)</button>
+            </div>
+            <div class="card">
+              <div class="card-title" style="margin-bottom:8px">Academia de Formação (Nv. ${u.academyLevel})</div>
+              <div class="muted" style="margin-bottom:10px">Revela jovens promessas para o teu plantel.</div>
+              <button id="btnUpgradeAcademy" ${u.budget < upgradeCost ? 'disabled' : ''}>Melhorar Academia (€${upgradeCost}M)</button>
+              <button class="primary" id="btnScoutYouth" style="margin-top:8px">Chamar Jovem da Base</button>
+            </div>
+          </div>`;
+      }
+
+      function viewIO() {
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Guardar / Carregar & Editor JSON de Plantéis</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button class="primary" id="btnSaveLocal">Guardar Agora</button>
+                <button id="btnExportJson">Exportar JSON</button>
+                <button id="btnImportJson">Importar JSON</button>
+              </div>
+            </div>
+            <textarea class="json-box" id="jsonEditor">${JSON.stringify(state, null, 2)}</textarea>
+          </div>`;
+      }
+
+      function bindViewEvents() {
+        document.querySelectorAll('[data-pick-club]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.userClubId = el.dataset.pickClub;
+            normalizeStarters(getUserClub());
+            state.liveMatch = null;
+            saveToStorage(true);
+            activeTab = 'squad';
+            showToast(`Assumiste o comando do ${getUserClub().name}!`);
+            render();
+          });
+        });
+
+        document.getElementById('btnResetSeason')?.addEventListener('click', () => {
+          stopMatchLoop();
+          initNewSeason(state.userClubId);
+          render();
+          showToast('Nova época 2026/27 iniciada.');
+        });
+
+        document.getElementById('selFormation')?.addEventListener('change', (e) => {
+          const u = getUserClub();
+          u.formation = e.target.value;
+          autoPickXI(u);
+          saveToStorage(true);
+          render();
+        });
+
+        document.getElementById('btnAutoXI')?.addEventListener('click', () => {
+          const u = getUserClub();
+          autoPickXI(u);
+          saveToStorage(true);
+          render();
+        });
+
+        document.querySelectorAll('[data-toggle-xi]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = el.dataset.toggleXi;
+            const u = getUserClub();
+            const idx = u.starters.indexOf(id);
+            if (idx >= 0) {
+              u.starters.splice(idx, 1);
+              const sub = u.players.find(pl => !u.starters.includes(pl.id));
+              if (sub) u.starters.push(sub.id);
+            } else {
+              if (u.starters.length >= 11) u.starters.pop();
+              u.starters.push(id);
+            }
+            normalizeStarters(u);
+            saveToStorage(true);
+            render();
+          });
+        });
+
+        // Drag & drop de linhas do plantel
+        document.querySelectorAll('tr[data-drag-id]').forEach(row => {
+          row.addEventListener('dragstart', e => { selectedPlayerId = row.dataset.dragId; e.dataTransfer.setData('text/plain', selectedPlayerId); });
+          row.addEventListener('dragover', e => { e.preventDefault(); row.classList.add('drag-over'); });
+          row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+          row.addEventListener('drop', e => {
+            e.preventDefault();
+            row.classList.remove('drag-over');
+            const srcId = e.dataTransfer.getData('text/plain') || selectedPlayerId;
+            const dstId = row.dataset.dragId;
+            if (!srcId || !dstId || srcId === dstId) return;
+            const u = getUserClub();
+            const sIn = u.starters.includes(srcId);
+            const dIn = u.starters.includes(dstId);
+            if (sIn !== dIn) {
+              if (sIn) {
+                u.starters = u.starters.map(id => id === srcId ? dstId : id);
+              } else {
+                u.starters = u.starters.map(id => id === dstId ? srcId : id);
+              }
+              saveToStorage(true);
+              render();
+            }
+          });
+        });
+
+        // Controlos de jogo ao vivo
+        document.getElementById('btnMatchPlay')?.addEventListener('click', () => {
+          if (state.liveMatch.finished) {
+            prepareRoundMatch();
+            render();
+          }
+          state.liveMatch.paused = false;
+          startMatchLoop();
+          render();
+        });
+        document.getElementById('btnMatchPause')?.addEventListener('click', () => {
+          state.liveMatch.paused = true;
+          stopMatchLoop();
+          render();
+        });
+        document.querySelectorAll('[data-speed]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.liveMatch.speed = Number(btn.dataset.speed);
+            if (!state.liveMatch.paused && !state.liveMatch.finished) startMatchLoop();
+            render();
+          });
+        });
+        document.getElementById('btnSimInstant')?.addEventListener('click', () => {
+          const lm = state.liveMatch;
+          while (!lm.finished && lm.minute < 90) {
+            lm.minute++;
+            if (Math.random() < 0.05) {
+              if (Math.random() < 0.52) lm.homeGoals++;
+              else lm.awayGoals++;
+            }
+          }
+          finalizeRound();
+          render();
+        });
+        document.querySelectorAll('[data-mentality]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            getUserClub().mentality = btn.dataset.mentality;
+            saveToStorage(true);
+            render();
+          });
+        });
+        document.getElementById('btnSub')?.addEventListener('click', () => {
+          const outId = document.getElementById('subOut').value;
+          const inId = document.getElementById('subIn').value;
+          const u = getUserClub();
+          u.starters = u.starters.map(id => id === outId ? inId : id);
+          state.liveMatch.subsUsed++;
+          const outP = u.players.find(p => p.id === outId);
+          const inP = u.players.find(p => p.id === inId);
+          state.liveMatch.events.unshift({ min: state.liveMatch.minute, text: `Substituição (${u.name}): entra ${inP.name}, sai ${outP.name}.`, type: 'info' });
+          saveToStorage(true);
+          render();
+        });
+
+        // Mercado
+        document.querySelectorAll('[data-buy]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const u = getUserClub();
+            const price = Number(btn.dataset.price);
+            if (u.budget < price) { showToast('Orçamento insuficiente.'); return; }
+            const pid = btn.dataset.buy;
+            const from = btn.dataset.from;
+            let pl = null;
+            if (from === 'FREE') {
+              const idx = state.freeAgents.findIndex(x => x.id === pid);
+              if (idx >= 0) [pl] = state.freeAgents.splice(idx, 1);
+            } else {
+              const src = getClub(from);
+              const idx = src.players.findIndex(x => x.id === pid);
+              if (idx >= 0) [pl] = src.players.splice(idx, 1);
+              if (src) src.budget = +(src.budget + price).toFixed(1);
+            }
+            if (!pl) return;
+            u.budget = +(u.budget - price).toFixed(1);
+            u.players.push(pl);
+            saveToStorage(true);
+            showToast(`Contrataste ${pl.name}!`);
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-loan]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const u = getUserClub();
+            const src = getClub(btn.dataset.from);
+            const idx = src.players.findIndex(x => x.id === btn.dataset.loan);
+            if (idx < 0) return;
+            const [pl] = src.players.splice(idx, 1);
+            u.players.push(pl);
+            saveToStorage(true);
+            showToast(`${pl.name} chegou por empréstimo.`);
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-sell]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const u = getUserClub();
+            const idx = u.players.findIndex(x => x.id === btn.dataset.sell);
+            if (idx < 0 || u.players.length <= 12) return;
+            const [pl] = u.players.splice(idx, 1);
+            u.starters = u.starters.filter(id => id !== pl.id);
+            u.budget = +(u.budget + playerValue(pl)).toFixed(1);
+            state.freeAgents.push(pl);
+            normalizeStarters(u);
+            saveToStorage(true);
+            showToast(`Vendeste ${pl.name}.`);
+            render();
+          });
+        });
+
+        // Finanças & Treino
+        document.getElementById('selTrain')?.addEventListener('change', (e) => {
+          getUserClub().trainingFocus = e.target.value;
+          saveToStorage(true);
+        });
+        document.getElementById('btnTrainNow')?.addEventListener('click', () => {
+          const u = getUserClub();
+          if (u.budget < 2.5) { showToast('Sem orçamento para treino.'); return; }
+          u.budget = +(u.budget - 2.5).toFixed(1);
+          u.players.forEach(pl => {
+            pl.fitness = clamp(pl.fitness + 8, 40, 100);
+            if (Math.random() < 0.25 && pl.ovr < 95) pl.ovr++;
+          });
+          saveToStorage(true);
+          showToast('Sessão de treino concluída!');
+          render();
+        });
+        document.getElementById('btnUpgradeAcademy')?.addEventListener('click', () => {
+          const u = getUserClub();
+          const cost = u.academyLevel * 12;
+          if (u.budget < cost) return;
+          u.budget = +(u.budget - cost).toFixed(1);
+          u.academyLevel++;
+          saveToStorage(true);
+          showToast(`Academia melhorada para o nível ${u.academyLevel}!`);
+          render();
+        });
+        document.getElementById('btnScoutYouth')?.addEventListener('click', () => {
+          const u = getUserClub();
+          const posList = ['GR', 'DEF', 'MED', 'AV'];
+          const pos = posList[Math.floor(Math.random() * posList.length)];
+          const ovr = clamp(72 + u.academyLevel * 2 + Math.floor(Math.random() * 5), 72, 88);
+          const kid = p(`Jovem ${Math.floor(100 + Math.random() * 899)}`, pos, ovr, 17 + Math.floor(Math.random() * 3));
+          u.players.push(kid);
+          saveToStorage(true);
+          showToast(`Nova promessa: ${kid.name} (${pos} ${ovr})!`);
+          render();
+        });
+
+        // Guardar / JSON
+        document.getElementById('btnSaveLocal')?.addEventListener('click', () => saveToStorage(false));
+        document.getElementById('btnExportJson')?.addEventListener('click', () => {
+          const box = document.getElementById('jsonEditor');
+          box.value = JSON.stringify(state, null, 2);
+          box.select();
+          document.execCommand('copy');
+          showToast('JSON copiado para a área de transferência.');
+        });
+        document.getElementById('btnImportJson')?.addEventListener('click', () => {
+          try {
+            const parsed = JSON.parse(document.getElementById('jsonEditor').value);
+            if (!parsed || !Array.isArray(parsed.clubs)) throw new Error('Formato inválido');
+            state = parsed;
+            saveToStorage(false);
+            render();
+          } catch (_) {
+            showToast('JSON inválido — verifica a sintaxe.');
+          }
+        });
+      }
+
+      document.querySelectorAll('#navTabs button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          if (activeTab === 'match' && !state.liveMatch) prepareRoundMatch();
+          render();
+        });
+      });
+
+      if (!loadFromStorage()) {
+        initNewSeason('benfica');
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

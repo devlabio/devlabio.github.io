@@ -1,1 +1,63 @@
-<!doctype html><html lang=pt><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>win-essentials</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#0d1117,#1f6feb);color:#fff;font-family:system-ui;padding:24px"><main style="max-width:720px;background:#0006;padding:32px;border-radius:20px"><h1>🛠️ win-essentials</h1><p>.NET · DirectX · Java · Visual C++</p><div style="display:flex;gap:8px;flex-wrap:wrap"><code id=c style="flex:1;background:#000;padding:14px;border-radius:10px;overflow:auto">irm https://devlabio.github.io/tools/win-essentials.ps1 | iex</code><button onclick="navigator.clipboard.writeText(c.textContent);this.textContent='Copiado ✓'" style="background:#238636;color:#fff;border:0;border-radius:10px;padding:0 20px">Copy</button></div></main></body></html>
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>devlabio tools</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;margin:0;padding:2rem}
+main{max-width:900px;margin:auto}
+h1{margin:0 0 1rem}
+#search{width:100%;padding:.8rem 1rem;margin-bottom:1.5rem;border:1px solid #30363d;border-radius:10px;background:#161b22;color:#e6edf3;font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.card{border:1px solid #30363d;border-radius:14px;padding:1.25rem;background:#161b22}
+.card h2{margin:0 0 1rem;font-size:1.25rem}
+.command{display:flex;gap:.75rem;align-items:stretch}
+code{flex:1;overflow-wrap:anywhere;background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:.75rem}
+button{cursor:pointer;border:0;border-radius:8px;padding:.75rem 1rem;background:#238636;color:#fff;font-weight:600}
+button:hover{background:#2ea043}
+#empty{color:#8b949e}
+</style>
+</head>
+<body>
+<main>
+<h1>devlabio tools</h1>
+<input id="search" type="search" placeholder="Pesquisar scripts…" aria-label="Pesquisar scripts">
+<section class="grid" id="cards">
+<article class="card" data-name="win-essentials">
+<h2>win-essentials</h2>
+<div class="command"><code id="cmd-win-essentials">irm https://devlabio.github.io/tools/win-essentials.ps1 | iex</code><button type="button" data-copy="cmd-win-essentials">Copy</button></div>
+</article>
+<article class="card" data-name="taskmgr-matrix">
+<h2>taskmgr-matrix</h2>
+<div class="command"><code id="cmd-taskmgr-matrix">irm https://devlabio.github.io/tools/taskmgr-matrix.ps1 | iex</code><button type="button" data-copy="cmd-taskmgr-matrix">Copy</button></div>
+</article>
+</section>
+<p id="empty" hidden>Nenhum script encontrado.</p>
+</main>
+<script>
+const search=document.getElementById('search');
+const cards=[...document.querySelectorAll('.card')];
+const empty=document.getElementById('empty');
+search.addEventListener('input',()=>{
+  const query=search.value.trim().toLowerCase();
+  let visible=0;
+  cards.forEach(card=>{
+    const show=card.textContent.toLowerCase().includes(query);
+    card.hidden=!show;
+    if(show)visible++;
+  });
+  empty.hidden=visible!==0;
+});
+document.querySelectorAll('[data-copy]').forEach(button=>{
+  button.addEventListener('click',async()=>{
+    const command=document.getElementById(button.dataset.copy).textContent.trim();
+    await navigator.clipboard.writeText(command);
+    button.textContent='Copiado';
+    setTimeout(()=>button.textContent='Copy',1500);
+  });
+});
+</script>
+</body>
+</html>

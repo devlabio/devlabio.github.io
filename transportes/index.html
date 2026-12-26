@@ -577,12 +577,12 @@ if(!cacheChegadas2[embarque.id]){var r=await fetch('https://api.carrismetropolit
 var agora=Math.floor(Date.now()/1000);
 var proximas=cacheChegadas2[embarque.id].filter(function(a){return String(a.line_id||'').replace(/^\[[^\]]+\]/,'')===String(linha)&&(a.estimated_arrival_unix||a.scheduled_arrival_unix||0)>=agora-60&&(a.estimated_arrival_unix||a.scheduled_arrival_unix||0)<=agora+43200}).sort(function(a,b){return (a.estimated_arrival_unix||a.scheduled_arrival_unix)-(b.estimated_arrival_unix||b.scheduled_arrival_unix)});
 if(!proximas.length)return null;
-var sentido=proximas[0].headsign||'';
+for(var pi=0;pi<proximas.length;pi++){var sentido=proximas[pi].headsign||'';if(sentido&&embarque.long_name.toLowerCase().includes(sentido.replace(/\([^)]*\)/g,'').trim().toLowerCase()))continue;
 var nucleo=sentido.replace(/\([^)]*\)/g,'').trim().toLowerCase();
 var terminais=paragens.filter(function(s){return nucleo&&s.long_name.toLowerCase().includes(nucleo)});
 if(!terminais.length)return sentido;
 var terminal=terminais.sort(function(a,b){return distanciaKm(desembarque.lat,desembarque.lon,a.lat,a.lon)-distanciaKm(desembarque.lat,desembarque.lon,b.lat,b.lon)})[0];
-return distanciaKm(desembarque.lat,desembarque.lon,terminal.lat,terminal.lon)<=distanciaKm(embarque.lat,embarque.lon,terminal.lat,terminal.lon)+0.2?sentido:null;
+if(distanciaKm(desembarque.lat,desembarque.lon,terminal.lat,terminal.lon)<=distanciaKm(embarque.lat,embarque.lon,terminal.lat,terminal.lon)+0.2)return sentido;}return null;
 }catch(e){return null}
 }
 function tempo(linha,paragem){return '<span class="tempo-linha" data-linha="'+escaparHtml(linha)+'" data-paragem="'+escaparHtml(paragem.id)+'" data-lat="'+paragem.lat+'" data-lon="'+paragem.lon+'">a ver horário oficial…</span>'}
@@ -644,12 +644,12 @@ if(!cacheChegadas3[embarque.id]){var r=await fetch('https://api.carrismetropolit
 var agora=Math.floor(Date.now()/1000);
 var proximas=cacheChegadas3[embarque.id].filter(function(a){var q=a.estimated_arrival_unix||a.scheduled_arrival_unix||0;return String(a.line_id||'').replace(/^\[[^\]]+\]/,'')===String(linha)&&q>=agora-60&&q<=agora+43200}).sort(function(a,b){return (a.estimated_arrival_unix||a.scheduled_arrival_unix)-(b.estimated_arrival_unix||b.scheduled_arrival_unix)});
 if(!proximas.length)return null;
-var sentido=proximas[0].headsign||'';
+for(var pi=0;pi<proximas.length;pi++){var sentido=proximas[pi].headsign||'';if(sentido&&embarque.long_name.toLowerCase().includes(sentido.replace(/\([^)]*\)/g,'').trim().toLowerCase()))continue;
 var nucleo=sentido.replace(/\([^)]*\)/g,'').trim().toLowerCase();
 var terminais=paragens.filter(function(s){return nucleo&&s.long_name.toLowerCase().includes(nucleo)});
 if(!terminais.length)return sentido;
 var terminal=terminais.sort(function(a,b){return distanciaKm(desembarque.lat,desembarque.lon,a.lat,a.lon)-distanciaKm(desembarque.lat,desembarque.lon,b.lat,b.lon)})[0];
-return distanciaKm(desembarque.lat,desembarque.lon,terminal.lat,terminal.lon)<=distanciaKm(embarque.lat,embarque.lon,terminal.lat,terminal.lon)+0.2?sentido:null;
+if(distanciaKm(desembarque.lat,desembarque.lon,terminal.lat,terminal.lon)<=distanciaKm(embarque.lat,embarque.lon,terminal.lat,terminal.lon)+0.2)return sentido;}return null;
 }catch(e){return null}
 }
 function tempo(linha,paragem){return '<span class="tempo-linha" data-linha="'+escaparHtml(linha)+'" data-paragem="'+escaparHtml(paragem.id)+'" data-lat="'+paragem.lat+'" data-lon="'+paragem.lon+'">a ver horário oficial…</span>'}

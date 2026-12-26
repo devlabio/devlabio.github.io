@@ -1,13 +1,18 @@
 <!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>devlabio Transit</title><link rel="icon" type="image/jpeg" href="/devlabio-logo2.jpg">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>body{margin:0;background:#000;color:#fff;font-family:system-ui}main{max-width:760px;margin:auto;padding:16px}h1{margin:8px 0 4px}.sub{opacity:.75;margin-bottom:16px}.banner{position:sticky;top:10px;z-index:1100;width:100%;height:90px;object-fit:cover;border-radius:16px;display:block;background:#111}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.card{background:#1c1c1e;color:#fff;text-decoration:none;padding:18px;border-radius:16px;font-weight:600}.card span{display:block;font-weight:400;opacity:.75;margin-top:6px;font-size:.9em}#map{height:480px;border-radius:16px;margin:12px 0;background:#222}.bus{background:#ffd400;color:#000;border:2px solid #000;border-radius:999px;font-weight:700;font-size:11px;text-align:center;line-height:20px;box-shadow:0 1px 4px #0008}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input{flex:1;min-width:180px;padding:12px;border-radius:12px;border:1px solid #444;background:#1c1c1e;color:#fff;font-size:1em}button{padding:12px 16px;border-radius:12px;border:0;background:#ffd400;color:#000;font-weight:700;cursor:pointer}#estado{opacity:.85;margin:10px 0}.nota{opacity:.75;font-size:.92em}footer{opacity:.6;text-align:center;padding:24px 0 8px;font-size:.9em}@media(max-width:560px){.grid{grid-template-columns:1fr}#map{height:420px}}</style></head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="icon.webp">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>body{margin:0;background:#000;color:#fff;font-family:system-ui}main{max-width:760px;margin:auto;padding:16px}h1{margin:8px 0 4px}.sub{opacity:.75;margin-bottom:12px}.banner{position:sticky;top:10px;z-index:1100;width:100%;height:90px;object-fit:cover;border-radius:16px;display:block;background:#111}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.card{background:#1c1c1e;color:#fff;text-decoration:none;padding:18px;border-radius:16px;font-weight:600}.card span{display:block;font-weight:400;opacity:.75;margin-top:6px;font-size:.9em}#map{height:480px;border-radius:16px;margin:12px 0;background:#222}.bus{background:#ffd400;color:#000;border:2px solid #000;border-radius:999px;font-weight:700;font-size:11px;text-align:center;line-height:20px;box-shadow:0 1px 4px #0008}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}input[type=search]{flex:1;min-width:180px;padding:12px;border-radius:12px;border:1px solid #444;background:#1c1c1e;color:#fff;font-size:1em}button,.pill{padding:12px 16px;border-radius:999px;border:1px solid #555;background:#1c1c1e;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}button.amarelo{background:#ffd400;color:#000;border-color:#ffd400}.chip{padding:8px 12px}.chip b{color:#ffd400}#estado{opacity:.85;margin:10px 0}.nota{opacity:.75;font-size:.92em}footer{opacity:.6;text-align:center;padding:24px 0 8px;font-size:.9em}label{display:flex;gap:6px;align-items:center}@media(max-width:560px){.grid{grid-template-columns:1fr}#map{height:420px}}</style></head>
 <body><main>
 <img class="banner" src="banner.webp" alt="devlabio Transit">
 <h1>🚌 devlabio Transit</h1><div class="sub">Loures · autocarros, comboios, metro e TVDE</div>
-<div class="row"><input id="linha" type="search" inputmode="numeric" placeholder="Procurar linha (ex.: 2730)" aria-label="Procurar linha"><button id="atualizar" type="button">Atualizar</button></div>
+<div class="row"><button id="instalar" type="button">📲 Instalar</button><button id="partilhar" type="button">🔗 Partilhar</button><a class="pill" href="https://github.com/devlabio/devlabio.github.io/issues/new?title=Sugest%C3%A3o%20devlabio%20Transit">💡 Sugestões</a></div>
+<div class="row"><input id="linha" type="search" inputmode="numeric" placeholder="Procurar linha (ex.: 2730)" aria-label="Procurar linha"><button id="atualizar" class="amarelo" type="button">Atualizar</button></div>
+<div class="row"><button id="guardar" type="button">⭐ Guardar linha como favorita</button><label><input id="soFavoritos" type="checkbox"> Só favoritos</label></div>
+<div class="row" id="favoritos" aria-label="Linhas favoritas"></div>
 <div id="estado">A carregar autocarros da Carris Metropolitana perto de Loures…</div>
 <div id="map" aria-label="Mapa de Loures com autocarros em tempo real"></div>
+<p class="nota">Por defeito vê todos os autocarros perto de Loures. Os favoritos são opcionais e ficam guardados apenas neste telemóvel/browser; só filtram o mapa se ativar «Só favoritos».</p>
 <p class="nota">Autocarros Carris Metropolitana em tempo real (API oficial, atualização automática a cada 30 segundos). Toque num marcador para ver a linha e a velocidade.</p>
 <div class="grid">
 <a class="card" href="https://parou.pt/paragens/carris-metropolitana/estrada-nacional-115-49">🚌 Carris Metropolitana<span>Paragem EN115-49 em tempo real</span></a>
@@ -20,7 +25,7 @@
 </div>
 <p class="nota">Uber e Bolt são apenas ligações para pedir viagem — não há carros Uber/Bolt ao vivo nesta página.</p>
 <footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer></main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const CENTRO=[38.831,-9.174];
 const mapa=L.map('map').setView(CENTRO,13);
@@ -28,17 +33,31 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribu
 L.marker(CENTRO).addTo(mapa).bindPopup('Loures');
 const camada=L.layerGroup().addTo(mapa);
 let veiculos=[];
+let favoritos=[];
+try{favoritos=JSON.parse(localStorage.getItem('devlabio-transit-favoritos')||'[]')}catch(e){favoritos=[]}
+function guardarFavoritos(){try{localStorage.setItem('devlabio-transit-favoritos',JSON.stringify(favoritos))}catch(e){}}
+function mostrarFavoritos(){
+ const caixa=document.getElementById('favoritos');
+ caixa.innerHTML=favoritos.length?'':'<span class="nota">Sem linhas favoritas guardadas.</span>';
+ favoritos.forEach(function(linha){
+  const b=document.createElement('button');b.type='button';b.className='chip';
+  b.innerHTML='⭐ <b>'+linha+'</b> ×';b.title='Remover '+linha+' dos favoritos';
+  b.onclick=function(){favoritos=favoritos.filter(function(x){return x!==linha});guardarFavoritos();mostrarFavoritos();desenhar()};
+  caixa.appendChild(b);
+ });
+}
 function distanciaKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function desenhar(){
  const filtro=document.getElementById('linha').value.trim();
- const perto=veiculos.filter(v=>v.lat&&v.lon&&distanciaKm(CENTRO[0],CENTRO[1],v.lat,v.lon)<=10&&(!filtro||String(v.line_id||'').includes(filtro)));
+ const soFav=document.getElementById('soFavoritos').checked;
+ const perto=veiculos.filter(v=>v.lat&&v.lon&&distanciaKm(CENTRO[0],CENTRO[1],v.lat,v.lon)<=10&&(!filtro||String(v.line_id||'').includes(filtro))&&(!soFav||favoritos.includes(String(v.line_id||''))));
  camada.clearLayers();
  perto.forEach(v=>{
   const icone=L.divIcon({className:'',html:'<div class="bus">'+(v.line_id||'🚌')+'</div>',iconSize:[42,24],iconAnchor:[21,12]});
   const hora=v.timestamp?new Date(v.timestamp).toLocaleTimeString('pt-PT'):'—';
   L.marker([v.lat,v.lon],{icon:icone}).addTo(camada).bindPopup('<b>Linha '+(v.line_id||'?')+'</b><br>Carris Metropolitana<br>Velocidade: '+Math.round(v.speed||0)+' km/h<br>Atualizado: '+hora);
  });
- document.getElementById('estado').textContent=perto.length+' autocarros perto de Loures'+(filtro?' na linha '+filtro:'')+' · atualizado às '+new Date().toLocaleTimeString('pt-PT');
+ document.getElementById('estado').textContent=perto.length+' autocarros perto de Loures'+(soFav?' (só favoritos)':'')+(filtro?' na linha '+filtro:'')+' · atualizado às '+new Date().toLocaleTimeString('pt-PT');
 }
 async function carregar(){
  try{
@@ -52,6 +71,25 @@ async function carregar(){
 }
 document.getElementById('linha').addEventListener('input',desenhar);
 document.getElementById('atualizar').addEventListener('click',carregar);
+document.getElementById('soFavoritos').addEventListener('change',desenhar);
+document.getElementById('guardar').addEventListener('click',function(){
+ const linha=document.getElementById('linha').value.trim();
+ if(!linha){document.getElementById('estado').textContent='Escreva primeiro o número da linha que quer guardar como favorita.';return}
+ if(!favoritos.includes(linha)){favoritos.push(linha);guardarFavoritos();mostrarFavoritos()}
+ document.getElementById('estado').textContent='Linha '+linha+' guardada nos favoritos deste telemóvel. O mapa continua a mostrar todos os autocarros.';
+});
+document.getElementById('partilhar').addEventListener('click',async function(){
+ const dados={title:'devlabio Transit',text:'Autocarros perto de Loures em tempo real',url:location.href};
+ try{if(navigator.share){await navigator.share(dados)}else{await navigator.clipboard.writeText(location.href);this.textContent='✅ Ligação copiada'}}catch(e){}
+});
+let conviteInstalar=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();conviteInstalar=e});
+document.getElementById('instalar').addEventListener('click',async function(){
+ if(conviteInstalar){conviteInstalar.prompt();await conviteInstalar.userChoice;conviteInstalar=null}
+ else{document.getElementById('estado').textContent='Para instalar: abra o menu do browser e escolha «Instalar aplicação» ou «Adicionar ao ecrã principal».'}
+});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+mostrarFavoritos();
 carregar();
 setInterval(carregar,30000);
 </script></body></html>

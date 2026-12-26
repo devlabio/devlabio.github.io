@@ -1104,3 +1104,49 @@ document.addEventListener('click',function(e){
 },true);
 window.mostrarIconeAutocarro=mostrarIcone;
 })();
+/* Paragens 🚏 nos locais devidos, visiveis em zoom proximo (>=15). */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='.leaflet-marker-icon.paragem-mapa{background:transparent!important;border:0!important;font-size:18px;text-align:center}'
++'body.trajeto-ativo .leaflet-marker-icon.paragem-mapa{display:block!important}'
++'body:has(.so-este) .leaflet-marker-icon.paragem-mapa{display:block!important}';
+document.head.appendChild(st);
+var camada=null,paragens=null,aCarregar=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
+async function carregar(){
+  if(paragens||aCarregar) return paragens;
+  aCarregar=true;
+  try{
+    var base=(typeof API!=='undefined')?API:'https://api.carrismetropolitana.pt/v2';
+    var r=await fetch(base+'/stops'); var j=await r.json();
+    paragens=Array.isArray(j)?j:(j.stops||[]);
+  }catch(e){ paragens=[]; }
+  aCarregar=false; return paragens;
+}
+async function desenhar(){
+  try{
+    if(typeof mapa==='undefined'||typeof L==='undefined') return;
+    if(!camada) camada=L.layerGroup().addTo(mapa);
+    camada.clearLayers();
+    if(mapa.getZoom()<15) return;
+    var lista=await carregar(); if(!lista) return;
+    var b=mapa.getBounds(); var n=0;
+    for(var i=0;i<lista.length&&n<250;i++){
+      var p=lista[i]; var lat=+(p.lat!=null?p.lat:p.latitude),lon=+(p.lon!=null?p.lon:(p.lng!=null?p.lng:p.longitude));
+      if(!isFinite(lat)||!isFinite(lon)||!b.contains([lat,lon])) continue;
+      var nome=p.name||p.long_name||p.stop_name||p.id||'Paragem';
+      L.marker([lat,lon],{icon:L.divIcon({className:'paragem-mapa',html:'🚏',iconSize:[22,22],iconAnchor:[11,11]}),title:nome,zIndexOffset:-500})
+        .bindPopup('🚏 <b>'+esc(nome)+'</b>'+(p.id?'<br>'+esc(p.id):''))
+        .addTo(camada);
+      n++;
+    }
+  }catch(e){}
+}
+function ligar(){
+  try{ if(typeof mapa!=='undefined'){ mapa.on('moveend zoomend',desenhar); desenhar(); return true; } }catch(e){}
+  return false;
+}
+if(!ligar()){ var t=setInterval(function(){ if(ligar()) clearInterval(t); },1000); }
+window.desenharParagensMapa=desenhar;
+})();

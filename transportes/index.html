@@ -14,7 +14,7 @@
 <div class="row" id="favoritos" aria-label="Linhas favoritas"></div>
 
 <div class="row" role="group" aria-label="Tipo de mapa"><button id="localizar" type="button">📍 A minha localização</button><span class="nota">Mapa:</span><button type="button" data-mapa="normal" aria-pressed="false">🗺️ Normal</button><button type="button" data-mapa="satelite" class="ativo" aria-pressed="true">🛰️ Satélite</button><button type="button" data-mapa="escuro" aria-pressed="false">🌙 Escuro</button><button id="limparTrajeto" type="button" hidden>✖ Limpar trajeto</button></div>
-<section class="metro" aria-label="Rede Expressos"><h2>🚌 Rede Expressos — localizar autocarro</h2><div class="row"><input id="bilhete" type="search" placeholder="Número do bilhete / código" aria-label="Número do bilhete ou código da Rede Expressos"><button id="redeLocalizar" class="amarelo" type="button">📍 Localizar</button></div><div class="nota">Abre o mapa oficial da Rede Expressos. Se pedir o código, cole o que escreveu aqui (fica copiado).</div></section><div id="map" aria-label="Mapa com autocarros em tempo real"></div><div id="perto" class="row" aria-label="Linhas perto de si"></div><div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div>
+<section class="metro" aria-label="Rede Expressos"><h2>🚌 Rede Expressos — localizar autocarro</h2><div class="row"><input id="bilhete" type="search" placeholder="Número do bilhete / código" aria-label="Número do bilhete ou código da Rede Expressos"><button id="redeLocalizar" class="amarelo" type="button">📍 Localizar</button></div><div class="nota">Abre o mapa oficial da Rede Expressos. Se pedir o código, cole o que escreveu aqui (fica copiado).</div></section><section class="metro" aria-label="Planeador de destino"><h2>🧭 Para onde vai?</h2><div class="row"><input id="destino" type="search" placeholder="Morada, empresa ou local" aria-label="Destino: morada, empresa ou local"><button id="trajeto" class="amarelo" type="button">🚍 Trajeto</button></div><div class="nota">Transportes públicos desde a sua localização GPS atual, no Google Maps.</div></section><div id="map" aria-label="Mapa com autocarros em tempo real"></div><div id="perto" class="row" aria-label="Linhas perto de si"></div><div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div>
 <p class="nota">Sem GPS/permissão, o mapa abre centrado em Lisboa e mostra todos os autocarros perto de Lisboa. Com GPS, centra onde está. Os favoritos são opcionais e ficam guardados apenas neste telemóvel/browser; só filtram o mapa se ativar «Só favoritos».</p>
 <p class="nota">Autocarros Carris Metropolitana em tempo real (API oficial, atualização automática a cada 30 segundos). Toque num marcador 🚌 para ver a linha, a velocidade e desenhar o trajeto/caminho da linha pelas paragens.</p>
 <section id="autocarros"><h2>🚌 Autocarros</h2><div class="grid">
@@ -156,7 +156,7 @@ function mostrarFavoritos(){
  favoritos.forEach(function(linha){
   const b=document.createElement('button');b.type='button';b.className='chip';
   b.innerHTML='⭐ <b>'+linha+'</b> ×';b.title='Remover '+linha+' dos favoritos';
-  b.onclick=function(){favoritos=favoritos.filter(function(x){return x!==linha});guardarFavoritos();document.getElementById('estado').after(document.getElementById('metro'));document.getElementById('map').after(document.getElementById('perto'));document.getElementById('map').after(document.getElementById('estado'));document.getElementById('map').after(document.getElementById('metro'));mostrarFavoritos();desenhar()};
+  b.onclick=function(){favoritos=favoritos.filter(function(x){return x!==linha});guardarFavoritos();document.getElementById('estado').after(document.getElementById('metro'));document.getElementById('map').after(document.getElementById('perto'));document.getElementById('map').after(document.getElementById('estado'));document.getElementById('estado').after(document.getElementById('metro'));mostrarFavoritos();desenhar()};
   caixa.appendChild(b);
  });
 }
@@ -204,9 +204,9 @@ document.getElementById('instalar').addEventListener('click',async function(){
  else{document.getElementById('estado').textContent='Para instalar: abra o menu do browser e escolha «Instalar aplicação» ou «Adicionar ao ecrã principal».'}
 });
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
-document.getElementById('map').after(document.getElementById('metro'));mostrarFavoritos();carregar();
+document.getElementById('estado').after(document.getElementById('metro'));mostrarFavoritos();carregar();
 estadoMetro();
 localizar();
 setInterval(carregar,30000);
 setInterval(estadoMetro,120000);
-</script></body></html>
+</script><script>document.getElementById('trajeto').onclick=()=>{const d=document.getElementById('destino').value.trim();if(!d){document.getElementById('destino').focus();return}const janela=window.open('about:blank','_blank');const abrir=o=>{const u='https://www.google.com/maps/dir/?api=1&travelmode=transit&destination='+encodeURIComponent(d)+(o?'&origin='+o:'');if(janela)janela.location=u;else location.href=u};if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>abrir(p.coords.latitude+','+p.coords.longitude),()=>abrir(''),{enableHighAccuracy:true,timeout:10000})}else abrir('')};document.getElementById('destino').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('trajeto').click()});</script></body></html>

@@ -847,3 +847,100 @@ setInterval(umaOpcao,700);
 </script>
 
 <script>setInterval(function(){var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var no;while(no=walker.nextNode()){if(/\d+ opções para/.test(no.nodeValue))no.nodeValue=no.nodeValue.replace(/\d+ opções para/,'✨ A melhor opção para')}},700)</script>
+
+<style>.carris-live2{display:none!important}.so-carris .leaflet-marker-icon{display:none!important}.so-carris .leaflet-marker-icon.selecionado-carris{display:block!important}</style>
+<script>
+(function(){
+var rotas={},viagens={},formas={},paragens={},horariosEletrico={},veiculos=[],camada=null,trajeto=null,selecionado=null,botaoLimpar=null;
+function csv(linha){var p=[],a='',q=false;for(var i=0;i<linha.length;i++){var c=linha[i];if(c==='"'){if(q&&linha[i+1]==='"'){a+='"';i++}else q=!q}else if(c===','&&!q){p.push(a);a=''}else a+=c}p.push(a);return p}
+function distancia(lat1,lon1,lat2,lon2){var R=6371000,dLat=(lat2-lat1)*Math.PI/180,dLon=(lon2-lon1)*Math.PI/180,a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);return 2*R*Math.asin(Math.sqrt(a))}
+function lerVarint(bytes,pos){var r=0,d=0;while(pos.i<bytes.length){var b=bytes[pos.i++];r+=(b&127)*Math.pow(2,d);if(!(b&128))break;d+=7}return r}
+function campos(bytes){var pos={i:0},s=[];while(pos.i<bytes.length){var chave=lerVarint(bytes,pos),campo=Math.floor(chave/8),tipo=chave%8;if(tipo===0)s.push({campo:campo,valor:lerVarint(bytes,pos)});else if(tipo===2){var len=lerVarint(bytes,pos);s.push({campo:campo,bytes:bytes.slice(pos.i,pos.i+len)});pos.i+=len}else if(tipo===5){var v=new DataView(bytes.buffer,bytes.byteOffset+pos.i,4);s.push({campo:campo,valor:v.getFloat32(0,true)});pos.i+=4}else if(tipo===1)pos.i+=8;else break}return s}
+function texto(b){return new TextDecoder().decode(b)}
+async function extrair(buf,bytes,vista,entrada){var nl=vista.getUint16(entrada.local+26,true),el=vista.getUint16(entrada.local+28,true),inicio=entrada.local+30+nl+el,comp=bytes.slice(inicio,inicio+entrada.tamanho);if(entrada.metodo===0)return texto(comp);var fluxo=new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(fluxo).text()}
+async function carregarGtfs(){
+try{
+var r=await fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS');if(!r.ok)return;
+var buf=await r.arrayBuffer(),bytes=new Uint8Array(buf),vista=new DataView(buf),fim=-1;
+for(var i=bytes.length-22;i>=0;i--){if(vista.getUint32(i,true)===0x06054b50){fim=i;break}}
+if(fim<0)return;
+var total=vista.getUint16(fim+10,true),pos=vista.getUint32(fim+16,true),entradas={};
+for(var n=0;n<total;n++){var nl=vista.getUint16(pos+28,true),el=vista.getUint16(pos+30,true),cl=vista.getUint16(pos+32,true),nome=texto(bytes.slice(pos+46,pos+46+nl));entradas[nome.split('/').pop()]={metodo:vista.getUint16(pos+10,true),tamanho:vista.getUint32(pos+20,true),local:vista.getUint32(pos+42,true)};pos+=46+nl+el+cl}
+async function ficheiro(nome){return entradas[nome]?await extrair(buf,bytes,vista,entradas[nome]):''}
+var tRotas=await ficheiro('routes.txt');
+if(tRotas){var ls=tRotas.trim().split(/\r?\n/),cab=csv(ls[0]),iId=cab.indexOf('route_id'),iCurto=cab.indexOf('route_short_name'),iTipo=cab.indexOf('route_type'),iLongo=cab.indexOf('route_long_name');ls.slice(1).forEach(function(l){var p=csv(l);if(p[iId])rotas[p[iId]]={curto:p[iCurto]||p[iId],tipo:p[iTipo],longo:p[iLongo]||''}})}
+var hoje=new Date(),dataHoje=''+hoje.getFullYear()+String(hoje.getMonth()+1).padStart(2,'0')+String(hoje.getDate()).padStart(2,'0'),dias=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],servicos={};
+var tCal=await ficheiro('calendar.txt');
+if(tCal){var ls2=tCal.trim().split(/\r?\n/),cab2=csv(ls2[0]),iS=cab2.indexOf('service_id'),iD=cab2.indexOf(dias[hoje.getDay()]),iIni=cab2.indexOf('start_date'),iFim=cab2.indexOf('end_date');ls2.slice(1).forEach(function(l){var p=csv(l);if(p[iD]==='1'&&dataHoje>=p[iIni]&&dataHoje<=p[iFim])servicos[p[iS]]=true})}
+var tCalD=await ficheiro('calendar_dates.txt');
+if(tCalD){tCalD.trim().split(/\r?\n/).slice(1).forEach(function(l){var p=csv(l);if(p[1]===dataHoje){if(p[2]==='1')servicos[p[0]]=true;else delete servicos[p[0]]}})}
+var tViagens=await ficheiro('trips.txt'),viagensEletrico={};
+if(tViagens){var ls3=tViagens.trim().split(/\r?\n/),cab3=csv(ls3[0]),jRota=cab3.indexOf('route_id'),jServ=cab3.indexOf('service_id'),jId=cab3.indexOf('trip_id'),jDestino=cab3.indexOf('trip_headsign'),jSentido=cab3.indexOf('direction_id'),jForma=cab3.indexOf('shape_id');ls3.slice(1).forEach(function(l){var p=csv(l);if(!p[jId])return;var vg={rota:p[jRota],servico:p[jServ],destino:p[jDestino]||'',sentido:p[jSentido],forma:p[jForma]};viagens[p[jId]]=vg;var rota=rotas[vg.rota];if(rota&&rota.tipo==='0'&&servicos[vg.servico])viagensEletrico[p[jId]]=vg})}
+var tParagens=await ficheiro('stops.txt');
+if(tParagens){var ls4=tParagens.trim().split(/\r?\n/),cab4=csv(ls4[0]),kId=cab4.indexOf('stop_id'),kNome=cab4.indexOf('stop_name'),kLat=cab4.indexOf('stop_lat'),kLon=cab4.indexOf('stop_lon');ls4.slice(1).forEach(function(l){var p=csv(l);if(p[kId])paragens[p[kId]]={nome:p[kNome],lat:parseFloat(p[kLat]),lon:parseFloat(p[kLon])}})}
+var tFormas=await ficheiro('shapes.txt');
+if(tFormas){var ls5=tFormas.trim().split(/\r?\n/),cab5=csv(ls5[0]),mId=cab5.indexOf('shape_id'),mLat=cab5.indexOf('shape_pt_lat'),mLon=cab5.indexOf('shape_pt_lon');for(var x=1;x<ls5.length;x++){var pp=ls5[x].split(',');if(!formas[pp[mId]])formas[pp[mId]]=[];formas[pp[mId]].push([parseFloat(pp[mLat]),parseFloat(pp[mLon])])}}
+var tHorarios=await ficheiro('stop_times.txt');
+if(tHorarios){var ls6=tHorarios.trim().split(/\r?\n/),cab6=csv(ls6[0]),nViagem=cab6.indexOf('trip_id'),nHora=cab6.indexOf('departure_time'),nParagem=cab6.indexOf('stop_id');for(var y=1;y<ls6.length;y++){var q=ls6[y].split(','),vg2=viagensEletrico[q[nViagem]];if(!vg2)continue;var chave=q[nParagem]+'|'+vg2.rota+'|'+vg2.destino;if(!horariosEletrico[chave])horariosEletrico[chave]={paragem:q[nParagem],rota:vg2.rota,destino:vg2.destino,horas:[]};horariosEletrico[chave].horas.push(q[nHora])}}
+desenhar();mostrarPertoEletricos();
+}catch(e){}
+}
+function infoVeiculo(v){var rota=rotas[v.rota]||{curto:v.rota.replace(/_.*$/,''),tipo:'',longo:''},vg=viagens[v.viagem]||{};return{rota:rota,eletrico:rota.tipo==='0'||/E$/.test(rota.curto),destino:vg.destino||'',forma:vg.forma}}
+function limparSelecao(){selecionado=null;if(trajeto){trajeto.remove();trajeto=null}if(window.mapa)mapa.getContainer().classList.remove('so-carris');document.querySelectorAll('.selecionado-carris').forEach(function(el){el.classList.remove('selecionado-carris')});if(botaoLimpar)botaoLimpar.style.display='none';mapa.closePopup()}
+function selecionar(v,paragemInfo){
+selecionado=v;var info=infoVeiculo(v);
+mapa.getContainer().classList.add('so-carris');
+if(trajeto)trajeto.remove();
+var pontos=info.forma&&formas[info.forma];
+if(pontos&&pontos.length)trajeto=L.polyline(pontos,{color:info.eletrico?'#f5c518':'#38bdf8',weight:5,opacity:.95}).addTo(mapa);
+if(!botaoLimpar){botaoLimpar=document.createElement('button');botaoLimpar.type='button';botaoLimpar.textContent='Limpar trajeto';botaoLimpar.style.cssText='position:absolute;top:10px;right:10px;z-index:1000;padding:8px 12px;border-radius:999px;border:0;background:#111827;color:#fff;font-weight:700';botaoLimpar.onclick=limparSelecao;mapa.getContainer().appendChild(botaoLimpar)}
+botaoLimpar.style.display='block';
+desenhar();
+mapa.setView([v.lat,v.lon],Math.max(mapa.getZoom(),15));
+var icone=info.eletrico?'🚋':'🚌';
+L.popup().setLatLng([v.lat,v.lon]).setContent(icone+' <strong>'+escaparHtml(info.rota.curto)+'</strong>'+(info.destino?' ➜ '+escaparHtml(info.destino):'')+'<br>Está aqui'+(paragemInfo?', a caminho de '+escaparHtml(paragemInfo.nome)+' · chega às '+paragemInfo.hora:'')+(v.velocidade!==null&&v.velocidade!==undefined?'<br>⚡ '+Math.round(v.velocidade*3.6)+' km/h':'')).openOn(mapa);
+}
+function desenhar(){
+if(!window.L||!window.mapa)return;
+if(camada)camada.remove();
+camada=L.layerGroup(veiculos.map(function(v){
+var info=infoVeiculo(v),icone=info.eletrico?'🚋':'🚌';
+var marcador=L.marker([v.lat,v.lon],{icon:L.divIcon({className:'carris-live3',html:'<button type="button">'+icone+' '+escaparHtml(info.rota.curto)+'</button>',iconSize:[72,36],iconAnchor:[36,18]})});
+marcador.on('click',function(){selecionar(v)});
+if(selecionado&&v.id===selecionado.id){selecionado=v;marcador.on('add',function(){var el=marcador.getElement();if(el)el.classList.add('selecionado-carris')})}
+return marcador;
+})).addTo(mapa);
+}
+async function carregarVeiculos(){
+try{
+var r=await fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/realtime/vehiclepositions');if(!r.ok)return;
+var bytes=new Uint8Array(await r.arrayBuffer()),lista=[];
+campos(bytes).filter(function(c){return c.campo===2}).forEach(function(entidade){
+var veiculo=null,idEntidade='';campos(entidade.bytes).forEach(function(c){if(c.campo===1)idEntidade=texto(c.bytes);if(c.campo===4)veiculo=c.bytes});if(!veiculo)return;
+var v={id:idEntidade,rota:'',viagem:'',lat:null,lon:null,velocidade:null};
+campos(veiculo).forEach(function(c){
+if(c.campo===1)campos(c.bytes).forEach(function(t){if(t.campo===1)v.viagem=texto(t.bytes);if(t.campo===5)v.rota=texto(t.bytes)});
+if(c.campo===2)campos(c.bytes).forEach(function(p){if(p.campo===1)v.lat=p.valor;if(p.campo===2)v.lon=p.valor;if(p.campo===5)v.velocidade=p.valor});
+if(c.campo===8)campos(c.bytes).forEach(function(d){if(d.campo===1)v.id=texto(d.bytes)});
+});
+if(v.rota&&v.lat&&v.lon)lista.push(v);
+});
+veiculos=lista;desenhar();mostrarPertoEletricos();
+}catch(e){}
+}
+function mostrarPertoEletricos(){
+if(!window.mapa||!Object.keys(horariosEletrico).length)return;
+var caixa=document.getElementById('perto-eletricos');
+if(!caixa){var titulo=null;document.querySelectorAll('h2,h3').forEach(function(h){if(!titulo&&/Perto de si/.test(h.textContent))titulo=h});if(!titulo)return;caixa=document.createElement('div');caixa.id='perto-eletricos';caixa.style.cssText='background:transparent;color:#fff;margin:10px 0';var seccao=titulo.closest('section,div');if(seccao&&seccao.parentNode)seccao.parentNode.insertBefore(caixa,seccao.nextSibling);else titulo.parentNode.appendChild(caixa)}
+var centro=mapa.getCenter(),agora=new Date(),minutosAgora=agora.getHours()*60+agora.getMinutes(),resultados=[];
+Object.keys(horariosEletrico).forEach(function(chave){var h=horariosEletrico[chave],p=paragens[h.paragem];if(!p||isNaN(p.lat))return;var dist=distancia(centro.lat,centro.lng,p.lat,p.lon);if(dist>600)return;var proxima=null;h.horas.forEach(function(hora){var partes=hora.split(':'),min=parseInt(partes[0],10)*60+parseInt(partes[1],10);if(min>=minutosAgora-2&&min<=minutosAgora+240&&(!proxima||min<proxima.min))proxima={min:min,texto:String(Math.floor(min/60)%24).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}});if(proxima)resultados.push({h:h,p:p,dist:dist,proxima:proxima})});
+resultados.sort(function(a,b){return a.dist-b.dist||a.proxima.min-b.proxima.min});
+resultados=resultados.slice(0,8);
+if(!resultados.length){caixa.innerHTML='';return}
+caixa.innerHTML='<h3>🚋 Perto de si — elétricos</h3>'+resultados.map(function(res,i){var rota=rotas[res.h.rota]||{curto:res.h.rota};return '<button type="button" data-eletrico="'+i+'" style="display:block;width:100%;text-align:left;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px;margin:6px 0">🚋 <strong>'+escaparHtml(rota.curto)+'</strong> ➜ '+escaparHtml(res.h.destino)+'<br>'+escaparHtml(res.p.nome)+' · '+Math.round(res.dist)+' m · '+res.proxima.texto+'</button>'}).join('');
+caixa.querySelectorAll('[data-eletrico]').forEach(function(botao){botao.onclick=function(){var res=resultados[parseInt(botao.getAttribute('data-eletrico'),10)],candidatos=veiculos.filter(function(v){return v.rota===res.h.rota}),vgDestino=res.h.destino;candidatos.sort(function(a,b){var da=distancia(res.p.lat,res.p.lon,a.lat,a.lon),db=distancia(res.p.lat,res.p.lon,b.lat,b.lon);var ia=viagens[a.viagem]&&viagens[a.viagem].destino===vgDestino?0:1,ib=viagens[b.viagem]&&viagens[b.viagem].destino===vgDestino?0:1;return ia-ib||da-db});document.getElementById('mapa')&&document.getElementById('mapa').scrollIntoView({behavior:'smooth'});if(candidatos.length)selecionar(candidatos[0],{nome:res.p.nome,hora:res.proxima.texto});else{mapa.setView([res.p.lat,res.p.lon],16);L.popup().setLatLng([res.p.lat,res.p.lon]).setContent('🚋 Sem posição ao vivo agora · próximo às '+res.proxima.texto+' em '+escaparHtml(res.p.nome)).openOn(mapa)}}});
+}
+carregarGtfs();carregarVeiculos();
+setInterval(carregarVeiculos,30000);
+})();
+</script>

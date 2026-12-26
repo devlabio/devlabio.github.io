@@ -1,8 +1,8 @@
 if(-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){Write-Host "ERRO: Abre o PowerShell como Administrador." -ForegroundColor Red; Read-Host "Enter"; exit}
-$Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
+$Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0.1 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ' Clone Disk - NR Informatica' -ForegroundColor Yellow
-Write-Host ' Versao 1.0 beta - Copyright 2026 NR Informatica' -ForegroundColor Green
+Write-Host ' Versao 1.0.1 beta - Copyright 2026 NR Informatica' -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host 'ATENCAO: no destino vai ser TUDO apagado. Confirma modelo e tamanho!' -ForegroundColor Red
 function Test-Health($disk,$block=$true){ try{ $pd=Get-PhysicalDisk | Where-Object SerialNumber -eq $disk.SerialNumber | Select-Object -First 1; if($pd){ $rc=$pd | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue; if($rc -and $null -ne $rc.Wear){ $health=100-$rc.Wear; Write-Host "Tipo: $($pd.MediaType) Interface: $($disk.BusType)" -ForegroundColor Cyan; if($rc.PowerOnHours){Write-Host "Horas de uso: $($rc.PowerOnHours) h" -ForegroundColor Cyan}; if($rc.Temperature){Write-Host "Temperatura: $($rc.Temperature) C" -ForegroundColor Cyan}; Write-Host "Saude do disco $($disk.FriendlyName): $health%" -ForegroundColor $(if($health -lt 70){'Red'}else{'Green'}); if($block -and $health -lt 70){ Write-Host 'ERRO: Saude abaixo de 70%. Clonagem nao permitida.' -ForegroundColor Red; Read-Host 'Enter para sair'; exit } } } }catch{} }

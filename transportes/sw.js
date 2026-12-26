@@ -1,4 +1,4 @@
-const CACHE='devlabio-transit-v3';
+const CACHE='devlabio-transit-v4';
 const FICHEIROS=['./','./index.html','./manifest.webmanifest','./banner.webp','./icon.webp','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FICHEIROS)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(chaves){return Promise.all(chaves.filter(function(c){return c!==CACHE}).map(function(c){return caches.delete(c)}))}).then(function(){return clients.claim()}))});
@@ -23,7 +23,7 @@ self.addEventListener('fetch',function(e){
  const icone=url.pathname.match(/icon-(192|512)\.png$/);
  if(icone){e.respondWith(iconePng(Number(icone[1])).catch(function(){return fetch('./icon.webp')}));return}
  if(e.request.method!=='GET')return;
- e.respondWith(fetch(e.request).then(function(resposta){
+ e.respondWith(fetch(e.request,{cache:'reload'}).then(function(resposta){
   if(url.origin===location.origin&&resposta.ok){const copia=resposta.clone();caches.open(CACHE).then(function(c){c.put(e.request,copia)})}
   return resposta;
  }).catch(function(){

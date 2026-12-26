@@ -1541,3 +1541,21 @@ if(document.readyState==='complete') setTimeout(esconder,900);
 else window.addEventListener('load',function(){ setTimeout(esconder,600); });
 setTimeout(esconder,4000);
 })();
+/* Loading preto, logo/banner animado, 100% abre site. */
+(function(){
+'use strict';
+var ecra=document.getElementById('transit-loading');
+if(ecra){
+  ecra.style.background='#000';
+  ecra.innerHTML='<div style="font-size:72px;animation:transit-spin 2s linear infinite">\u{1F68C}</div>'
+    +'<div style="font-size:34px;font-weight:900;letter-spacing:1px">devlabio Transit</div>'
+    +'<div style="width:min(320px,80vw);height:12px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden"><div id="transit-progresso" style="height:100%;width:0;background:#22c55e;transition:width .2s"></div></div>'
+    +'<div id="transit-percentagem" style="font-weight:800">0%</div>';
+  var p=0; var barra=ecra.querySelector('#transit-progresso'); var texto=ecra.querySelector('#transit-percentagem');
+  var timer=setInterval(function(){
+    p=Math.min(100,p+Math.ceil(Math.random()*18));
+    if(barra) barra.style.width=p+'%'; if(texto) texto.textContent=p+'%';
+    if(p>=100){ clearInterval(timer); setTimeout(function(){ ecra.style.opacity='0'; setTimeout(function(){ ecra.remove(); },450); },250); }
+  },180);
+}
+})();

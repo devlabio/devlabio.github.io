@@ -18,12 +18,20 @@ code{flex:1;overflow-wrap:anywhere;background:#0d1117;border:1px solid #30363d;b
 button{cursor:pointer;border:0;border-radius:8px;padding:.75rem 1rem;background:#238636;color:#fff;font-weight:600}
 button:hover{background:#2ea043}
 #empty{color:#8b949e}
+.topo{position:sticky;top:0;z-index:10;background:#0d1117;padding:1rem 0;margin-top:-1rem}
+.banner{display:block;width:100%;height:clamp(90px,18vw,160px);object-fit:cover;border-radius:16px;margin-bottom:1rem}
+.topo #search{margin-bottom:0}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.grid{margin-top:1.5rem}
 </style>
 </head>
 <body>
 <main>
-<h1>devlabio tools</h1>
+<header class="topo">
+<img class="banner" src="banner.webp" alt="devlabio tools">
+<h1 class="visually-hidden">devlabio tools</h1>
 <input id="search" type="search" placeholder="Pesquisar scripts…" aria-label="Pesquisar scripts">
+</header>
 <section class="grid" id="cards">
 <article class="card" data-name="win-essentials">
 <h2>win-essentials</h2>

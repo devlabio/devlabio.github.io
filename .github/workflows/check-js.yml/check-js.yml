@@ -1,0 +1,15 @@
+name: Verificar JavaScript
+on:
+  push:
+    paths:
+      - 'transportes/**'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sintaxe chegadas.js e sw.js
+        run: |
+          node --check transportes/chegadas.js
+          node --check transportes/sw.js

@@ -1674,8 +1674,8 @@ atualizarMetro();setInterval(atualizarMetro,60000);
 Array.prototype.slice.call(document.querySelectorAll('#transit-loading,#loading,#splash,#preload')).forEach(function(e){e.remove();});
 var inicio=Date.now(),DURACAO=5000;
 var ecra=document.createElement('div');ecra.id='transit-loading';
-ecra.style.cssText='position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 35%,#123524 0,#050505 65%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:system-ui,sans-serif;transition:opacity .45s;padding:20px;box-sizing:border-box';
-ecra.innerHTML='<img src="icon.webp" onerror="this.onerror=null;this.src=&quot;icon-192.png&quot;" alt="devlabio Transit" style="max-width:min(92vw,640px);width:100%;height:auto;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
+ecra.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:system-ui,sans-serif;transition:opacity .45s;padding:20px;box-sizing:border-box';
+ecra.innerHTML='<style>@keyframes transit-bus{0%{transform:translateX(-35px) rotate(-10deg)}50%{transform:translateX(35px) rotate(10deg)}100%{transform:translateX(-35px) rotate(-10deg)}}</style><div style="font-size:120px;line-height:1;animation:transit-bus 1.2s ease-in-out infinite">🚌</div>'
 +'<div style="width:min(80vw,420px);height:14px;background:#222;border:1px solid #444;border-radius:999px;overflow:hidden"><div id="transit-progresso" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e,#3b82f6);transition:width .12s linear"></div></div>'
 +'<div id="transit-percentagem" style="font-weight:800;font-size:18px">0%</div>'
 +'<div>A carregar devlabio Transit…</div><div style="opacity:.75;font-size:13px">Transit v1.0</div>';

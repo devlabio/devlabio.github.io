@@ -1927,3 +1927,6 @@ function aplicar(){
 }
 aplicar();setInterval(aplicar,150);
 })();
+
+/* Perto de si: guarda final, nunca bolas, só texto colorido. */
+(function(){function a(){var p=document.getElementById('perto');if(!p)return;Array.prototype.forEach.call(p.querySelectorAll('button'),function(b){var t=(b.textContent||'').replace(/\s+/g,' ').trim().replace(/�/g,'🚌').replace(/➜/g,'→');var limpo=t.replace(/^\s*(🟢|🔴|⚪|🟡|🟠)\s*/,'');if(limpo!==t)b.textContent=limpo;var cor=limpo.indexOf('Em andamento')>=0?'#22c55e':(limpo.indexOf('Parado')>=0?'#ef4444':'#9ca3af');if(/Em andamento|Parado|Sem confirmação/.test(limpo)){b.style.setProperty('color',cor,'important');b.style.fontWeight='700';}});}a();setInterval(a,50);})();

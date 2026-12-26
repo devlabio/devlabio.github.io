@@ -557,7 +557,7 @@ var t=b.textContent.replace(/\s+/g,' ').trim();
 var ml=t.match(/🚌\s*(\d{3,4}[A-Z]?)/);if(!ml)return;
 var mk=t.match(/([\d]+(?:[.,]\d+)?)\s*km/);var kmAlvo=mk?parseFloat(mk[1].replace(',','.')):0;
 var cand=lista.filter(function(v){return String(v.line_id)===ml[1];});
-if(!cand.length)return;
+if(!cand.length){if(!/^(?:🟢|🔴)/u.test(t))b.textContent='🔴 '+t;return;}
 cand.sort(function(x,y){return Math.abs(distKm(centro[0],centro[1],+x.lat,+x.lon)-kmAlvo)-Math.abs(distKm(centro[0],centro[1],+y.lat,+y.lon)-kmAlvo);});
 var v=cand[0];var andar=(+v.speed>2)&&v.current_status!=='STOPPED_AT';
 var limpo=t.replace(/^(?:🟢|🔴)\s*/u,'');

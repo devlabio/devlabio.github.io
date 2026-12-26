@@ -301,7 +301,7 @@ var melhorHub=null;
 hubs.forEach(function(h){
 var hubDestino=distanciaKm(h[1],h[2],destino[0],destino[1]);
 if(hubDestino>=distanciaTotal)return;
-origens.slice(0,10).forEach(function(o){o.s.line_ids.forEach(function(a){var paragemHub=(porLinha[a]||[]).find(function(s){return distanciaKm(s.lat,s.lon,h[1],h[2])<=0.45});if(!paragemHub)return;var pontos=hubDestino+o.d*2;if(!melhorHub||pontos<melhorHub.pontos)melhorHub={nome:h[0],lat:h[1],lon:h[2],modo:h[3],a:a,embarque:o,transbordo:paragemHub,hubDestino:hubDestino,pontos:pontos}})})});
+origens.slice(0,10).forEach(function(o){o.s.line_ids.forEach(function(a){var paragemHub=(porLinha[a]||[]).find(function(s){return distanciaKm(s.lat,s.lon,h[1],h[2])<=0.85});if(!paragemHub)return;var pontos=hubDestino+o.d*2;if(!melhorHub||pontos<melhorHub.pontos)melhorHub={nome:h[0],lat:h[1],lon:h[2],modo:h[3],a:a,embarque:o,transbordo:paragemHub,hubDestino:hubDestino,pontos:pontos}})})});
 if(melhorHub)opcoes.push({tipo:'hub',c:melhorHub});
 if(opcoes.length<2&&candidatos[1])opcoes.push({tipo:'transbordo',c:candidatos[1]});
 if(!opcoes.length)throw new Error('sem opcoes');
@@ -334,4 +334,40 @@ preencherTempos(res);
 };
 })();
 mostrarPerto();
+</script>
+
+<style>.opcao-viagem,.opcao-viagem li{color:#17202a}</style>
+<script>
+(function(){
+var token=0;
+async function destinoDe(v){
+var pid=String(v.pattern_id||'').replace(/^\[[^\]]+\]/,'');
+if(!pid)return 'Destino não indicado';
+if(cacheDestinos[pid])return cacheDestinos[pid];
+try{var r=await fetch('https://api.carrismetropolitana.pt/v2/patterns/'+encodeURIComponent(pid));if(!r.ok)throw 0;var d=await r.json();var p=Array.isArray(d)?d[0]:d;cacheDestinos[pid]=(p&&p.headsign)||'Destino não indicado'}catch(e){cacheDestinos[pid]='Destino não indicado'}
+return cacheDestinos[pid];
+}
+mostrarPerto=async function(){
+var meu=++token;
+var caixa=document.getElementById('perto');
+var perto=veiculos.filter(function(v){return v.lat&&v.lon&&distanciaKm(CENTRO[0],CENTRO[1],v.lat,v.lon)<=10}).sort(function(a,b){return distanciaKm(CENTRO[0],CENTRO[1],a.lat,a.lon)-distanciaKm(CENTRO[0],CENTRO[1],b.lat,b.lon)});
+var vistos={},lista=[];
+perto.forEach(function(v){var chave=String(v.line_id)+'|'+String(v.pattern_id||'');if(!vistos[chave]){vistos[chave]=1;lista.push(v)}});
+if(!lista.length){caixa.innerHTML='';return}
+var destinos=await Promise.all(lista.map(destinoDe));
+if(meu!==token)return;
+var grupos=new Map();
+lista.forEach(function(v,i){var destino=destinos[i];if(!grupos.has(destino))grupos.set(destino,[]);var linha=String(v.line_id);if(!grupos.get(destino).includes(linha))grupos.get(destino).push(linha)});
+var html='<div class="titulo-perto">🚌 Perto de si — toque num destino para ver os números</div>';
+[...grupos.entries()].sort(function(a,b){return a[0].localeCompare(b[0],'pt')}).forEach(function(par){
+var nums=par[1].sort(function(a,b){return a.localeCompare(b,'pt',{numeric:true})});
+html+='<details class="destino-perto"><summary><span class="nome-destino">➜ '+escaparHtml(par[0])+'</span><span class="conta-destino">'+nums.length+(nums.length===1?' linha':' linhas')+'</span><span class="seta-destino">›</span></summary><div class="numeros-perto">';
+nums.forEach(function(linha){html+='<button type="button" class="chip-perto" data-linha="'+escaparHtml(linha)+'">🚌 '+escaparHtml(linha)+'</button>'});
+html+='</div></details>';
+});
+caixa.innerHTML=html;
+caixa.querySelectorAll('.chip-perto').forEach(function(b){b.onclick=function(){var v=veiculos.find(function(x){return String(x.line_id)===b.dataset.linha&&x.lat&&x.lon});if(v){desenharTrajeto(v,true);mapa.setView([v.lat,v.lon],Math.max(mapa.getZoom(),14))}}});
+};
+mostrarPerto();
+})();
 </script>

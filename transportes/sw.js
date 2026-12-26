@@ -1,4 +1,4 @@
-const CACHE='devlabio-transit-v4';
+const CACHE='devlabio-transit-v1.0-20261226';
 const FICHEIROS=['./','./index.html','./manifest.webmanifest','./banner.webp','./icon.webp','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FICHEIROS)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(chaves){return Promise.all(chaves.filter(function(c){return c!==CACHE}).map(function(c){return caches.delete(c)}))}).then(function(){return clients.claim()}))});
@@ -30,3 +30,10 @@ self.addEventListener('fetch',function(e){
   return caches.match(e.request).then(function(guardado){return guardado||caches.match('./index.html')});
  }));
 });
+
+/* Transit v1.0: ativar já, sem cache antiga. */
+self.addEventListener('install',function(){self.skipWaiting();});
+self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});
+
+
+

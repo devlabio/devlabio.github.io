@@ -1185,3 +1185,42 @@ setInterval(linhaVisual,700);
 })();
 /* Linha explicativa transparente/bonita, texto curto. */
 (function(){var st=document.createElement('style');st.textContent='.trajeto-visual{background:transparent!important;border:0!important;border-top:1px dashed rgba(37,99,235,.45)!important;border-radius:0!important;padding:7px 2px 2px!important;margin-top:7px!important;font-size:15px;letter-spacing:.2px;color:inherit}';document.head.appendChild(st);})();
+/* Botao visivel 📍 Permitir localizacao (GPS); ajuda se bloqueado. */
+(function(){
+'use strict';
+function ajuda(){
+  var caixa=document.getElementById('localizacao')||document.getElementById('resultadoTrajeto')||document.getElementById('estado');
+  var html='<b>📍 Localização bloqueada.</b> Como ativar:<br>'
+    +'1) Toque no cadeado/ícone junto ao endereço do site;<br>'
+    +'2) Em <b>Localização</b>, escolha <b>Permitir</b>;<br>'
+    +'3) Recarregue a página e toque outra vez em <b>📍 Permitir localização</b>.<br>'
+    +'No telemóvel, confirme também que o GPS/localização do aparelho está ligado e que o navegador tem permissão nas Definições.';
+  if(caixa){ caixa.innerHTML=html; caixa.style.display='block'; }
+}
+function pedir(){
+  if(!navigator.geolocation){ ajuda(); return; }
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var lat=pos.coords.latitude,lon=pos.coords.longitude;
+    window.centroAtual=[lat,lon];
+    try{ CENTRO=[lat,lon]; }catch(e){}
+    try{ mapa.setView([lat,lon],16); }catch(e){}
+    try{ if(typeof atualizar==='function') atualizar(); }catch(e){}
+    try{ if(typeof mostrarPerto==='function') mostrarPerto(); }catch(e){}
+    var caixa=document.getElementById('localizacao');
+    if(caixa){ caixa.textContent='📍 Localização ativa.'; caixa.style.display='block'; }
+  },function(){ ajuda(); },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+function garantirBotao(){
+  var b=document.getElementById('localizar');
+  if(!b){
+    b=document.createElement('button'); b.id='localizar'; b.type='button';
+    var destino=document.getElementById('destino');
+    if(destino&&destino.parentElement) destino.parentElement.insertBefore(b,destino);
+    else document.body.insertBefore(b,document.body.firstChild);
+  }
+  b.textContent='📍 Permitir localização';
+  b.style.cssText='display:block;width:100%;margin:8px 0;padding:12px;font-size:17px;font-weight:800;border-radius:12px;cursor:pointer';
+  if(!b.__gpsLigado){ b.__gpsLigado=true; b.addEventListener('click',function(e){ e.preventDefault(); pedir(); }); }
+}
+garantirBotao(); setInterval(garantirBotao,2000);
+})();

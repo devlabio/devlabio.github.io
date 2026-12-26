@@ -254,4 +254,3 @@ function pbLigar(){
   new MutationObserver(function(){clearTimeout(window.__pbTimer);window.__pbTimer=setTimeout(function(){pbAtualizar().catch(function(){});},500);}).observe(caixa,{childList:true,subtree:true,characterData:true});});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pbLigar);else pbLigar();
-})();

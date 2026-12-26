@@ -1528,37 +1528,6 @@ async function metro(){
 }
 metro(); setInterval(metro,120000);
 })();
-/* Ecrã loading/preload inicial estilo antigo enquanto carrega. */
-(function(){
-'use strict';
-var ecra=document.createElement('div'); ecra.id='transit-loading';
-ecra.innerHTML='<div style="font-size:64px">\u{1F68C}</div><div style="font-size:28px;font-weight:900">Transit</div><div>A carregar…</div><div class="transit-spinner"></div>';
-ecra.style.cssText='position:fixed;inset:0;z-index:99999;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;transition:opacity .4s';
-var st=document.createElement('style'); st.textContent='.transit-spinner{width:42px;height:42px;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:transit-spin 0.8s linear infinite}@keyframes transit-spin{to{transform:rotate(360deg)}}'; document.head.appendChild(st);
-document.body.appendChild(ecra);
-function esconder(){ ecra.style.opacity='0'; setTimeout(function(){ ecra.remove(); },450); }
-if(document.readyState==='complete') setTimeout(esconder,900);
-else window.addEventListener('load',function(){ setTimeout(esconder,600); });
-setTimeout(esconder,4000);
-})();
-/* Loading preto, logo/banner animado, 100% abre site. */
-(function(){
-'use strict';
-var ecra=document.getElementById('transit-loading');
-if(ecra){
-  ecra.style.background='#000';
-  ecra.innerHTML='<div style="font-size:72px;animation:transit-spin 2s linear infinite">\u{1F68C}</div>'
-    +'<div style="font-size:34px;font-weight:900;letter-spacing:1px">devlabio Transit</div>'
-    +'<div style="width:min(320px,80vw);height:12px;background:rgba(255,255,255,.2);border-radius:999px;overflow:hidden"><div id="transit-progresso" style="height:100%;width:0;background:#22c55e;transition:width .2s"></div></div>'
-    +'<div id="transit-percentagem" style="font-weight:800">0%</div>';
-  var p=0; var barra=ecra.querySelector('#transit-progresso'); var texto=ecra.querySelector('#transit-percentagem');
-  var timer=setInterval(function(){
-    p=Math.min(100,p+Math.ceil(Math.random()*18));
-    if(barra) barra.style.width=p+'%'; if(texto) texto.textContent=p+'%';
-    if(p>=100){ clearInterval(timer); setTimeout(function(){ ecra.style.opacity='0'; setTimeout(function(){ ecra.remove(); },450); },250); }
-  },180);
-}
-})();
 /* GPS só dentro do banner (transparente, não tapa; verde/vermelho), sem linha verde antiga; 100% telemóvel no footer. */
 (function(){
 'use strict';
@@ -1698,41 +1667,59 @@ function atualizarMetro(){
 mostrarMetro();setInterval(mostrarMetro,500);
 atualizarMetro();setInterval(atualizarMetro,60000);
 })();
-/* Preload: 5 segundos no total, tempo suficiente para ver entrar no programa. */
+/* Único preload (5s, bonito). Sem linha verde GPS. Transit v1.0 no footer. */
 (function(){
 'use strict';
-var DURACAO=5000,inicio=Date.now();
-function ecra(){
- var e=document.getElementById('transit-loading');
- if(!e){
-  e=document.createElement('div');e.id='transit-loading';
-  e.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;transition:opacity .45s';
-  e.innerHTML='<img src="banner.png" alt="devlabio Transit" style="max-width:min(92vw,640px);width:100%;height:auto">'
-   +'<div style="width:min(80vw,420px);height:14px;background:#222;border:1px solid #444;border-radius:999px;overflow:hidden"><div id="transit-progresso" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e,#3b82f6);transition:width .12s linear"></div></div>'
-   +'<div id="transit-percentagem" style="font-weight:800;font-size:18px">0%</div>'
-   +'<div>A carregar devlabio Transit…</div>';
-  document.body.appendChild(e);
- }
- return e;
-}
+/* remover qualquer preload anterior/duplicado */
+Array.prototype.slice.call(document.querySelectorAll('#transit-loading,#loading,#splash,#preload')).forEach(function(e){e.remove();});
+var inicio=Date.now(),DURACAO=5000;
+var ecra=document.createElement('div');ecra.id='transit-loading';
+ecra.style.cssText='position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 35%,#123524 0,#050505 65%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:system-ui,sans-serif;transition:opacity .45s;padding:20px;box-sizing:border-box';
+ecra.innerHTML='<img src="banner.png" alt="devlabio Transit" style="max-width:min(92vw,640px);width:100%;height:auto;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
++'<div style="width:min(80vw,420px);height:14px;background:#222;border:1px solid #444;border-radius:999px;overflow:hidden"><div id="transit-progresso" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e,#3b82f6);transition:width .12s linear"></div></div>'
++'<div id="transit-percentagem" style="font-weight:800;font-size:18px">0%</div>'
++'<div>A carregar devlabio Transit…</div><div style="opacity:.75;font-size:13px">Transit v1.0</div>';
+document.body.appendChild(ecra);
 var timer=setInterval(function(){
  var decorrido=Date.now()-inicio;
- var e=ecra();
+ var p=Math.min(100,Math.floor(decorrido/DURACAO*100));
+ var barra=document.getElementById('transit-progresso');
+ var pct=document.getElementById('transit-percentagem');
+ if(barra)barra.style.width=p+'%';
+ if(pct)pct.textContent=p+'%';
  if(decorrido>=DURACAO){
   clearInterval(timer);
-  var barra=document.getElementById('transit-progresso');
-  var pct=document.getElementById('transit-percentagem');
-  if(barra)barra.style.width='100%';
-  if(pct)pct.textContent='100%';
-  e.style.opacity='0';e.style.pointerEvents='none';
-  setTimeout(function(){if(e.parentElement)e.remove();},500);
-  return;
+  ecra.style.opacity='0';ecra.style.pointerEvents='none';
+  setTimeout(function(){if(ecra.parentElement)ecra.remove();},500);
  }
- e.style.display='flex';e.style.opacity='1';e.style.pointerEvents='auto';
- var p=Math.min(99,Math.floor(decorrido/DURACAO*100));
- var b=document.getElementById('transit-progresso');
- var t=document.getElementById('transit-percentagem');
- if(b)b.style.width=p+'%';
- if(t)t.textContent=p+'%';
 },100);
+/* Linha verde GPS: remover de vez (só indicador no banner). */
+var st=document.createElement('style');
+st.textContent='#localizacao.ok-gps,#avisoLocalizacao.ok-gps{display:none!important}';
+document.head.appendChild(st);
+function semLinhaVerde(){
+ ['localizacao','avisoLocalizacao'].forEach(function(id){
+  var e=document.getElementById(id);
+  if(e&&/GPS ativo|Localização ativa/.test(e.textContent||'')){
+   e.classList.remove('ok-gps');e.textContent='';e.style.display='none';
+  }
+ });
+}
+semLinhaVerde();setInterval(semLinhaVerde,300);
+/* Versão no footer */
+function versaoFooter(){
+ var footer=document.querySelector('footer');
+ if(!footer||document.getElementById('transit-versao'))return;
+ var v=document.createElement('div');v.id='transit-versao';
+ v.textContent='Transit v1.0';
+ v.style.cssText='text-align:center;opacity:.8;font-size:13px;padding:4px 0 10px';
+ footer.appendChild(v);
+}
+versaoFooter();setInterval(versaoFooter,1000);
+/* Service worker: pedir atualização para não servir cache antiga. */
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.getRegistrations().then(function(regs){
+  regs.forEach(function(r){r.update();});
+ }).catch(function(){});
+}
 })();

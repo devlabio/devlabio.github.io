@@ -130,18 +130,7 @@ async function desenharTrajeto(v,centrar){
   const dadosPadrao=await rp.json();
   const padrao=Array.isArray(dadosPadrao)?dadosPadrao[0]:dadosPadrao;
   const itens=(padrao.path||[]).slice().sort(function(a,b){return a.stop_sequence-b.stop_sequence});
-  const caminho=await Promise.all(itens.map(async function(item){
-   if(cacheParagens[item.stop_id])return cacheParagens[item.stop_id];
-   try{
-    const rs=await fetch('https://api.carrismetropolitana.pt/v2/stops/'+encodeURIComponent(item.stop_id));
-    if(!rs.ok)return null;
-    const dados=await rs.json();
-    const paragem=Array.isArray(dados)?dados[0]:dados;
-    cacheParagens[item.stop_id]=paragem;
-    return paragem;
-   }catch(e){return null}
-  }));
-  const paragensValidas=caminho.filter(function(p){return p&&p.lat&&p.lon});
+  if(!Object.keys(cacheParagens).length){const rs=await fetch('https://api.carrismetropolitana.pt/v2/stops');if(!rs.ok)throw new Error(rs.status);const todas=await rs.json();todas.forEach(function(p){cacheParagens[p.id]=p})}const caminho=itens.map(function(item){return cacheParagens[item.stop_id]});const paragensValidas=caminho.filter(function(p){return p&&p.lat&&p.lon});
   if(paragensValidas.length<2)throw new Error('sem caminho');
   camadaTrajeto.clearLayers();
   const pontos=paragensValidas.map(function(p){return [p.lat,p.lon]});
@@ -167,7 +156,7 @@ function mostrarFavoritos(){
  favoritos.forEach(function(linha){
   const b=document.createElement('button');b.type='button';b.className='chip';
   b.innerHTML='⭐ <b>'+linha+'</b> ×';b.title='Remover '+linha+' dos favoritos';
-  b.onclick=function(){favoritos=favoritos.filter(function(x){return x!==linha});guardarFavoritos();document.getElementById('map').after(document.getElementById('metro'));document.getElementById('map').after(document.getElementById('metro'));mostrarFavoritos();desenhar()};
+  b.onclick=function(){favoritos=favoritos.filter(function(x){return x!==linha});guardarFavoritos();document.getElementById('map').after(document.getElementById('metro'));document.getElementById('map').after(document.getElementById('perto'));document.getElementById('map').after(document.getElementById('estado'));document.getElementById('map').after(document.getElementById('metro'));mostrarFavoritos();desenhar()};
   caixa.appendChild(b);
  });
 }

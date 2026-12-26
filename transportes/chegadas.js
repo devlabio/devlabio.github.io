@@ -1226,3 +1226,56 @@ garantirBotao(); setInterval(garantirBotao,2000);
 })();
 /* Mensagem: 📍 Ativa a localizacao (sem telemovel/computador). */
 (function(){setInterval(function(){var c=document.getElementById('localizacao');if(c&&/Localização bloqueada|telemóvel/i.test(c.textContent||'')){c.innerHTML='<b>📍 Ativa a localização</b><br>1) Toque no cadeado/ícone junto ao endereço do site;<br>2) Em <b>Localização</b>, escolha <b>Permitir</b>;<br>3) Recarregue a página e toque outra vez em <b>📍 Permitir localização</b>.';c.style.display='block';}},600);})();
+/* Mapa: so autocarros proximos (<1km, mesma contagem Perto de si), restantes ocultos sem piscar.
+   Marcadores de veiculo nascem ocultos por CSS; so os permitidos sao libertados. */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='.leaflet-marker-icon.leaflet-interactive:not(.paragem-mapa):not(.trajeto-marcador):not(.so-este){display:none!important}'
++'.leaflet-marker-icon.perto-permitido,.leaflet-marker-icon.veiculo-permitido,.leaflet-marker-icon.so-este{display:block!important}';
+document.head.appendChild(st);
+function linhaDoMarcador(el){ var m=(el.textContent||'').match(/🚌\s*([0-9A-Za-z]+)/); return m?m[1]:null; }
+function filtrarPerto(){
+  var quotas={};
+  document.querySelectorAll('.perto-curto:not(.linha-resultado)').forEach(function(r){
+    var m=(r.textContent||'').match(/🚌\s*([0-9A-Za-z]+)/); if(m) quotas[m[1]]=(quotas[m[1]]||0)+1;
+  });
+  var mapaEl=document.getElementById('map');
+  var rect=mapaEl?mapaEl.getBoundingClientRect():{left:0,top:0,width:0,height:0};
+  var cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+  var marcadores=[];
+  document.querySelectorAll('.leaflet-marker-icon.leaflet-interactive').forEach(function(el){
+    if(el.classList.contains('paragem-mapa')||el.classList.contains('trajeto-marcador')||el.classList.contains('so-este')) return;
+    var linha=linhaDoMarcador(el); if(!linha) return;
+    var r=el.getBoundingClientRect();
+    marcadores.push({el:el,linha:linha,d:Math.pow(r.left+r.width/2-cx,2)+Math.pow(r.top+r.height/2-cy,2)});
+  });
+  marcadores.sort(function(a,b){return a.d-b.d;});
+  marcadores.forEach(function(x){
+    var ok=false;
+    if(quotas[x.linha]>0){ quotas[x.linha]--; ok=true; }
+    if(x.el.classList.contains('perto-permitido')!==ok) x.el.classList.toggle('perto-permitido',ok);
+  });
+}
+setInterval(filtrarPerto,500);
+new MutationObserver(function(){ requestAnimationFrame(filtrarPerto); }).observe(document.body,{childList:true,subtree:true});
+/* Resultados da linha estilo Perto de si (painel criado depois do carregamento). */
+function esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
+setInterval(function(){
+  var painel=document.getElementById('proximos-linha');
+  if(!painel||painel.querySelector('.linha-resultado')) return;
+  var texto=painel.textContent||'';
+  var horas=texto.match(/\b\d{1,2}:\d{2}\b/g); if(!horas||!horas.length) return;
+  var input=document.getElementById('linha'); var linha=input?input.value.trim():'';
+  var destino=''; var seta=texto.split('→');
+  if(seta.length>1) destino=seta[1].replace(/\b\d{1,2}:\d{2}\b/g,'').trim();
+  if(!destino){ var ls=texto.split('\n').map(function(s){return s.trim();}).filter(Boolean); destino=ls.find(function(s){return !/linha|horário|próximo/i.test(s)&&!/^\d{1,2}:\d{2}$/.test(s);})||'destino'; }
+  destino=destino.replace(/\s+/g,' ').slice(0,60);
+  var agora=new Date(); var agoraMin=agora.getHours()*60+agora.getMinutes();
+  var unicas=[]; horas.forEach(function(h){ if(unicas.indexOf(h)<0) unicas.push(h); });
+  painel.innerHTML='<div style="font-weight:800;margin:4px 0">🚌 Linha '+esc(linha)+' — horários</div>'
+    +unicas.slice(0,8).map(function(h){ var p=h.split(':'); var diff=((+p[0])*60+(+p[1])-agoraMin+1440)%1440; var bola=diff<=5?'🟢':(diff<=15?'🟡':'⚪');
+      return '<button type="button" class="perto-curto linha-resultado" data-linha="'+esc(linha)+'" style="display:flex;align-items:center;gap:6px;width:100%;text-align:left;white-space:nowrap;overflow:hidden"><span>'+bola+'</span><span>🚌 <b>'+esc(linha)+'</b></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis">'+esc(destino)+'</span><span style="font-weight:800">'+esc(h)+'</span></button>'; }).join('');
+  painel.querySelectorAll('.linha-resultado').forEach(function(b){ b.addEventListener('click',function(){ if(window.mostrarIconeAutocarro) window.mostrarIconeAutocarro(b.getAttribute('data-linha')); }); });
+},700);
+})();

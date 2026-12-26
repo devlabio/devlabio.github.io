@@ -971,3 +971,5 @@ setInterval(function(){
   });
 },1000);
 })();
+/* Rotulo do trajeto: largura do texto, sem barra larga. */
+(function(){var st=document.createElement('style');st.textContent='.leaflet-marker-icon.trajeto-marcador{width:0!important;height:0!important;overflow:visible!important;background:transparent!important;border:0!important}.trajeto-rotulo{position:absolute;left:0;top:0;width:max-content;max-width:230px;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,-50%)}';document.head.appendChild(st);})();

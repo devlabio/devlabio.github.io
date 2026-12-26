@@ -1723,3 +1723,37 @@ if('serviceWorker' in navigator){
  }).catch(function(){});
 }
 })();
+/* Perto de si estável, sem piscar nem caracteres estranhos: só aceita lista limpa após checagem de 3s; mantém a última lista boa até 3 min se a nova falhar/desaparecer. */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='#perto{min-height:140px}#perto button{transition:none!important}';
+document.head.appendChild(st);
+var snapshot='',snapshotEm=0,candidato='',candidatoDesde=0;
+function sujo(t){return /�|\uFFFD/.test(t||'');}
+function guardar(){
+ var perto=document.getElementById('perto');if(!perto)return;
+ var botoes=perto.querySelectorAll('button');
+ var agora=Date.now();
+ /* esconder (sem mexer no layout) e limpar qualquer botão com caracteres estranhos */
+ Array.prototype.forEach.call(botoes,function(b){
+  if(sujo(b.textContent)){
+   b.style.visibility='hidden';
+   b.textContent=(b.textContent||'').replace(/�/g,' ').replace(/\s+/g,' ').trim();
+  }
+  if(!sujo(b.textContent)&&b.style.visibility==='hidden')b.style.visibility='';
+ });
+ var texto=(perto.textContent||'').trim();
+ var limpa=botoes.length>=5&&!sujo(texto)&&/🚌/.test(texto);
+ if(limpa){
+  var assinatura=texto.replace(/\d{1,2}:\d{2}/g,'');
+  if(assinatura!==candidato){candidato=assinatura;candidatoDesde=agora;}
+  else if(agora-candidatoDesde>=3000){snapshot=perto.innerHTML;snapshotEm=agora;}
+ }
+ /* se a lista desaparecer/encolher, repõe a última boa (sem piscar) */
+ if(snapshot&&agora-snapshotEm<180000&&(botoes.length<3||!texto)){
+  perto.innerHTML=snapshot;
+ }
+}
+guardar();setInterval(guardar,150);
+})();

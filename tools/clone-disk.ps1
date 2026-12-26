@@ -1,35 +1,43 @@
 #Requires -RunAsAdministrator
-$ErrorActionPreference='Stop'
 $Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
-Write-Host '========================================' -ForegroundColor Cyan
-Write-Host '  Clone Disk - NR Informatica' -ForegroundColor Yellow
-Write-Host '  Versao 1.0 beta' -ForegroundColor Green
-Write-Host '========================================' -ForegroundColor Cyan
-Write-Host 'ATENCAO: vai ser TUDO apagado no disco de destino. Tem cuidado e confirma bem o modelo e tamanho!' -ForegroundColor Red
-Write-Host 'Nota: clonar o disco do Windows a correr pode dar copia inconsistente; ideal e offline.'
-$disks=Get-Disk | Sort-Object Number
-$disks | ForEach-Object {
- $gb=[math]::Round($_.Size/1GB,1)
- Write-Host ("Disco {0}: {1} | {2} GB | {3} | Serie:{4} | Boot:{5} Sistema:{6}" -f $_.Number,$_.FriendlyName,$gb,$_.BusType,$_.SerialNumber,$_.IsBoot,$_.IsSystem)
- Get-Partition -DiskNumber $_.Number -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("   Particao {0}: {1} GB {2}" -f $_.PartitionNumber,[math]::Round($_.Size/1GB,1),$_.DriveLetter) }
+Write-Host '============================================================' -ForegroundColor Cyan
+Write-Host ' Clone Disk - NR Informatica' -ForegroundColor Yellow
+Write-Host ' Versao 1.0 beta' -ForegroundColor Green
+Write-Host '============================================================' -ForegroundColor Cyan
+Write-Host 'ATENCAO: no destino vai ser TUDO apagado. Confirma modelo e tamanho!' -ForegroundColor Red
+Write-Host '1 - Clonar disco para disco' -ForegroundColor Cyan
+Write-Host '2 - Criar imagem do disco (.img)' -ForegroundColor Cyan
+Write-Host '3 - Restaurar imagem para disco' -ForegroundColor Cyan
+$mode=Read-Host 'Escolhe opcao (1/2/3)'
+Get-Disk | Sort-Object Number | ForEach-Object { Write-Host ("Disco {0}: {1} - {2} GB - {3} - Serie {4}" -f $_.Number,$_.FriendlyName,[math]::Round($_.Size/1GB,1),$_.BusType,$_.SerialNumber) -ForegroundColor White; Get-Partition -DiskNumber $_.Number -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("   Particao {0}: {1} GB {2}" -f $_.PartitionNumber,[math]::Round($_.Size/1GB,1),$_.DriveLetter) -ForegroundColor Gray } }
+function Copy-Stream($in,$out,$total){ $buf=New-Object byte[] (4MB); $done=[int64]0; $sw=[Diagnostics.Stopwatch]::StartNew(); try{ while(($read=$in.Read($buf,0,$buf.Length)) -gt 0){ $out.Write($buf,0,$read); $done+=$read; $pct=[math]::Round($done/$total*100); $bar=('█'*[math]::Round($pct/5)).PadRight(20,'░'); Write-Progress -Activity 'Clone Disk NR' -Status "$pct%" -PercentComplete $pct; $bps=if($sw.Elapsed.TotalSeconds -gt 0){$done/$sw.Elapsed.TotalSeconds}else{0}; $vel=if($bps -ge 1GB){'{0:N2} GB/s' -f ($bps/1GB)}elseif($bps -ge 1MB){'{0:N0} MB/s' -f ($bps/1MB)}else{'{0:N0} KB/s' -f ($bps/1KB)}; Write-Host "`r[$bar] $pct% $([math]::Round($done/1GB,1))/$([math]::Round($total/1GB,1)) GB Velocidade de escrita: $vel   " -NoNewline } } finally{ $in.Close(); $out.Close() } }
+function Extend-Dest($n){ Update-Disk -Number $n -ErrorAction SilentlyContinue; $part=Get-Partition -DiskNumber $n | Sort-Object Size -Descending | Select-Object -First 1; if($part){ try{ $max=(Get-PartitionSupportedSize -DiskNumber $n -PartitionNumber $part.PartitionNumber).SizeMax; if($max -gt $part.Size){ Resize-Partition -DiskNumber $n -PartitionNumber $part.PartitionNumber -Size $max; Write-Host "`nParticao estendida automaticamente." -ForegroundColor Green } }catch{} } }
+if($mode -eq '2'){
+ $srcNum=[int](Read-Host 'Numero do disco de ORIGEM'); $src=Get-Disk -Number $srcNum
+ $img=Read-Host 'Caminho da imagem a criar (ex D:\backup.img)'
+ Write-Host "ORIGEM: $($src.FriendlyName) -> $img" -ForegroundColor Green
+ Copy-Stream ([IO.File]::OpenRead("\\.\PhysicalDrive$srcNum")) ([IO.File]::Create($img)) $src.Size
+ Write-Host "`n100% Imagem criada: $img" -ForegroundColor Green
+} elseif($mode -eq '3'){
+ $img=Read-Host 'Caminho da imagem a restaurar (ex D:\backup.img)'; $len=(Get-Item $img).Length
+ $dstNum=[int](Read-Host 'Numero do disco de DESTINO'); $dst=Get-Disk -Number $dstNum
+ if($dst.IsBoot -or $dst.IsSystem){ throw 'Destino e o disco do Windows. Recusado.' }
+ if($dst.Size -lt $len){ Write-Host 'ERRO: Restauro nao possivel. Disco destino inferior a imagem.' -ForegroundColor Red; Read-Host 'Enter'; exit }
+ Write-Host "DESTINO: $($dst.FriendlyName) - SERA APAGADO" -ForegroundColor Red
+ $ok=Read-Host "Escreve exatamente o modelo do DESTINO: $($dst.FriendlyName)"; if($ok.Trim() -ine $dst.FriendlyName.Trim()){ Write-Host 'Cancelado.' -ForegroundColor Red; exit }
+ Clear-Disk -Number $dstNum -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
+ Copy-Stream ([IO.File]::OpenRead($img)) ([IO.File]::OpenWrite("\\.\PhysicalDrive$dstNum")) $len
+ Extend-Dest $dstNum; Write-Host "`n100% Restauro terminado." -ForegroundColor Green
+} else {
+ $srcNum=[int](Read-Host 'Numero do disco de ORIGEM'); $dstNum=[int](Read-Host 'Numero do disco de DESTINO')
+ if($srcNum -eq $dstNum){ throw 'Origem e destino iguais.' }
+ $src=Get-Disk -Number $srcNum; $dst=Get-Disk -Number $dstNum
+ if($dst.IsBoot -or $dst.IsSystem){ throw 'Destino e o disco do Windows. Recusado.' }
+ if($dst.Size -lt $src.Size){ Write-Host 'ERRO: Clonagem nao possivel. O disco de destino e inferior ao disco de origem.' -ForegroundColor Red; Read-Host 'Enter'; exit }
+ Write-Host "ORIGEM: $($src.FriendlyName)" -ForegroundColor Green; Write-Host "DESTINO: $($dst.FriendlyName) - SERA APAGADO" -ForegroundColor Red
+ $ok=Read-Host "Escreve exatamente o modelo do DESTINO: $($dst.FriendlyName)"; if($ok.Trim() -ine $dst.FriendlyName.Trim()){ Write-Host 'Cancelado, nada apagado.' -ForegroundColor Red; exit }
+ Clear-Disk -Number $dstNum -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
+ Copy-Stream ([IO.File]::OpenRead("\\.\PhysicalDrive$srcNum")) ([IO.File]::OpenWrite("\\.\PhysicalDrive$dstNum")) $src.Size
+ Extend-Dest $dstNum; Write-Host "`n100% Clone terminado." -ForegroundColor Green
 }
-$srcNum=[int](Read-Host 'Numero do disco ORIGEM (principal)')
-$dstNum=[int](Read-Host 'Numero do disco DESTINO (vai ser apagado)')
-if($srcNum -eq $dstNum){ throw 'Origem e destino iguais.' }
-$src=Get-Disk -Number $srcNum; $dst=Get-Disk -Number $dstNum
-if($dst.IsBoot -or $dst.IsSystem){ throw 'Destino e o disco do Windows. Recusado.' }
-if($dst.Size -lt $src.Size){ Write-Host 'ERRO: Clonagem nao possivel. O disco de destino e inferior ao disco de origem.' -ForegroundColor Red; Read-Host 'Enter para sair'; exit }
-Write-Host "ORIGEM : Disco $srcNum $($src.FriendlyName) $([math]::Round($src.Size/1GB,1)) GB" -ForegroundColor Green
-Write-Host "DESTINO: Disco $dstNum $($dst.FriendlyName) $([math]::Round($dst.Size/1GB,1)) GB - SERA APAGADO" -ForegroundColor Red
-$ok=Read-Host "Escreve exatamente o modelo do DESTINO para confirmar: $($dst.FriendlyName)"
-if($ok.Trim() -ine $dst.FriendlyName.Trim()){ Write-Host 'Modelo nao confere. Cancelado, nada foi apagado.' -ForegroundColor Red; exit }
-Clear-Disk -Number $dstNum -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
-$in=[IO.File]::OpenRead("\\.\PhysicalDrive$srcNum"); $out=[IO.File]::OpenWrite("\\.\PhysicalDrive$dstNum")
-$buf=New-Object byte[] (4MB); $done=[int64]0; $total=$src.Size; $sw=[Diagnostics.Stopwatch]::StartNew()
-try{ while(($read=$in.Read($buf,0,$buf.Length)) -gt 0){ $out.Write($buf,0,$read); $done+=$read; $pct=[math]::Round($done/$total*100); $bar=('█'*[math]::Round($pct/5)).PadRight(20,'░'); Write-Progress -Activity 'clone-disk' -Status "$pct%" -PercentComplete $pct; $bps=if($sw.Elapsed.TotalSeconds -gt 0){$done/$sw.Elapsed.TotalSeconds}else{0}; $vel=if($bps -ge 1GB){'{0:N2} GB/s' -f ($bps/1GB)}elseif($bps -ge 1MB){'{0:N0} MB/s' -f ($bps/1MB)}else{'{0:N0} KB/s' -f ($bps/1KB)}; Write-Host "`r[$bar] $pct%  $([math]::Round($done/1GB,1))/$([math]::Round($total/1GB,1)) GB  Velocidade de escrita: $vel   " -NoNewline } }
-finally{ $in.Close(); $out.Close() }
-Update-Disk -Number $dstNum -ErrorAction SilentlyContinue
-$part=Get-Partition -DiskNumber $dstNum | Sort-Object Size -Descending | Select-Object -First 1
-if($part){ try{ $max=(Get-PartitionSupportedSize -DiskNumber $dstNum -PartitionNumber $part.PartitionNumber).SizeMax; if($max -gt $part.Size){ Resize-Partition -DiskNumber $dstNum -PartitionNumber $part.PartitionNumber -Size $max; Write-Host 'Particao estendida automaticamente para todo o espaco.' -ForegroundColor Green } }catch{ Write-Host 'Nao foi possivel estender automaticamente.' -ForegroundColor Yellow } }
-Write-Host "`n[████████████████████] 100% Clone terminado. Testa o arranque pelo destino." -ForegroundColor Green
 Read-Host 'Enter para sair'

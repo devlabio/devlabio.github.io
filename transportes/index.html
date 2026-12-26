@@ -20,12 +20,12 @@
 <a class="card" href="https://parou.pt/paragens/carris-metropolitana/estrada-nacional-115-49">🚌 Carris Metropolitana<span>Paragem EN115-49 em tempo real</span></a>
 <a class="card" href="https://www.carris.pt/">🚌 Carris Lisboa<span>Autocarros e elétricos de Lisboa</span></a>
 <a class="card" href="https://www.metrolisboa.pt/">🚇 Metro Lisboa<span>Estado e horários do metro</span></a>
-<a class="card" href="https://www.cp.pt/">🚆 CP Comboios<span>Horários e estado dos comboios</span></a>
+<a class="card" data-app="intent://#Intent;scheme=cp;package=pt.cp.mobile;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dpt.cp.mobile;end" href="https://play.google.com/store/apps/details?id=pt.cp.mobile">🚆 CP Comboios<span>Abrir a app CP; sem app, Play Store para instalar</span></a>
 <a class="card" href="https://portwally.com/Comboiotreck/">🚆 Mapa de comboios<span>Mapa CP e Renfe</span></a>
-<a class="card" href="https://www.uber.com/pt/pt/ride/">🚗 Uber<span>Pedir viagem na Uber</span></a>
-<a class="card" href="https://bolt.eu/pt-pt/">🚗 Bolt<span>Pedir viagem na Bolt</span></a>
+<a class="card" data-app="intent://?action=setPickup#Intent;scheme=uber;package=com.ubercab;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.ubercab;end" href="https://play.google.com/store/apps/details?id=com.ubercab">🚗 Uber<span>Abrir a app Uber; sem app, Play Store para instalar</span></a>
+<a class="card" data-app="intent://#Intent;scheme=bolt;package=ee.mtakso.client;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dee.mtakso.client;end" href="https://play.google.com/store/apps/details?id=ee.mtakso.client">🚗 Bolt<span>Abrir a app Bolt; sem app, Play Store para instalar</span></a>
 </div>
-<p class="nota">Uber e Bolt são apenas ligações para pedir viagem — não há carros Uber/Bolt ao vivo nesta página.</p>
+<p class="nota">Uber e Bolt abrem a respetiva app — não há carros Uber/Bolt ao vivo nesta página.</p>
 <footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -47,6 +47,11 @@ document.querySelectorAll('[data-mapa]').forEach(function(b){
   tipoAtual=b.dataset.mapa;
   tipos[tipoAtual].addTo(mapa);
   document.querySelectorAll('[data-mapa]').forEach(function(x){const ativo=x===b;x.classList.toggle('ativo',ativo);x.setAttribute('aria-pressed',ativo)});
+ });
+});
+document.querySelectorAll('[data-app]').forEach(function(a){
+ a.addEventListener('click',function(e){
+  if(/Android/i.test(navigator.userAgent)){e.preventDefault();location.href=a.dataset.app}
  });
 });
 const marcadorLisboa=L.marker(LISBOA).addTo(mapa).bindPopup('Lisboa');

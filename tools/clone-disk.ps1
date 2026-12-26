@@ -1,0 +1,29 @@
+#Requires -RunAsAdministrator
+$ErrorActionPreference='Stop'
+$Host.UI.RawUI.WindowTitle='clone-disk'
+Write-Host '=== clone-disk ===' -ForegroundColor Cyan
+Write-Host 'Clonagem disco-a-disco. O DESTINO e APAGADO por completo!' -ForegroundColor Red
+Write-Host 'Nota: clonar o disco do Windows a correr pode dar copia inconsistente; ideal e offline.'
+$disks=Get-Disk | Sort-Object Number
+$disks | ForEach-Object {
+ $gb=[math]::Round($_.Size/1GB,1)
+ Write-Host ("Disco {0}: {1} | {2} GB | {3} | Serie:{4} | Boot:{5} Sistema:{6}" -f $_.Number,$_.FriendlyName,$gb,$_.BusType,$_.SerialNumber,$_.IsBoot,$_.IsSystem)
+ Get-Partition -DiskNumber $_.Number -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("   Particao {0}: {1} GB {2}" -f $_.PartitionNumber,[math]::Round($_.Size/1GB,1),$_.DriveLetter) }
+}
+$srcNum=[int](Read-Host 'Numero do disco ORIGEM (principal)')
+$dstNum=[int](Read-Host 'Numero do disco DESTINO (vai ser apagado)')
+if($srcNum -eq $dstNum){ throw 'Origem e destino iguais.' }
+$src=Get-Disk -Number $srcNum; $dst=Get-Disk -Number $dstNum
+if($dst.IsBoot -or $dst.IsSystem){ throw 'Destino e o disco do Windows. Recusado.' }
+if($dst.Size -lt $src.Size){ throw 'Destino mais pequeno que origem. Recusado.' }
+Write-Host "ORIGEM : Disco $srcNum $($src.FriendlyName) $([math]::Round($src.Size/1GB,1)) GB" -ForegroundColor Green
+Write-Host "DESTINO: Disco $dstNum $($dst.FriendlyName) $([math]::Round($dst.Size/1GB,1)) GB - SERA APAGADO" -ForegroundColor Red
+$ok=Read-Host 'Escreve APAGAR para confirmar'
+if($ok -ne 'APAGAR'){ Write-Host 'Cancelado.'; exit }
+Clear-Disk -Number $dstNum -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
+$in=[IO.File]::OpenRead("\\.\PhysicalDrive$srcNum"); $out=[IO.File]::OpenWrite("\\.\PhysicalDrive$dstNum")
+$buf=New-Object byte[] (4MB); $done=[int64]0; $total=$src.Size
+try{ while(($read=$in.Read($buf,0,$buf.Length)) -gt 0){ $out.Write($buf,0,$read); $done+=$read; $pct=[math]::Round($done/$total*100); $bar=('█'*[math]::Round($pct/5)).PadRight(20,'░'); Write-Progress -Activity 'clone-disk' -Status "$pct%" -PercentComplete $pct; Write-Host "`r[$bar] $pct%  $([math]::Round($done/1GB,1))/$([math]::Round($total/1GB,1)) GB" -NoNewline } }
+finally{ $in.Close(); $out.Close() }
+Write-Host "`n[████████████████████] 100% Clone terminado. Testa o arranque pelo destino." -ForegroundColor Green
+Read-Host 'Enter para sair'

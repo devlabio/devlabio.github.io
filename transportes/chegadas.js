@@ -712,3 +712,25 @@ if(t.indexOf('font-size:16px!important')>=0||t.indexOf('border-radius:14px')>=0&
 limpar();
 var n=0;var iv=setInterval(function(){limpar();if(++n>20)clearInterval(iv);},500);
 })();
+
+/* Perto de si compacto como antes: só bolinha + 🚌 linha + hora */
+(function(){
+var st=document.createElement('style');st.id='visual-compacto';
+st.textContent='body{font-size:14px!important}.card{padding:10px!important;margin:10px!important;border-radius:10px!important}h1{font-size:24px!important;margin:6px 0!important}h2{font-size:17px!important}button,input,select{font-size:14px!important}#perto button{display:inline-flex!important;width:auto!important;align-items:center;gap:4px;padding:6px 10px!important;margin:3px!important;border-radius:999px!important;font-size:14px!important;line-height:1.2!important;text-align:left!important}';
+document.head.appendChild(st);
+function compactar(){
+var tema=document.getElementById('tema-escuro-transit');if(tema)tema.remove();
+document.querySelectorAll('#perto button').forEach(function(b){
+var t=b.textContent.replace(/\s+/g,' ').trim();
+var m=t.match(/^(🟢|🔴|⚪)?\s*🚌\s*(\d{3,4}[A-Z]?)/u);
+if(!m)return;
+var hora=t.match(/(\d{1,2}:\d{2})\s*$/);
+var novo=(m[1]?m[1]+' ':'')+'🚌 '+m[2]+(hora?' · '+hora[1]:'');
+if(t!==novo){if(!b.title)b.title=t;b.textContent=novo;}
+});
+}
+compactar();
+setInterval(compactar,800);
+var perto=document.getElementById('perto');
+if(perto)new MutationObserver(function(){setTimeout(compactar,50);}).observe(perto,{childList:true,subtree:true});
+})();

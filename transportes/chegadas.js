@@ -379,3 +379,52 @@ function plLigar(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plLigar);else plLigar();
 })();
+
+/* Trajeto completo por defeito: com uma só opção, desenha já todas as pernas (caminhadas + autocarros, com transbordo) sem precisar de carregar, mantendo os tempos. Ao clicar num autocarro, aproxima o mapa. */
+(function(){
+'use strict';
+var API_AUTO='https://api.carrismetropolitana.pt/v2';
+var ultimaChave='',aDesenhar=false;
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function ponto(p){return [+(p.lat||p.stop_lat),+(p.lon||p.lng||p.stop_lon)];}
+async function paragens(){try{if(typeof cacheParagens!=='undefined'&&cacheParagens&&!Array.isArray(cacheParagens)&&Object.keys(cacheParagens).length)return Object.values(cacheParagens);}catch(e){}try{var r=await fetch(API_AUTO+'/stops');var d=await r.json();return Array.isArray(d)?d:(d.data||[]);}catch(e){return [];}}
+function achaParagem(lista,nome){var n=norm(nome),exata=null,parcial=null;lista.forEach(function(p){var pn=norm(p.long_name||p.name);if(pn===n)exata=p;else if(!parcial&&pn&&(pn.indexOf(n)>=0||n.indexOf(pn)>=0))parcial=p;});return exata||parcial;}
+async function troco(linha,emb,fim,lista){for(var v=0;v<2;v++){try{var r=await fetch(API_AUTO+'/patterns/'+encodeURIComponent(linha+'_'+v+'_1'));if(!r.ok)continue;var pat=await r.json();if(Array.isArray(pat))pat=pat[0];if(!pat||!pat.path)continue;var ie=-1,ifim=-1;pat.path.forEach(function(s,j){var id=String(s.stop_id||s.id);if(id===String(emb.id))ie=j;if(id===String(fim.id))ifim=j;});if(ie>=0&&ifim>ie){var porId={};lista.forEach(function(p){porId[String(p.id)]=p;});var pts=pat.path.slice(ie,ifim+1).map(function(s){return ponto(s.stop||porId[String(s.stop_id||s.id)]||s);}).filter(function(p){return isFinite(p[0])&&isFinite(p[1]);});if(pts.length>=2)return pts;}}catch(e){}}return [ponto(emb),ponto(fim)];}
+async function desenhar(){
+var caixa=document.getElementById('resultadoTrajeto');if(!caixa)return;
+var texto=caixa.textContent||'';if(/Opção\s*2/.test(texto))return;
+if(caixa.querySelectorAll('.percurso-bonito,.opcao-viagem').length>1)return;
+var passos=Array.prototype.slice.call(caixa.querySelectorAll('.passo-percurso'));if(!passos.length)return;
+var chave=passos.map(function(e){return e.textContent.replace(/\s+/g,' ').trim();}).join('|');
+if(chave===ultimaChave||aDesenhar)return;
+var minCaminha1=null,metrosSaidaFinal=null,chegada=null,pernas=[];
+passos.forEach(function(el){var t=el.textContent.replace(/\s+/g,' ').trim();var mc=t.match(/Ande \d+\s*m até à paragem .+?\(~(\d+) min\)/);if(mc)minCaminha1=+mc[1];var mg=t.match(/Chegada estimada às (\d{1,2}:\d{2})/);if(mg)chegada=mg[1];var ms=t.match(/Saia em .+? e ande (\d+)\s*m/);if(ms)metrosSaidaFinal=+ms[1];var botao=el.querySelector('button[data-linha]');var mp=t.match(/Percurso:\s*(.+?)\s*→\s*(.+?)(?:\.|$)/);var mh=t.match(/Apanhe (?:o \d+[A-Z]? )?às (\d{1,2}:\d{2})/);if(botao&&mp)pernas.push({linha:botao.dataset.linha,hora:mh?mh[1]:null,embNome:mp[1].trim(),fimNome:mp[2].trim()});});
+if(!pernas.length)return;
+aDesenhar=true;
+try{
+var lista=await paragens();if(!lista.length)return;
+var trocos=[];
+for(var i=0;i<pernas.length;i++){var emb=achaParagem(lista,pernas[i].embNome),fim=achaParagem(lista,pernas[i].fimNome);if(!emb||!fim)return;trocos.push({perna:pernas[i],emb:emb,fim:fim,pontos:await troco(pernas[i].linha,emb,fim,lista)});}
+if(typeof mapa==='undefined'||typeof L==='undefined')return;
+var marcadores=[];try{if(typeof camadaPlaneador!=='undefined'&&camadaPlaneador)camadaPlaneador.eachLayer(function(l){if(l.getLatLng)marcadores.push(l.getLatLng());});}catch(e){}
+var origem=marcadores[0]?[marcadores[0].lat,marcadores[0].lng]:((typeof CENTRO!=='undefined'&&CENTRO)?[CENTRO[0],CENTRO[1]]:null);
+var destino=marcadores[1]?[marcadores[1].lat,marcadores[1].lng]:null;
+if(typeof camadaTrajeto!=='undefined'&&camadaTrajeto)camadaTrajeto.clearLayers();
+var camada=(typeof camadaTrajeto!=='undefined'&&camadaTrajeto)?camadaTrajeto:L.layerGroup().addTo(mapa);
+var todos=[];
+function linhaPontos(pts,cor,tracejado){if(!pts||pts.length<2)return;L.polyline(pts,{color:'#111',weight:8,opacity:.75,dashArray:tracejado||null}).addTo(camada);L.polyline(pts,{color:cor,weight:5,opacity:1,dashArray:tracejado||null}).addTo(camada);pts.forEach(function(p){todos.push(p);});}
+function etiqueta(p,txt){L.marker(p,{icon:L.divIcon({className:'',html:'<div class="hora-paragem">'+txt+'</div>',iconSize:null})}).addTo(camada);todos.push(p);}
+function meio(a,b){return [(a[0]+b[0])/2,(a[1]+b[1])/2];}
+var cores=['#2563eb','#dc2626','#7c3aed','#059669'];
+if(origem){linhaPontos([origem,ponto(trocos[0].emb)],'#16a34a','2 8');if(minCaminha1)etiqueta(meio(origem,ponto(trocos[0].emb)),'🚶 '+minCaminha1+' min');}
+trocos.forEach(function(tr,i){linhaPontos(tr.pontos,cores[i%cores.length]);tr.pontos.forEach(function(p){L.circleMarker(p,{radius:3.5,color:cores[i%cores.length],weight:2,fillColor:'#fff',fillOpacity:1}).addTo(camada);});etiqueta(ponto(tr.emb),'🚌 '+tr.perna.linha+(tr.perna.hora?' · '+tr.perna.hora:''));etiqueta(ponto(tr.fim),'🚏 '+tr.perna.fimNome);var prox=trocos[i+1]?ponto(trocos[i+1].emb):destino;if(prox)linhaPontos([ponto(tr.fim),prox],'#16a34a','2 8');});
+if(destino)etiqueta(destino,'🏁 '+(chegada?chegada+' · ':'')+'🚶 '+(metrosSaidaFinal?Math.max(1,Math.round(metrosSaidaFinal/80))+' min':''));
+if(todos.length)mapa.fitBounds(L.latLngBounds(todos),{padding:[35,35]});
+ultimaChave=chave;
+}catch(e){}finally{aDesenhar=false;}
+}
+function ligar(){var caixa=document.getElementById('resultadoTrajeto');if(!caixa)return;var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(desenhar,700);}).observe(caixa,{childList:true,subtree:true,characterData:true});setTimeout(desenhar,800);}
+function zoomAutocarro(e){var alvo=e.target.closest?e.target.closest('.leaflet-marker-icon'):null;if(!alvo)return;var txt=alvo.textContent||'';if(txt.indexOf('🚌')<0&&!/\b\d{3,4}[A-Z]?\b/.test(txt))return;setTimeout(function(){try{if(typeof mapa==='undefined')return;var centro=null;mapa.eachLayer(function(l){if(l.getLatLng&&l.getElement&&l.getElement()===alvo)centro=l.getLatLng();});if(centro)mapa.setView(centro,Math.max(mapa.getZoom(),17),{animate:true});}catch(err){}},600);}
+document.addEventListener('click',zoomAutocarro,true);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligar);else ligar();
+})();

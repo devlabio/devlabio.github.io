@@ -645,3 +645,36 @@ var limparOriginal=window.limparTrajeto;
 if(typeof limparOriginal==='function'){window.limparTrajeto=function(){linhasTrajeto=null;document.querySelectorAll('.leaflet-marker-icon').forEach(function(el){el.style.display='';});return limparOriginal.apply(this,arguments);};}
 window.__transitCorrecoes={decorar:decorar,aplicarFiltro:aplicarFiltro,linhas:function(){return linhasTrajeto;}};
 })();
+
+/* Filtro Para onde vai?: só linhas do trajeto desenhado (incl. transbordo) */
+(function(){
+var permitidas=null;
+function aplicar(){
+if(!permitidas)return;
+document.querySelectorAll('.leaflet-marker-icon').forEach(function(el){
+var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+var m=txt.match(/(\d{3,4}[A-Z]?)/);
+if(!m||!/🚌|🚍/.test(txt))return;
+el.style.display=permitidas.indexOf(m[1])>=0?'':'none';
+});
+}
+function definir(linhas){permitidas=linhas&&linhas.length?linhas:null;aplicar();setTimeout(aplicar,400);setTimeout(aplicar,1200);}
+function doResultado(){
+var caixa=document.getElementById('resultadoTrajeto');
+if(!caixa||!caixa.querySelector('.passo-percurso'))return;
+var linhas=[];
+caixa.querySelectorAll('button[data-linha]').forEach(function(b){if(linhas.indexOf(b.dataset.linha)<0)linhas.push(b.dataset.linha);});
+if(linhas.length)definir(linhas);
+}
+var caixa=document.getElementById('resultadoTrajeto');
+if(caixa)new MutationObserver(function(){setTimeout(doResultado,600);}).observe(caixa,{childList:true,subtree:true});
+document.addEventListener('click',function(e){
+var chip=e.target.closest&&e.target.closest('.chip-planeador');
+if(chip&&chip.dataset.linha){var linhas=[chip.dataset.linha];setTimeout(function(){var c=document.getElementById('resultadoTrajeto');if(c)c.querySelectorAll('button[data-linha]').forEach(function(b){if(linhas.indexOf(b.dataset.linha)<0)linhas.push(b.dataset.linha);});definir(linhas);},800);}
+if(e.target.id==='limparTrajeto'||(e.target.closest&&e.target.closest('#limparTrajeto'))){permitidas=null;document.querySelectorAll('.leaflet-marker-icon').forEach(function(el){el.style.display='';});}
+},true);
+var mapaEl=document.getElementById('mapa');
+if(mapaEl)new MutationObserver(function(){aplicar();}).observe(mapaEl,{childList:true,subtree:true});
+setInterval(aplicar,3000);
+window.__transitFiltro={definir:definir,aplicar:aplicar,linhas:function(){return permitidas;}};
+})();

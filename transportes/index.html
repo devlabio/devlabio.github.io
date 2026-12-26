@@ -5,15 +5,16 @@
 <style>body{margin:0;background:#000;color:#fff;font-family:system-ui}main{max-width:760px;margin:auto;padding:16px}h1{margin:8px 0 4px}.sub{opacity:.75;margin-bottom:12px}.banner{position:sticky;top:10px;z-index:1100;width:100%;height:90px;object-fit:cover;border-radius:16px;display:block;background:#111}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.card{background:#1c1c1e;color:#fff;text-decoration:none;padding:18px;border-radius:16px;font-weight:600}.card span{display:block;font-weight:400;opacity:.75;margin-top:6px;font-size:.9em}#map{height:480px;border-radius:16px;margin:12px 0;background:#222}.bus{background:#ffd400;color:#000;border:2px solid #000;border-radius:999px;font-weight:800;font-size:13px;text-align:center;line-height:24px;white-space:nowrap;box-shadow:0 1px 5px #000a}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}input[type=search]{flex:1;min-width:180px;padding:12px;border-radius:12px;border:1px solid #444;background:#1c1c1e;color:#fff;font-size:1em}button,.pill{padding:12px 16px;border-radius:999px;border:1px solid #555;background:#1c1c1e;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}button.amarelo,button.ativo{background:#ffd400;color:#000;border-color:#ffd400}.chip{padding:8px 12px}.chip b{color:#ffd400}#estado{opacity:.85;margin:10px 0}.nota{opacity:.75;font-size:.92em}footer{opacity:.6;text-align:center;padding:24px 0 8px;font-size:.9em}label{display:flex;gap:6px;align-items:center}@media(max-width:560px){.grid{grid-template-columns:1fr}#map{height:420px}}</style></head>
 <body><main>
 <img class="banner" src="banner.webp" alt="devlabio Transit">
-<h1>🚌 devlabio Transit</h1><div class="sub">Loures · autocarros, comboios, metro e TVDE</div>
+<h1>🚌 devlabio Transit</h1><div class="sub">Lisboa e Loures · autocarros, comboios, metro e TVDE</div>
 <div class="row"><button id="instalar" type="button">📲 Instalar</button><button id="partilhar" type="button">🔗 Partilhar</button><a class="pill" href="https://github.com/devlabio/devlabio.github.io/issues/new?title=Sugest%C3%A3o%20devlabio%20Transit">💡 Sugestões</a></div>
 <div class="row"><input id="linha" type="search" inputmode="numeric" placeholder="Procurar linha (ex.: 2730)" aria-label="Procurar linha"><button id="atualizar" class="amarelo" type="button">Atualizar</button></div>
 <div class="row"><button id="guardar" type="button">⭐ Guardar linha como favorita</button><label><input id="soFavoritos" type="checkbox"> Só favoritos</label></div>
 <div class="row" id="favoritos" aria-label="Linhas favoritas"></div>
-<div id="estado">A carregar autocarros da Carris Metropolitana perto de Loures…</div>
-<div class="row" role="group" aria-label="Tipo de mapa"><span class="nota">Mapa:</span><button type="button" data-mapa="normal" aria-pressed="false">🗺️ Normal</button><button type="button" data-mapa="satelite" class="ativo" aria-pressed="true">🛰️ Satélite</button><button type="button" data-mapa="escuro" aria-pressed="false">🌙 Escuro</button></div>
-<div id="map" aria-label="Mapa de Loures com autocarros em tempo real"></div>
-<p class="nota">Por defeito vê todos os autocarros perto de Loures. Os favoritos são opcionais e ficam guardados apenas neste telemóvel/browser; só filtram o mapa se ativar «Só favoritos».</p>
+<div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div>
+<div class="row" role="group" aria-label="Tipo de mapa"><button id="localizar" type="button">📍 A minha localização</button><span class="nota">Mapa:</span><button type="button" data-mapa="normal" aria-pressed="false">🗺️ Normal</button><button type="button" data-mapa="satelite" class="ativo" aria-pressed="true">🛰️ Satélite</button><button type="button" data-mapa="escuro" aria-pressed="false">🌙 Escuro</button></div>
+<div id="localizacao" class="nota"></div>
+<div id="map" aria-label="Mapa com autocarros em tempo real"></div>
+<p class="nota">Sem localização, o mapa abre centrado em Lisboa e mostra todos os autocarros perto de Lisboa. Com localização, centra onde está. Os favoritos são opcionais e ficam guardados apenas neste telemóvel/browser; só filtram o mapa se ativar «Só favoritos».</p>
 <p class="nota">Autocarros Carris Metropolitana em tempo real (API oficial, atualização automática a cada 30 segundos). Toque num marcador 🚌 para ver a linha e a velocidade.</p>
 <div class="grid">
 <a class="card" href="https://parou.pt/paragens/carris-metropolitana/estrada-nacional-115-49">🚌 Carris Metropolitana<span>Paragem EN115-49 em tempo real</span></a>
@@ -28,7 +29,9 @@
 <footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-const CENTRO=[38.831,-9.174];
+const LISBOA=[38.7223,-9.1393];
+let CENTRO=LISBOA;
+let rotuloCentro='de Lisboa';
 const mapa=L.map('map').setView(CENTRO,13);
 const tipos={
  normal:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),
@@ -46,7 +49,28 @@ document.querySelectorAll('[data-mapa]').forEach(function(b){
   document.querySelectorAll('[data-mapa]').forEach(function(x){const ativo=x===b;x.classList.toggle('ativo',ativo);x.setAttribute('aria-pressed',ativo)});
  });
 });
-L.marker(CENTRO).addTo(mapa).bindPopup('Loures');
+const marcadorLisboa=L.marker(LISBOA).addTo(mapa).bindPopup('Lisboa');
+let marcadorEu=null;
+function localizar(){
+ const aviso=document.getElementById('localizacao');
+ if(!navigator.geolocation){aviso.textContent='Este browser não dá localização — mapa centrado em Lisboa.';return}
+ aviso.textContent='A pedir a sua localização…';
+ navigator.geolocation.getCurrentPosition(function(pos){
+  CENTRO=[pos.coords.latitude,pos.coords.longitude];
+  rotuloCentro='de si';
+  mapa.setView(CENTRO,15);
+  if(marcadorEu)mapa.removeLayer(marcadorEu);
+  marcadorEu=L.circleMarker(CENTRO,{radius:10,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(mapa).bindPopup('📍 Você está aqui').openPopup();
+  aviso.textContent='📍 Mapa centrado onde está.';
+  desenhar();
+ },function(){
+  CENTRO=LISBOA;rotuloCentro='de Lisboa';
+  mapa.setView(LISBOA,13);
+  aviso.textContent='Localização não autorizada — mapa centrado em Lisboa.';
+  desenhar();
+ },{timeout:10000,maximumAge:60000});
+}
+document.getElementById('localizar').addEventListener('click',localizar);
 const camada=L.layerGroup().addTo(mapa);
 let veiculos=[];
 let favoritos=[];
@@ -73,7 +97,7 @@ function desenhar(){
   const hora=v.timestamp?new Date(v.timestamp).toLocaleTimeString('pt-PT'):'—';
   L.marker([v.lat,v.lon],{icon:icone,title:'Linha '+(v.line_id||'?')}).addTo(camada).bindPopup('<b>🚌 Linha '+(v.line_id||'?')+'</b><br>Carris Metropolitana<br>Velocidade: '+Math.round(v.speed||0)+' km/h<br>Atualizado: '+hora);
  });
- document.getElementById('estado').textContent=perto.length+' autocarros perto de Loures'+(soFav?' (só favoritos)':'')+(filtro?' na linha '+filtro:'')+' · atualizado às '+new Date().toLocaleTimeString('pt-PT');
+ document.getElementById('estado').textContent=perto.length+' autocarros perto '+rotuloCentro+(soFav?' (só favoritos)':'')+(filtro?' na linha '+filtro:'')+' · atualizado às '+new Date().toLocaleTimeString('pt-PT');
 }
 async function carregar(){
  try{
@@ -95,7 +119,7 @@ document.getElementById('guardar').addEventListener('click',function(){
  document.getElementById('estado').textContent='Linha '+linha+' guardada nos favoritos deste telemóvel. O mapa continua a mostrar todos os autocarros.';
 });
 document.getElementById('partilhar').addEventListener('click',async function(){
- const dados={title:'devlabio Transit',text:'Autocarros perto de Loures em tempo real',url:location.href};
+ const dados={title:'devlabio Transit',text:'Autocarros em tempo real perto de si',url:location.href};
  try{if(navigator.share){await navigator.share(dados)}else{await navigator.clipboard.writeText(location.href);this.textContent='✅ Ligação copiada'}}catch(e){}
 });
 let conviteInstalar=null;
@@ -107,5 +131,6 @@ document.getElementById('instalar').addEventListener('click',async function(){
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
 mostrarFavoritos();
 carregar();
+localizar();
 setInterval(carregar,30000);
 </script></body></html>

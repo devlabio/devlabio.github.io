@@ -533,7 +533,7 @@ var andar=(+v.speed>2)&&v.current_status!=='STOPPED_AT';
 var bolinha=andar?'🟢':'🔴';
 var limpo=t.replace(/^(?:🟢|🔴)\s*/u,'');
 if(!/^🚌/.test(limpo))limpo='🚌 '+limpo;
-var novo=bolinha+' '+limpo;
+var novo=limpo;
 if(b.textContent.replace(/\s+/g,' ').trim()!==novo)b.textContent=novo;
 });
 }
@@ -606,7 +606,7 @@ else if(v.current_status==='STOPPED_AT'||vel<1){historico[id].parado=(ant?ant.pa
 else bolinha='🟢';
 }
 }
-var novo=bolinha+' '+limpo;
+var novo=limpo;
 if(t!==novo)b.textContent=novo;
 });
 });
@@ -1566,7 +1566,7 @@ function distKm(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var 
 function limpo(t){return String(t||'').replace(/�/g,' ').replace(/\s+/g,' ').trim();}
 function botoes(){return Array.prototype.slice.call(document.querySelectorAll('#perto button,button.perto-curto')).filter(function(b){return !b.classList.contains('linha-resultado');});}
 function parse(b){var t=limpo(b.textContent);t=t.replace(/�/g,'🚌').replace(/➜/g,'→');var m=t.match(/🚌\s*(\d{3,4})\s*(?:→|➜|->)?\s*(.*?)(?:\s*·\s*(\d{1,2}:\d{2}))?$/);if(!m)return null;var dest=(m[2]||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').replace(/\s*·.*$/,'').trim();return{linha:m[1],dest:dest,hora:m[3]||'',chave:m[1]+'|'+dest};}
-function render(b,bolinha,p){var novo=bolinha+' 🚌 '+p.linha+(p.dest?' → '+p.dest:'')+(p.hora?' · '+p.hora:'');if(limpo(b.textContent)!==novo)b.textContent=novo;}
+function render(b,bolinha,p){var estado=bolinha==='🟢'?'Em andamento':bolinha==='🔴'?'Parado':'Sem confirmação';var novo='🚌 '+p.linha+(p.dest?' → '+p.dest.replace(/\([^)]*\)/g,'').trim():'')+' · '+estado;b.style.setProperty('color',estado==='Em andamento'?'#22c55e':estado==='Parado'?'#ef4444':'#9ca3af','important');if(limpo(b.textContent)!==novo)b.textContent=novo;}
 var estado={};
 function registar(chave,cand){
  var agora=Date.now();

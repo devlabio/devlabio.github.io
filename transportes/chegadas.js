@@ -1528,3 +1528,16 @@ async function metro(){
 }
 metro(); setInterval(metro,120000);
 })();
+/* Ecrã loading/preload inicial estilo antigo enquanto carrega. */
+(function(){
+'use strict';
+var ecra=document.createElement('div'); ecra.id='transit-loading';
+ecra.innerHTML='<div style="font-size:64px">\u{1F68C}</div><div style="font-size:28px;font-weight:900">Transit</div><div>A carregar…</div><div class="transit-spinner"></div>';
+ecra.style.cssText='position:fixed;inset:0;z-index:99999;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;transition:opacity .4s';
+var st=document.createElement('style'); st.textContent='.transit-spinner{width:42px;height:42px;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:transit-spin 0.8s linear infinite}@keyframes transit-spin{to{transform:rotate(360deg)}}'; document.head.appendChild(st);
+document.body.appendChild(ecra);
+function esconder(){ ecra.style.opacity='0'; setTimeout(function(){ ecra.remove(); },450); }
+if(document.readyState==='complete') setTimeout(esconder,900);
+else window.addEventListener('load',function(){ setTimeout(esconder,600); });
+setTimeout(esconder,4000);
+})();

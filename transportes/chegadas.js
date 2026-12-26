@@ -977,3 +977,19 @@ setInterval(function(){
 (function(){function ajustar(){document.querySelectorAll('.trajeto-rotulo').forEach(function(el){el.style.setProperty('position','absolute','important');el.style.setProperty('left','0','important');el.style.setProperty('top','0','important');el.style.setProperty('width','max-content','important');el.style.setProperty('max-width','230px','important');el.style.setProperty('transform','translate(-50%,-50%)','important');});document.querySelectorAll('.leaflet-marker-icon.trajeto-marcador').forEach(function(el){el.style.setProperty('width','0','important');el.style.setProperty('height','0','important');el.style.setProperty('overflow','visible','important');});}setInterval(ajustar,400);})();
 /* Mapa limpo: sem rotulos largos (passos estao no resumo). */
 (function(){var st=document.createElement('style');st.textContent='.trajeto-rotulo{display:none!important}';document.head.appendChild(st);})();
+/* Autocarro selecionado: icone 🚌 sempre visivel no mapa; outros ocultos. */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='body:has(.so-este) .leaflet-marker-icon{display:none!important}'
++'body:has(.so-este) .leaflet-marker-icon.so-este,body.trajeto-ativo .leaflet-marker-icon.so-este{display:block!important;visibility:visible!important;opacity:1!important;z-index:2000!important}'
++'.leaflet-marker-icon.so-este button,.leaflet-marker-icon.so-este .bus{font-size:22px!important;background:#fff!important;border:3px solid #f97316!important;border-radius:999px!important;padding:2px 8px!important;box-shadow:0 2px 8px rgba(0,0,0,.45)!important}';
+document.head.appendChild(st);
+setInterval(function(){
+  document.querySelectorAll('.leaflet-marker-icon.so-este').forEach(function(el){
+    el.style.setProperty('display','block','important');
+    el.style.setProperty('visibility','visible','important');
+    el.style.setProperty('opacity','1','important');
+  });
+},400);
+})();

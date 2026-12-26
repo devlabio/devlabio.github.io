@@ -781,7 +781,7 @@ setInterval(carregarCarris,30000);
 var rotas={},camada=null;
 async function lerRoutes(){
 try{
-var urls=['https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/schedule/gtfs.zip','https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/schedule'];
+var urls=['https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS','https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/schedule'];
 for(var u=0;u<urls.length;u++){
 var r=await fetch(urls[u]);if(!r.ok)continue;
 var buf=await r.arrayBuffer(),bytes=new Uint8Array(buf),vista=new DataView(buf);

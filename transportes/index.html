@@ -341,7 +341,7 @@ mostrarPerto();
 (function(){
 var token=0;
 async function destinoDe(v){
-var pid=String(v.pattern_id||'').replace(/^\[[^\]]+\]/,'');
+var pid=String(v.pattern_id||'').replace(/^\[[^\]]+\]/,'').replace(/_\d+$/,'_1');
 if(!pid)return 'Destino não indicado';
 if(cacheDestinos[pid])return cacheDestinos[pid];
 try{var r=await fetch('https://api.carrismetropolitana.pt/v2/patterns/'+encodeURIComponent(pid));if(!r.ok)throw 0;var d=await r.json();var p=Array.isArray(d)?d[0]:d;cacheDestinos[pid]=(p&&p.headsign)||'Destino não indicado'}catch(e){cacheDestinos[pid]='Destino não indicado'}

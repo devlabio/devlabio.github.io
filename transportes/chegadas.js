@@ -700,3 +700,15 @@ el.classList.toggle('autocarro-fora',linhas.indexOf(m[1])<0);
 setInterval(aplicar,500);
 document.addEventListener('click',function(e){if(e.target.id==='limparTrajeto'||(e.target.closest&&e.target.closest('#limparTrajeto'))){document.body.classList.remove('filtro-trajeto');document.querySelectorAll('.autocarro-fora').forEach(function(el){el.classList.remove('autocarro-fora');});}},true);
 })();
+
+/* Reverter estilo visual grande para o anterior compacto */
+(function(){
+function limpar(){
+document.querySelectorAll('style').forEach(function(s){
+var t=s.textContent||'';
+if(t.indexOf('font-size:16px!important')>=0||t.indexOf('border-radius:14px')>=0&&t.indexOf('#perto')>=0)s.remove();
+});
+}
+limpar();
+var n=0;var iv=setInterval(function(){limpar();if(++n>20)clearInterval(iv);},500);
+})();

@@ -1,0 +1,27 @@
+name: Ícones PNG do devlabio Transit
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  converter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: pip install pillow
+      - run: |
+          python - <<'PY'
+          from PIL import Image
+          imagem = Image.open('transportes/icon.webp').convert('RGB')
+          for tamanho in (192, 512):
+              imagem.resize((tamanho, tamanho), Image.LANCZOS).save(f'transportes/icon-{tamanho}.png', 'PNG')
+          PY
+      - run: |
+          git config user.name 'devlabio'
+          git config user.email 'devlabio@users.noreply.github.com'
+          git add transportes/icon-192.png transportes/icon-512.png
+          git diff --cached --quiet || git commit -m 'Gerar ícones PNG 192 e 512 do devlabio Transit'
+          git push

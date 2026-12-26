@@ -734,3 +734,23 @@ setInterval(compactar,800);
 var perto=document.getElementById('perto');
 if(perto)new MutationObserver(function(){setTimeout(compactar,50);}).observe(perto,{childList:true,subtree:true});
 })();
+
+/* Trajeto: esconder também Carris Lisboa; Perto compacto forte */
+(function(){
+var st=document.createElement('style');
+st.textContent='#perto{display:flex!important;flex-wrap:wrap!important;gap:6px!important}body #perto button{width:auto!important;max-width:max-content!important;flex:0 0 auto!important}';
+document.head.appendChild(st);
+function aplicar(){
+var linhas=window.__transitFiltro&&window.__transitFiltro.linhas();
+if(!linhas||!linhas.length)return;
+document.body.classList.add('filtro-trajeto');
+document.querySelectorAll('.leaflet-marker-icon').forEach(function(el){
+var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+if(!/🚌|🚍|🚋|🚊/.test(txt)){el.classList.remove('autocarro-fora');return;}
+var m=txt.match(/(\d{1,4}[A-Z]?)/);
+var linha=m?m[1]:'';
+el.classList.toggle('autocarro-fora',linhas.indexOf(linha)<0);
+});
+}
+setInterval(aplicar,300);
+})();

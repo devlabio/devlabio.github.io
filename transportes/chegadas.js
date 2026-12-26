@@ -1761,7 +1761,7 @@ guardar();setInterval(guardar,150);
 (function(){
 'use strict';
 var st=document.createElement('style');
-st.textContent='#metro{transition:none!important}#metro .linha-metro{transition:none!important}#estadoBanner{transition:opacity .3s}';
+st.textContent='#metro{transition:none!important}#metro .linha-metro{transition:none!important;display:flex;align-items:center;gap:6px}#metro .bola-estado{margin-left:auto}#estadoBanner{transition:opacity .3s}';
 document.head.appendChild(st);
 var overlayAceite='',overlayCand='',overlayDesde=0,overlayAceiteEm=0;
 function overlay(){
@@ -1771,8 +1771,8 @@ function overlay(){
  var m=txt.match(/(\d+)\s*autocarros/);
  var n=m?+m[1]:null;
  if(n!==null&&n>0&&txt!==overlayAceite){
-  if(txt!==overlayCand){overlayCand=txt;overlayDesde=agora;}
-  else if(agora-overlayDesde>=3000){overlayAceite=txt;overlayAceiteEm=agora;}
+  if(!overlayCand){overlayCand=txt;overlayDesde=agora;}
+  else if(agora-overlayDesde>=3000){overlayAceite=txt;overlayAceiteEm=agora;overlayCand='';}
  }
  if(overlayAceite){
   if(e.textContent!==overlayAceite)e.textContent=overlayAceite;

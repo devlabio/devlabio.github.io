@@ -1,1 +1,1 @@
-{"name": "devlabio Tempo", "short_name": "devlabio Tempo", "start_url": ".", "display": "standalone", "background_color": "#000000", "theme_color": "#000000", "icons": [{"src": "icon.webp", "sizes": "512x512", "type": "image/webp"}]}
+{"name": "Tempo (devlabio)", "short_name": "Tempo (devlabio)", "start_url": ".", "display": "standalone", "background_color": "#000000", "theme_color": "#000000", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}

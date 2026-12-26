@@ -548,13 +548,13 @@ var caixa=document.getElementById('perto');
 try{
 if(!Object.keys(cacheParagens).length){var lista=await (await fetch('https://api.carrismetropolitana.pt/v2/stops')).json();lista.forEach(function(s){cacheParagens[s.id]=s})}
 var ordenadas=Object.values(cacheParagens).filter(function(s){return s.lat&&s.lon&&s.line_ids&&s.line_ids.length}).map(function(s){return{s:s,d:distanciaKm(CENTRO[0],CENTRO[1],s.lat,s.lon)}}).sort(function(a,b){return a.d-b.d});
-var proximas=ordenadas.filter(function(x){return x.d<=0.6}).slice(0,5);
+var proximas=ordenadas.filter(function(x){return x.d<=0.3}).slice(0,5);
 if(proximas.length<2)proximas=ordenadas.slice(0,3);
 var agora=Math.floor(Date.now()/1000);
 var respostas=await Promise.all(proximas.map(async function(x){try{var r=await fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/'+encodeURIComponent(x.s.id));return{x:x,chegadas:r.ok?await r.json():[]}}catch(e){return{x:x,chegadas:[]}}}));
 if(meu!==tokenPertoParagens)return;
 var vistos={},linhas=[];
-respostas.forEach(function(resp){resp.chegadas.forEach(function(a){var linha=String(a.line_id||'').replace(/^\[[^\]]+\]/,'');var quando=a.estimated_arrival_unix||a.scheduled_arrival_unix||0;if(!linha||quando<agora-60)return;var destino=a.headsign||'Destino não indicado';var chave=linha+'|'+destino;var item={linha:linha,destino:destino,paragem:resp.x.s,distancia:resp.x.d,quando:quando,hora:String(a.estimated_arrival||a.scheduled_arrival||'').slice(0,5)};if(!vistos[chave]||item.quando<vistos[chave].quando)vistos[chave]=item})});
+respostas.forEach(function(resp){resp.chegadas.forEach(function(a){var linha=String(a.line_id||'').replace(/^\[[^\]]+\]/,'');var quando=a.estimated_arrival_unix||a.scheduled_arrival_unix||0;if(!linha||quando<agora-60||quando>agora+14400)return;var destino=a.headsign||'Destino não indicado';var chave=linha+'|'+destino;var item={linha:linha,destino:destino,paragem:resp.x.s,distancia:resp.x.d,quando:quando,hora:String(a.estimated_arrival||a.scheduled_arrival||'').slice(0,5)};if(!vistos[chave]||item.quando<vistos[chave].quando)vistos[chave]=item})});
 linhas=Object.values(vistos).sort(function(a,b){return a.distancia-b.distancia||a.quando-b.quando}).slice(0,8);
 var html='<div class="titulo-perto">🚌 Perto de si — paragens próximas</div>';
 if(!linhas.length)html+='<div class="perto-curto"><span>—</span><span class="destino-curto">Sem autocarros hoje nas paragens próximas</span><span></span></div>';

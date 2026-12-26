@@ -49,7 +49,7 @@ footer{color:#64748b;text-align:center;margin-top:40px;font-size:14px;line-heigh
     <h2><span class="num">2</span> Cola este comando e prime Enter</h2>
     <div class="cmd">
       <code id="cmd">irm https://raw.githubusercontent.com/devlabio/radiosure/main/Install-RadioSure.ps1 | iex</code>
-      <button onclick="navigator.clipboard.writeText(document.getElementById('cmd').innerText);this.innerText='Copiado ✓'">Copiar</button>
+      <button onclick="navigator.clipboard.writeText(document.getElementById('cmd').innerText);this.innerText='Copiado ✓';setTimeout(()=>this.innerText='📋 Copiar comando',2000)">📋 Copiar comando</button>
     </div>
     <p style="margin-top:14px">Descarrega o RadioSure 2.2.1046, instala, coloca o launcher de verificação e cria o atalho no ambiente de trabalho.</p>
   </div>
@@ -59,7 +59,7 @@ footer{color:#64748b;text-align:center;margin-top:40px;font-size:14px;line-heigh
     <p>Antes de abrir, verifica a database em <b>rb2rs.freemyip.com</b> (fallback pelo IP). Se houver estações novas, atualiza sozinho. Sem internet, abre na mesma com a base atual.</p>
   </div>
 
-  <div class="grid">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px"><button onclick="if(navigator.share){navigator.share({title:'devlabio — RadioSure',text:'Instala o RadioSure com uma linha no PowerShell',url:location.href})}else{navigator.clipboard.writeText(location.href);this.innerText='Link copiado ✓';setTimeout(()=>this.innerText='🔗 Partilhar',2000)}">🔗 Partilhar</button><a class="btn" style="margin-top:0;padding:14px 22px" href="https://github.com/devlabio/radiosure/issues/new" target="_blank" rel="noopener">💡 Sugestões</a></div><div class="grid">
     <div class="card"><h2>⚙️ O que instala</h2><p>RadioSure em <code>%LOCALAPPDATA%\RadioSure</code>, launcher <code>RadioSure-Start.ps1</code> e atalho no ambiente de trabalho com o ícone do programa.</p></div>
     <div class="card"><h2>🔄 Database</h2><p>Estações da Radio-Browser.info convertidas pelo projeto RB2RS, de <a href="https://www.radiosure.fr/">radiosure.fr</a>. Verificação por ETag: só descarrega quando há versão nova.</p></div>
     <div class="card"><h2>💻 Código aberto</h2><p>Scripts PowerShell públicos no GitHub. Podes ler tudo antes de executar.</p><a class="btn" href="https://github.com/devlabio/radiosure">Ver no GitHub →</a></div>

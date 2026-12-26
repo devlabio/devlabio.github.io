@@ -1589,3 +1589,112 @@ function aplicar(){
 }
 aplicar(); setInterval(aplicar,800);
 })();
+/* Perto de si sem caracteres �; cores verde/cinzento/vermelho com mais tempo de verificação (ETA -5..45 min, GPS até 10 min, confirmação >=3x em >=20s). Metro nunca desaparece se a fonte falhar. */
+(function(){
+'use strict';
+var CENTRO={lat:38.8316,lon:-9.1906};
+function distKm(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
+function limpo(t){return String(t||'').replace(/�/g,' ').replace(/\s+/g,' ').trim();}
+function botoes(){return Array.prototype.slice.call(document.querySelectorAll('#perto button,button.perto-curto')).filter(function(b){return !b.classList.contains('linha-resultado');});}
+function parse(b){var t=limpo(b.textContent);var m=t.match(/🚌\s*(\d{3,4})\s*(?:→|➜|->)?\s*(.*?)(?:\s*·\s*(\d{1,2}:\d{2}))?$/);if(!m)return null;var dest=(m[2]||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').replace(/\s*·.*$/,'').trim();return{linha:m[1],dest:dest,hora:m[3]||'',chave:m[1]+'|'+dest};}
+function render(b,bolinha,p){var novo=bolinha+' 🚌 '+p.linha+(p.dest?' → '+p.dest:'')+(p.hora?' · '+p.hora:'');if(limpo(b.textContent)!==novo)b.textContent=novo;}
+var estado={};
+function registar(chave,cand){
+ var agora=Date.now();
+ var e=estado[chave]||(estado[chave]={cand:null,desde:0,vezes:0,estavel:'⚪',ultima:0});
+ if(cand==='⚪'){if(e.ultima&&agora-e.ultima>90000){e.estavel='⚪';e.cand=null;e.vezes=0;}return e.estavel;}
+ if(e.cand!==cand){e.cand=cand;e.desde=agora;e.vezes=1;e.ultima=agora;}
+ else if(agora-e.ultima>=4000){e.vezes++;e.ultima=agora;}
+ if(e.vezes>=3&&agora-e.desde>=20000)e.estavel=cand;
+ return e.estavel;
+}
+function limpar(){
+ botoes().forEach(function(b){
+  var p=parse(b);if(!p){if((b.textContent||'').indexOf('�')>=0)b.textContent=limpo(b.textContent);return;}
+  var m=limpo(b.textContent).match(/^(🟢|🔴|⚪)/);
+  var bolinha=m?m[1]:'⚪';
+  if(bolinha!=='⚪')bolinha=registar(p.chave,bolinha);
+  else if(estado[p.chave])bolinha=estado[p.chave].estavel;
+  render(b,bolinha,p);
+ });
+}
+var veiculos=[],veiculosEm=0;
+function avaliar(){
+ if(!veiculos.length||Date.now()-veiculosEm>90000)return;
+ botoes().forEach(function(b){
+  var p=parse(b);if(!p||!p.hora)return;
+  var hm=p.hora.split(':'),agora=new Date();
+  var eta=((+hm[0])*60+(+hm[1]))-(agora.getHours()*60+agora.getMinutes());
+  if(eta<-720)eta+=1440;if(eta>720)eta-=1440;
+  if(eta<-5||eta>45){render(b,registar(p.chave,'⚪'),p);return;}
+  var kmTxt=(b.dataset&&b.dataset.km)||b.title||'';
+  var kmM=String(kmTxt).match(/(\d+[.,]\d+)\s*km/);
+  var kmAlvo=kmM?parseFloat(kmM[1].replace(',','.')):null;
+  var cand=veiculos.filter(function(v){
+   if(String(v.line_id)!==p.linha||v.lat==null||v.lon==null)return false;
+   if(v.timestamp&&Date.now()-v.timestamp*1000>600000)return false;
+   return true;
+  }).map(function(v){var d=distKm(CENTRO.lat,CENTRO.lon,+v.lat,+v.lon);return{v:v,d:d,erro:kmAlvo==null?d:Math.abs(d-kmAlvo)};})
+  .filter(function(x){return x.erro<4;})
+  .sort(function(a,b2){return a.erro-b2.erro;});
+  if(!cand.length){render(b,registar(p.chave,'⚪'),p);return;}
+  var v=cand[0].v;
+  var andar=(+v.speed>=3)||(v.current_status==='IN_TRANSIT'&&+v.speed>0);
+  render(b,registar(p.chave,andar?'🟢':'🔴'),p);
+ });
+}
+function buscarVeiculos(){
+ fetch('https://api.carrismetropolitana.pt/v2/vehicles').then(function(r){return r.json();}).then(function(d){
+  veiculos=Array.isArray(d)?d:(d.vehicles||[]);veiculosEm=Date.now();avaliar();
+ }).catch(function(){});
+}
+limpar();setInterval(limpar,250);
+buscarVeiculos();setInterval(buscarVeiculos,10000);setInterval(avaliar,10000);
+/* Metro: nunca esconder; em falha mantém o último estado ou aviso, e tenta outra vez. */
+var metroHTML='';
+var metroPlaceholder='<h2>🚇 Metro — estado das linhas</h2><p>⚪ Azul · ⚪ Amarela · ⚪ Verde · ⚪ Vermelha</p><p>Estado temporariamente indisponível — a tentar novamente…</p>';
+function seccaoMetro(){
+ var s=document.getElementById('metro')||document.querySelector('.metro-seccao');
+ if(!s){
+  s=document.createElement('section');s.id='metro';s.className='metro-seccao';
+  var perto=document.getElementById('perto');var footer=document.querySelector('footer');
+  if(perto&&perto.parentElement)perto.parentElement.insertBefore(s,perto.nextSibling);
+  else if(footer&&footer.parentElement)footer.parentElement.insertBefore(s,footer);
+  else document.body.appendChild(s);
+ }
+ return s;
+}
+function mostrarMetro(){
+ var s=seccaoMetro();
+ s.style.display='block';s.removeAttribute('hidden');
+ if(metroHTML){if(s.innerHTML!==metroHTML)s.innerHTML=metroHTML;}
+ else if(!/Metro/.test(s.textContent||''))s.innerHTML=metroPlaceholder;
+}
+function linhaMetro(nome,valor){
+ var v=String(valor||'').trim();
+ var bolinha=/^ok$/i.test(v)?'🟢':(v?'🟡':'⚪');
+ return bolinha+' '+nome+(v&&!/^ok$/i.test(v)?' — '+v:'');
+}
+function tentarMetro(fontes,i){
+ if(i>=fontes.length){mostrarMetro();setTimeout(atualizarMetro,15000);return;}
+ fetch(fontes[i]).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(txt){
+  var ini=txt.indexOf('{'),fim=txt.lastIndexOf('}');
+  var d=JSON.parse(txt.slice(ini,fim+1));
+  var r=d.resposta||d;
+  if(!r||(r.azul==null&&r.amarela==null&&r.verde==null&&r.vermelha==null))throw new Error('sem dados');
+  metroHTML='<h2>🚇 Metro — estado das linhas</h2><p>'
+   +linhaMetro('Azul',r.azul)+' · '+linhaMetro('Amarela',r.amarela)+' · '
+   +linhaMetro('Verde',r.verde)+' · '+linhaMetro('Vermelha',r.vermelha)+'</p>';
+  mostrarMetro();
+ }).catch(function(){tentarMetro(fontes,i+1);});
+}
+function atualizarMetro(){
+ var alvo='https://app.metrolisboa.pt/status/getLinhas.php';
+ tentarMetro([alvo,
+  'https://api.allorigins.win/raw?url='+encodeURIComponent(alvo),
+  'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(alvo),
+  'https://corsproxy.io/?url='+encodeURIComponent(alvo)],0);
+}
+mostrarMetro();setInterval(mostrarMetro,500);
+atualizarMetro();setInterval(atualizarMetro,60000);
+})();

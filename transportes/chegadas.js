@@ -419,7 +419,7 @@ var cores=['#2563eb','#dc2626','#7c3aed','#059669'];
 if(origem){linhaPontos([origem,ponto(trocos[0].emb)],'#16a34a','2 8');if(minCaminha1)etiqueta(meio(origem,ponto(trocos[0].emb)),'🚶 '+minCaminha1+' min');}
 trocos.forEach(function(tr,i){linhaPontos(tr.pontos,cores[i%cores.length]);tr.pontos.forEach(function(p){L.circleMarker(p,{radius:3.5,color:cores[i%cores.length],weight:2,fillColor:'#fff',fillOpacity:1}).addTo(camada);});etiqueta(ponto(tr.emb),'🚌 '+tr.perna.linha+(tr.perna.hora?' · '+tr.perna.hora:''));etiqueta(ponto(tr.fim),'🚏 '+tr.perna.fimNome);var prox=trocos[i+1]?ponto(trocos[i+1].emb):destino;if(prox)linhaPontos([ponto(tr.fim),prox],'#16a34a','2 8');});
 if(destino)etiqueta(destino,'🏁 '+(chegada?chegada+' · ':'')+'🚶 '+(metrosSaidaFinal?Math.max(1,Math.round(metrosSaidaFinal/80))+' min':''));
-if(todos.length)mapa.fitBounds(L.latLngBounds(todos),{padding:[35,35]});
+if(todos.length){var limites=L.latLngBounds(todos.filter(function(p){return p[0]>38&&p[0]<39.5&&p[1]>-9.6&&p[1]<-8.6;}));if(limites.isValid())mapa.setView(limites.getCenter(),11,{animate:true});}
 ultimaChave=chave;
 }catch(e){}finally{aDesenhar=false;}
 }
@@ -476,7 +476,7 @@ var cores=['#2563eb','#dc2626','#7c3aed','#059669'];
 if(origem){linhaPontos([origem,ponto(trocos[0].emb)],'#16a34a','2 8');if(metros1)etiqueta(meio(origem,ponto(trocos[0].emb)),'🚶 '+Math.max(1,Math.round(metros1/80))+' min');}
 trocos.forEach(function(tr,i){linhaPontos(tr.pontos,cores[i%cores.length]);tr.pontos.forEach(function(p){L.circleMarker(p,{radius:3.5,color:cores[i%cores.length],weight:2,fillColor:'#fff',fillOpacity:1}).addTo(camada);});etiqueta(ponto(tr.emb),'🚌 '+tr.perna.linha+' · '+tr.perna.hora);etiqueta(ponto(tr.fim),'🚏 '+tr.perna.fimNome);var prox=trocos[i+1]?ponto(trocos[i+1].emb):destino;if(prox)linhaPontos([ponto(tr.fim),prox],'#16a34a','2 8');});
 if(destino)etiqueta(destino,'🏁 🚶 '+(metrosFinal?Math.max(1,Math.round(metrosFinal/80))+' min':''));
-if(todos.length)mapa.fitBounds(L.latLngBounds(todos),{padding:[35,35]});
+if(todos.length){var limites=L.latLngBounds(todos.filter(function(p){return p[0]>38&&p[0]<39.5&&p[1]>-9.6&&p[1]<-8.6;}));if(limites.isValid())mapa.setView(limites.getCenter(),11,{animate:true});}
 ultima=chave;
 }catch(e){}finally{ocupado=false;}
 }

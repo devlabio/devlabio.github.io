@@ -1574,7 +1574,7 @@ function registar(chave,cand){
  if(cand==='⚪'){if(e.ultima&&agora-e.ultima>90000){e.estavel='⚪';e.cand=null;e.vezes=0;}return e.estavel;}
  if(e.cand!==cand){e.cand=cand;e.desde=agora;e.vezes=1;e.ultima=agora;}
  else if(agora-e.ultima>=4000){e.vezes++;e.ultima=agora;}
- if(e.vezes>=3&&agora-e.desde>=20000)e.estavel=cand;
+ if(e.vezes>=5&&agora-e.desde>=60000)e.estavel=cand;
  return e.estavel;
 }
 function limpar(){
@@ -1879,4 +1879,23 @@ function compactar(){
  }
 }
 compactar();setInterval(compactar,500);
+})();
+/* Telemóvel: banner/GPS sem cortar, mapa com autocarros, Metro sem ficar a verificar, overlay sem piscar. */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='.banner-wrap{position:relative;overflow:visible!important}.banner-wrap img.banner{width:100%;height:auto;display:block}'
++'#gps-banner{top:4px!important;right:6px!important;font-size:11px!important;line-height:1.2;white-space:nowrap;background:rgba(0,0,0,.35)!important;border-radius:999px;padding:2px 7px!important;max-width:46vw;overflow:hidden;text-overflow:ellipsis}'
++'#estadoBanner{transition:none!important;animation:none!important;bottom:4px!important;font-size:11px!important;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}'
++'.leaflet-marker-icon{display:block!important;visibility:visible!important;opacity:1!important}';
+document.head.appendChild(st);
+function arranjar(){
+ document.querySelectorAll('.so-carris').forEach(function(e){e.classList.remove('so-carris');});
+ var mapaEl=document.getElementById('map');
+ if(mapaEl&&window.mapa&&mapa.invalidateSize)mapa.invalidateSize();
+ /* Metro: se ficar a verificar, tentar fonte direta outra vez */
+ var metro=document.getElementById('metro');
+ if(metro&&/a verificar/.test(metro.textContent||'')&&typeof estadoMetro==='function')estadoMetro();
+}
+arranjar();setInterval(arranjar,5000);
 })();

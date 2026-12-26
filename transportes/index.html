@@ -438,3 +438,31 @@ caixa.querySelectorAll('.perto-curto').forEach(function(b){b.onclick=function(){
 mostrarPerto();
 })();
 </script>
+
+<script>
+(function(){
+var cacheChegadas={};
+async function chegadas(paragem){if(cacheChegadas[paragem])return cacheChegadas[paragem];try{var r=await fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/'+encodeURIComponent(paragem));cacheChegadas[paragem]=r.ok?await r.json():[]}catch(e){cacheChegadas[paragem]=[]}return cacheChegadas[paragem]}
+preencherTempos=async function(raiz){
+var agora=Math.floor(Date.now()/1000);
+var spans=(raiz||document).querySelectorAll('.tempo-linha');
+for(var i=0;i<spans.length;i++){
+var span=spans[i];
+try{
+var lista=await chegadas(span.dataset.paragem);
+var linha=String(span.dataset.linha);
+var proximas=lista.filter(function(a){
+var id=String(a.line_id||'').replace(/^\[[^\]]+\]/,'');
+var quando=a.estimated_arrival_unix||a.scheduled_arrival_unix||0;
+return id===linha&&quando>=agora-60;
+}).sort(function(a,b){return (a.estimated_arrival_unix||a.scheduled_arrival_unix)-(b.estimated_arrival_unix||b.scheduled_arrival_unix)});
+if(!proximas.length){span.textContent='sem horário oficial hoje nesta paragem';continue}
+var a=proximas[0];
+var oficial=String(a.scheduled_arrival||'').slice(0,5);
+var prevista=a.estimated_arrival?String(a.estimated_arrival).slice(0,5):null;
+span.textContent='às '+oficial+' (horário oficial de hoje'+(prevista&&prevista!==oficial?'; previsto '+prevista:'')+')';
+}catch(e){span.textContent='horário oficial indisponível'}
+}
+};
+})();
+</script>

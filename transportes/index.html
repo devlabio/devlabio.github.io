@@ -8,7 +8,7 @@
 <div id="localizacao" class="nota" role="alert"></div>
 <h1>🚌 devlabio Transit</h1><div class="sub">Lisboa e Loures · autocarros, comboios, metro e TVDE</div>
 <div class="row"><button id="instalar" type="button">📲 Instalar</button><button id="partilhar" type="button">🔗 Partilhar</button><a class="pill" href="https://github.com/devlabio/devlabio.github.io/issues/new?title=Sugest%C3%A3o%20devlabio%20Transit">💡 Sugestões</a></div>
-<nav class="categorias" aria-label="Transportes"><a href="#autocarros">🚌 Autocarros</a><a href="#comboios">🚆 Comboios</a><a href="#metro">🚇 Metro</a><a href="#tvde">🚗 TVDE</a></nav>
+
 <div class="row"><input id="linha" type="search" inputmode="numeric" placeholder="Procurar linha (ex.: 2730)" aria-label="Procurar linha"><button id="atualizar" class="amarelo" type="button">Atualizar</button></div>
 <div class="row"><button id="guardar" type="button">⭐ Guardar linha como favorita</button><label><input id="soFavoritos" type="checkbox"> Só favoritos</label></div>
 <div class="row" id="favoritos" aria-label="Linhas favoritas"></div>
@@ -167,7 +167,7 @@ function mostrarFavoritos(){
  favoritos.forEach(function(linha){
   const b=document.createElement('button');b.type='button';b.className='chip';
   b.innerHTML='⭐ <b>'+linha+'</b> ×';b.title='Remover '+linha+' dos favoritos';
-  b.onclick=function(){favoritos=favoritos.filter(function(x){return x!==linha});guardarFavoritos();mostrarFavoritos();desenhar()};
+  b.onclick=function(){favoritos=favoritos.filter(function(x){return x!==linha});guardarFavoritos();document.getElementById('map').after(document.getElementById('metro'));document.getElementById('map').after(document.getElementById('metro'));mostrarFavoritos();desenhar()};
   caixa.appendChild(b);
  });
 }
@@ -215,8 +215,7 @@ document.getElementById('instalar').addEventListener('click',async function(){
  else{document.getElementById('estado').textContent='Para instalar: abra o menu do browser e escolha «Instalar aplicação» ou «Adicionar ao ecrã principal».'}
 });
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
-mostrarFavoritos();
-carregar();
+document.getElementById('map').after(document.getElementById('metro'));mostrarFavoritos();carregar();
 estadoMetro();
 localizar();
 setInterval(carregar,30000);

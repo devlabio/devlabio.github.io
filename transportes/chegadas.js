@@ -531,7 +531,7 @@ candidatos.sort(function(x,y){var dx=Math.abs(distKm(centro[0],centro[1],+x.lat,
 var v=candidatos[0];
 var andar=(+v.speed>2)&&v.current_status!=='STOPPED_AT';
 var bolinha=andar?'🟢':'🔴';
-var limpo=t.replace(/^[🟢🔴]\s*/,'');
+var limpo=t.replace(/^(?:🟢|🔴)\s*/u,'');
 if(!/^🚌/.test(limpo))limpo='🚌 '+limpo;
 var novo=bolinha+' '+limpo;
 if(b.textContent.replace(/\s+/g,' ').trim()!==novo)b.textContent=novo;
@@ -560,7 +560,7 @@ var cand=lista.filter(function(v){return String(v.line_id)===ml[1];});
 if(!cand.length)return;
 cand.sort(function(x,y){return Math.abs(distKm(centro[0],centro[1],+x.lat,+x.lon)-kmAlvo)-Math.abs(distKm(centro[0],centro[1],+y.lat,+y.lon)-kmAlvo);});
 var v=cand[0];var andar=(+v.speed>2)&&v.current_status!=='STOPPED_AT';
-var limpo=t.replace(/^[🟢🔴]\s*/,'');
+var limpo=t.replace(/^(?:🟢|🔴)\s*/u,'');
 var novo=(andar?'🟢':'🔴')+' '+limpo;
 if(t!==novo)b.textContent=novo;
 });

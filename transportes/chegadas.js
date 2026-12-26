@@ -254,3 +254,127 @@ function pbLigar(){
   new MutationObserver(function(){clearTimeout(window.__pbTimer);window.__pbTimer=setTimeout(function(){pbAtualizar().catch(function(){});},500);}).observe(caixa,{childList:true,subtree:true,characterData:true});});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pbLigar);else pbLigar();
+
+var plEstilo=document.createElement('style');
+plEstilo.textContent='.tempo-trecho{background:#fff;color:#111;border:1.5px solid #555;border-radius:6px;font:700 11px system-ui,sans-serif;text-align:center;line-height:16px;box-shadow:0 1px 3px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}.marcador-trecho{font-size:20px;text-align:center;pointer-events:none;text-shadow:0 1px 2px #fff}';
+document.head.appendChild(plEstilo);
+var plChave='';
+var plCamada=null;
+async function plParagem(nome){
+ if(!Object.keys(cacheParagens).length){try{var r=await fetch(API+'/stops');var ps=await r.json();(Array.isArray(ps)?ps:[]).forEach(function(s){cacheParagens[s.id]=s;});}catch(e){}}
+ var vals=Object.values(cacheParagens);
+ for(var i=0;i<vals.length;i++){if(vals[i].name===nome||vals[i].long_name===nome)return vals[i];}
+ return null;
+}
+function plOrigem(){
+ var cands=[];
+ try{if(typeof minhaLocalizacao!=='undefined')cands.push(minhaLocalizacao);}catch(e){}
+ try{if(typeof minhaPosicao!=='undefined')cands.push(minhaPosicao);}catch(e){}
+ try{if(typeof posicaoAtual!=='undefined')cands.push(posicaoAtual);}catch(e){}
+ cands.push(window.minhaLocalizacao,window.minhaPosicao,window.posicaoAtual);
+ for(var i=0;i<cands.length;i++){var c=cands[i];if(c&&isFinite(+c.lat)&&isFinite(+(c.lon!=null?c.lon:c.lng)))return{lat:+c.lat,lon:+(c.lon!=null?c.lon:c.lng)};}
+ return{lat:38.7223,lon:-9.1393};
+}
+async function plDestino(){
+ var cands=[];
+ try{if(typeof destinoAtual!=='undefined')cands.push(destinoAtual);}catch(e){}
+ try{if(typeof coordenadasDestino!=='undefined')cands.push(coordenadasDestino);}catch(e){}
+ for(var i=0;i<cands.length;i++){var c=cands[i];if(c&&isFinite(+c.lat)&&isFinite(+(c.lon!=null?c.lon:c.lng)))return{lat:+c.lat,lon:+(c.lon!=null?c.lon:c.lng)};}
+ var inp=document.getElementById('destino');var q=inp?inp.value.trim():'';
+ if(!q)return null;
+ try{var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=pt&q='+encodeURIComponent(q));var d=await r.json();
+  if(d&&d[0])return{lat:+d[0].lat,lon:+d[0].lon};}catch(e){}
+ return null;
+}
+function plRotulo(lat,lon,txt){
+ L.marker([lat,lon],{interactive:false,icon:L.divIcon({className:'tempo-trecho',html:txt,iconSize:[64,18],iconAnchor:[32,9]})}).addTo(plCamada);
+}
+function plMarcador(p,emoji,titulo){
+ L.marker([p.lat,p.lon],{icon:L.divIcon({className:'marcador-trecho',html:emoji,iconSize:[26,26],iconAnchor:[13,13]})}).bindPopup(titulo).addTo(plCamada);
+}
+function plMeio(a,b){return{lat:(+a.lat+ +b.lat)/2,lon:(+a.lon+ +b.lon)/2};}
+async function plDesenhar(){
+ var caixa=document.getElementById('resultadoTrajeto')||document.getElementById('resultado-trajeto');
+ if(!caixa||typeof mapa==='undefined')return;
+ var texto=caixa.textContent.replace(/\s+/g,' ');
+ var m=texto.match(/(\d{3,4}[A-Z]?)\s*—\s*apanhar em (.+?) às (\d{1,2}:\d{2}).*?\((\d+) m\), sair em (.+?) \((\d+) m do destino\)/);
+ if(!m)return;
+ var linha=m[1],embNome=m[2].trim(),embHora=m[3],metrosOrigem=+m[4],fimNome=m[5].trim(),metrosDestino=+m[6];
+ var chave=linha+'|'+embNome+'|'+embHora+'|'+fimNome;
+ if(chave===plChave&&document.getElementById('chegada-destino-planeador'))return;
+ plChave=chave;
+ var emb=await plParagem(embNome);var fim=await plParagem(fimNome);
+ if(!emb||!fim)return;
+ var origem=plOrigem();var destino=await plDestino();
+ var chegada=null;
+ try{var r=await fetch(API+'/arrivals/by_stop/'+encodeURIComponent(emb.id));var lista=await r.json();
+  var daLinha=(Array.isArray(lista)?lista:[]).filter(function(a){return String(a.line_id)===String(linha);});
+  chegada=daLinha.filter(function(a){return pbFmt(pbMin(a.estimated_arrival||a.scheduled_arrival))===embHora;})[0]||daLinha[0]||null;
+ }catch(e){}
+ var bases=[];if(chegada){var b=pbBase(chegada.pattern_id);if(b)bases.push(b);}
+ try{var rr=await fetch(API+'/routes/'+encodeURIComponent(linha));var dd=await rr.json();var rota=Array.isArray(dd)?dd[0]:dd;
+  ((rota&&rota.patterns)||[]).forEach(function(p){var id=typeof p==='string'?p:(p.id||p.pattern_id);var bb=pbBase(id);if(bb&&bases.indexOf(bb)<0)bases.push(bb);});}catch(e){}
+ var horaEmb=chegada?pbMin(chegada.scheduled_arrival):pbMin(embHora);
+ var atraso=(chegada&&chegada.estimated_arrival_unix&&chegada.scheduled_arrival_unix)?(chegada.estimated_arrival_unix-chegada.scheduled_arrival_unix)/60:0;
+ var hoje=new Date();var ds=''+hoje.getFullYear()+('0'+(hoje.getMonth()+1)).slice(-2)+('0'+hoje.getDate()).slice(-2);
+ var melhor=null;var melhorPadrao=null;
+ for(var i=0;i<bases.length;i++){
+  var padrao=await pbPadrao(bases[i]);if(!padrao)continue;
+  var temEmb=false,temFim=false,seqEmb=0,seqFim=0;
+  (padrao.path||[]).forEach(function(p){if(String(p.stop_id)===String(emb.id)){temEmb=true;seqEmb=+p.stop_sequence;}if(String(p.stop_id)===String(fim.id)){temFim=true;seqFim=+p.stop_sequence;}});
+  if(!temEmb||!temFim||seqFim<=seqEmb)continue;
+  if(!melhorPadrao)melhorPadrao={padrao:padrao,seqEmb:seqEmb,seqFim:seqFim};
+  (padrao.trips||[]).forEach(function(t){
+   if(t.valid_on&&t.valid_on.length&&t.valid_on.indexOf(ds)<0)return;
+   var e1=null,f1=null;
+   (t.schedule||[]).forEach(function(s){if(String(s.stop_id)===String(emb.id))e1=s;if(String(s.stop_id)===String(fim.id))f1=s;});
+   if(!e1||!f1)return;
+   var dif=Math.abs(pbMin(e1.arrival_time)-horaEmb);
+   if(!melhor||dif<melhor.dif)melhor={dif:dif,fim:f1,padrao:padrao,seqEmb:seqEmb,seqFim:seqFim};
+  });
+  if(melhor&&melhor.dif<=1)break;
+ }
+ var minAutocarro=null;
+ if(melhor&&melhor.dif<=3)minAutocarro=pbMin(melhor.fim.arrival_time)+atraso;
+ var minPeOrigem=Math.max(1,Math.round(metrosOrigem/80));
+ var minPeDestino=Math.max(1,Math.round(metrosDestino/80));
+ if(plCamada)plCamada.clearLayers();else{plCamada=L.layerGroup().addTo(mapa);}
+ var pontosTodos=[];
+ function plLinha(pts,op){L.polyline(pts,op).addTo(plCamada);pts.forEach(function(p){pontosTodos.push(p);});}
+ plLinha([[origem.lat,origem.lon],[+emb.lat,+emb.lon]],{color:'#111',weight:4,dashArray:'2 8',opacity:.9});
+ var meio1=plMeio(origem,emb);plRotulo(meio1.lat,meio1.lon,'🚶 '+minPeOrigem+' min');
+ var ptsBus=[[+emb.lat,+emb.lon],[+fim.lat,+fim.lon]];
+ var escPadrao=melhor||melhorPadrao;
+ if(escPadrao&&escPadrao.padrao){
+  var pts=(escPadrao.padrao.path||[]).filter(function(p){return +p.stop_sequence>=escPadrao.seqEmb&&+p.stop_sequence<=escPadrao.seqFim;}).sort(function(a,b){return a.stop_sequence-b.stop_sequence;}).map(function(p){var s=cacheParagens[p.stop_id];return s?[+s.lat,+s.lon]:null;}).filter(Boolean);
+  if(pts.length>=2)ptsBus=pts;
+ }
+ plLinha(ptsBus,{color:'#111',weight:8,opacity:.8});
+ plLinha(ptsBus,{color:'#2563eb',weight:5,opacity:1});
+ ptsBus.forEach(function(p){L.circleMarker(p,{radius:3.5,color:'#2563eb',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(plCamada);});
+ var meioBus=ptsBus[Math.floor(ptsBus.length/2)];
+ var minBus=minAutocarro!=null?Math.max(1,Math.round(minAutocarro-pbMin(embHora))):null;
+ if(minBus)plRotulo(meioBus[0],meioBus[1],'🚌 '+linha+' · '+minBus+' min');
+ if(destino){
+  plLinha([[+fim.lat,+fim.lon],[destino.lat,destino.lon]],{color:'#111',weight:4,dashArray:'2 8',opacity:.9});
+  var meio2=plMeio(fim,destino);plRotulo(meio2.lat,meio2.lon,'🚶 '+minPeDestino+' min');
+ }
+ plMarcador(origem,'📍','Início');
+ plMarcador({lat:+emb.lat,lon:+emb.lon},'🚏','Apanhar o '+linha+' em '+embNome+' às '+embHora);
+ plMarcador({lat:+fim.lat,lon:+fim.lon},'🏁','Sair em '+fimNome+(minAutocarro!=null?' às '+pbFmt(minAutocarro):''));
+ if(destino)plMarcador(destino,'🎯','Destino');
+ if(/transbordo/i.test(texto))plMarcador({lat:+fim.lat,lon:+fim.lon},'🔄','Transbordo');
+ try{mapa.fitBounds(L.latLngBounds(pontosTodos),{padding:[35,35]});}catch(e){}
+ if(minAutocarro!=null){
+  var antiga=document.getElementById('chegada-destino-planeador');if(antiga)antiga.remove();
+  var div=document.createElement('div');div.id='chegada-destino-planeador';
+  div.style.cssText='margin-top:10px;padding-top:8px;border-top:1px solid rgba(128,128,128,.4);font-weight:700';
+  div.textContent='🏁 Chegada prevista ao destino às '+pbFmt(minAutocarro+minPeDestino)+' (autocarro às '+pbFmt(minAutocarro)+' + '+minPeDestino+' min a pé)';
+  caixa.appendChild(div);
+ }
+}
+function plLigar(){
+ ['resultadoTrajeto','resultado-trajeto'].forEach(function(id){var caixa=document.getElementById(id);if(!caixa)return;
+  new MutationObserver(function(){clearTimeout(window.__plTimer);window.__plTimer=setTimeout(function(){plDesenhar().catch(function(){});},600);}).observe(caixa,{childList:true,subtree:true,characterData:true});});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plLigar);else plLigar();

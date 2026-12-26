@@ -2,12 +2,13 @@
 $ErrorActionPreference='SilentlyContinue'
 $Host.UI.RawUI.WindowTitle='clean-windows'
 Write-Host '=== clean-windows ===' -ForegroundColor Cyan
-Write-Host 'Limpeza segura: temporarios, reciclagem, caches do Windows. NAO mexe em browsers/passwords.'
+Write-Host 'Limpeza segura: temporarios, reciclagem, caches do Windows. NAO mexe em browsers/passwords e NAO fecha browsers abertos.'
 function SizeMB($p){ if(Test-Path $p){ [math]::Round(((Get-ChildItem $p -Recurse -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum/1MB),1) } else {0} }
 function Clean($p){ if(Test-Path $p){ Get-ChildItem $p -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue } }
 $steps=@(
  @{n='Temporarios do utilizador'; p=$env:TEMP},
- @{n='Temporarios do Windows'; p="$env:SystemRoot\Temp"},
+ @{n='Temporarios do Windows (C:\Windows\Temp)'; p="$env:SystemRoot\Temp"},
+ @{n='Prefetch (C:\Windows\Prefetch)'; p="$env:SystemRoot\Prefetch"},
  @{n='Cache Windows Update (download)'; p="$env:SystemRoot\SoftwareDistribution\Download"},
  @{n='Delivery Optimization'; p="$env:SystemRoot\ServiceProfiles\NetworkService\AppData\Local\Microsoft\Windows\DeliveryOptimization\Cache"},
  @{n='Relatorios de erro'; p="$env:ProgramData\Microsoft\Windows\WER\ReportArchive"},
@@ -20,7 +21,7 @@ $total=$steps.Count; $freed=0
 for($i=0;$i -lt $total;$i++){
  $s=$steps[$i]; $pct=[math]::Round((($i)/$total)*100)
  Write-Progress -Activity 'clean-windows' -Status "$($s.n) - $pct%" -PercentComplete $pct
- Write-Host "[$pct%] $($s.n)..."
+ $bar=('█'*[math]::Round($pct/5)).PadRight(20,'░'); Write-Host "[$bar] $pct%  $($s.n)" -ForegroundColor Cyan
  if($s.p -eq 'RECYCLE'){ Clear-RecycleBin -Force -ErrorAction SilentlyContinue }
  elseif($s.p -eq 'DNS'){ ipconfig /flushdns | Out-Null }
  elseif($s.n -like 'Miniaturas*'){ Get-ChildItem $s.p -Filter 'thumbcache*.db' -Force | Remove-Item -Force -ErrorAction SilentlyContinue }

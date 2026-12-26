@@ -1224,3 +1224,5 @@ function garantirBotao(){
 }
 garantirBotao(); setInterval(garantirBotao,2000);
 })();
+/* Mensagem: 📍 Ativa a localizacao (sem telemovel/computador). */
+(function(){setInterval(function(){var c=document.getElementById('localizacao');if(c&&/Localização bloqueada|telemóvel/i.test(c.textContent||'')){c.innerHTML='<b>📍 Ativa a localização</b><br>1) Toque no cadeado/ícone junto ao endereço do site;<br>2) Em <b>Localização</b>, escolha <b>Permitir</b>;<br>3) Recarregue a página e toque outra vez em <b>📍 Permitir localização</b>.';c.style.display='block';}},600);})();

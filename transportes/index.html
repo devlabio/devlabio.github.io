@@ -695,3 +695,17 @@ preencherTempos(res);
 };
 })();
 </script>
+
+<style>#estado{display:none}</style>
+<script>
+(function(){
+function atualizarContagem(){
+var banner=document.getElementById('estadoBanner');
+if(!banner||typeof veiculos==='undefined')return;
+var n=veiculos.filter(function(v){return v.lat&&v.lon&&distanciaKm(CENTRO[0],CENTRO[1],v.lat,v.lon)<=1}).length;
+banner.textContent=n+(n===1?' autocarro':' autocarros')+' a menos de 1 km de si';
+}
+atualizarContagem();
+setInterval(atualizarContagem,1000);
+})();
+</script>

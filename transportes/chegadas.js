@@ -1698,3 +1698,41 @@ function atualizarMetro(){
 mostrarMetro();setInterval(mostrarMetro,500);
 atualizarMetro();setInterval(atualizarMetro,60000);
 })();
+/* Preload: 5 segundos no total, tempo suficiente para ver entrar no programa. */
+(function(){
+'use strict';
+var DURACAO=5000,inicio=Date.now();
+function ecra(){
+ var e=document.getElementById('transit-loading');
+ if(!e){
+  e=document.createElement('div');e.id='transit-loading';
+  e.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;transition:opacity .45s';
+  e.innerHTML='<img src="banner.png" alt="devlabio Transit" style="max-width:min(92vw,640px);width:100%;height:auto">'
+   +'<div style="width:min(80vw,420px);height:14px;background:#222;border:1px solid #444;border-radius:999px;overflow:hidden"><div id="transit-loading-barra" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e,#3b82f6);transition:width .12s linear"></div></div>'
+   +'<div id="transit-loading-pct" style="font-weight:800;font-size:18px">0%</div>'
+   +'<div>A carregar devlabio Transit…</div>';
+  document.body.appendChild(e);
+ }
+ return e;
+}
+var timer=setInterval(function(){
+ var decorrido=Date.now()-inicio;
+ var e=ecra();
+ if(decorrido>=DURACAO){
+  clearInterval(timer);
+  var barra=document.getElementById('transit-loading-barra');
+  var pct=document.getElementById('transit-loading-pct');
+  if(barra)barra.style.width='100%';
+  if(pct)pct.textContent='100%';
+  e.style.opacity='0';e.style.pointerEvents='none';
+  setTimeout(function(){if(e.parentElement)e.remove();},500);
+  return;
+ }
+ e.style.display='flex';e.style.opacity='1';e.style.pointerEvents='auto';
+ var p=Math.min(99,Math.floor(decorrido/DURACAO*100));
+ var b=document.getElementById('transit-loading-barra');
+ var t=document.getElementById('transit-loading-pct');
+ if(b)b.style.width=p+'%';
+ if(t)t.textContent=p+'%';
+},100);
+})();

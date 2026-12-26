@@ -172,7 +172,7 @@ function mostrarPerto(){const caixa=document.getElementById('perto');const linha
   const marcador=L.marker([v.lat,v.lon],{icon:icone,title:'Linha '+(v.line_id||'?')}).addTo(camada).bindPopup('<b>🚌 Linha '+(v.line_id||'?')+'</b><br>Carris Metropolitana<br>Velocidade: '+Math.round(v.speed||0)+' km/h<br>Atualizado: '+hora+'<br>A desenhar o trajeto no mapa…');
   marcador.on('click',function(){desenharTrajeto(v)});
  });
- mostrarPerto();const textoContagem=perto.length+' autocarros perto '+rotuloCentro+(soFav?' (só favoritos)':'')+(filtro?' na linha '+filtro:'')+' · atualizado às '+new Date().toLocaleTimeString('pt-PT')+' · toque num autocarro para ver o trajeto';document.getElementById('estado').textContent=textoContagem;document.getElementById('estadoBanner').textContent=textoContagem;
+ mostrarPerto();const textoContagem=perto.length+' autocarros perto '+rotuloCentro+(soFav?' (só favoritos)':'')+(filtro?' na linha '+filtro:'');document.getElementById('estado').textContent=textoContagem+' · atualizado às '+new Date().toLocaleTimeString('pt-PT')+' · toque num autocarro para ver o trajeto';document.getElementById('estadoBanner').textContent=perto.length+' autocarros perto '+rotuloCentro;
 }
 async function carregar(){
  try{

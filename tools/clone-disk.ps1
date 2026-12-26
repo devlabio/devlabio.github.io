@@ -1,8 +1,8 @@
 if(-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){Write-Host "ERRO: Abre o PowerShell como Administrador." -ForegroundColor Red; Read-Host "Enter"; exit}
-$Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0.1 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
+$Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0.2 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ' Clone Disk - NR Informatica' -ForegroundColor Yellow
-Write-Host ' Versao 1.0.1 beta - Copyright 2026 NR Informatica' -ForegroundColor Green
+Write-Host ' Versao 1.0.2 beta - Copyright 2026 NR Informatica' -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host 'ATENCAO: no destino vai ser TUDO apagado. Confirma modelo e tamanho!' -ForegroundColor Red
 function Test-Health($disk,$block=$true){ try{ $pd=Get-PhysicalDisk | Where-Object SerialNumber -eq $disk.SerialNumber | Select-Object -First 1; if($pd){ $rc=$pd | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue; if($rc -and $null -ne $rc.Wear){ $health=100-$rc.Wear; Write-Host "Tipo: $($pd.MediaType) Interface: $($disk.BusType)" -ForegroundColor Cyan; if($rc.PowerOnHours){Write-Host "Horas de uso: $($rc.PowerOnHours) h" -ForegroundColor Cyan}; if($rc.Temperature){Write-Host "Temperatura: $($rc.Temperature) C" -ForegroundColor Cyan}; Write-Host "Saude do disco $($disk.FriendlyName): $health%" -ForegroundColor $(if($health -lt 70){'Red'}else{'Green'}); if($block -and $health -lt 70){ Write-Host 'ERRO: Saude abaixo de 70%. Clonagem nao permitida.' -ForegroundColor Red; Read-Host 'Enter para sair'; exit } } } }catch{} }
@@ -12,7 +12,8 @@ Write-Host ''
 Write-Host '1 - Clonar disco para disco' -ForegroundColor Cyan
 Write-Host '2 - Criar imagem do disco (.nrimg) - BETA' -ForegroundColor Cyan
 Write-Host '3 - Restaurar imagem para disco - BETA' -ForegroundColor Cyan
-$mode=Read-Host 'Escolhe opcao (1/2/3)'
+Write-Host 'X - Sair' -ForegroundColor Yellow
+$mode=Read-Host 'Escolhe opcao (1/2/3/X)'; if($mode -eq 'X' -or $mode -eq 'x'){exit}
 function Copy-Stream($in,$out,$total){ $buf=New-Object byte[] (4MB); $done=[int64]0; $sw=[Diagnostics.Stopwatch]::StartNew(); try{ while(($read=$in.Read($buf,0,$buf.Length)) -gt 0){ $out.Write($buf,0,$read); $done+=$read; $pct=[math]::Round($done/$total*100); $bar=('#'*[math]::Round($pct/5)).PadRight(20,'-'); Write-Progress -Activity 'Clone Disk NR' -Status "$pct%" -PercentComplete $pct; $bps=if($sw.Elapsed.TotalSeconds -gt 0){$done/$sw.Elapsed.TotalSeconds}else{0}; $vel=if($bps -ge 1GB){'{0:N2} GB/s' -f ($bps/1GB)}elseif($bps -ge 1MB){'{0:N0} MB/s' -f ($bps/1MB)}else{'{0:N0} KB/s' -f ($bps/1KB)}; Write-Host "`r[$bar] $pct% $([math]::Round($done/1GB,1))/$([math]::Round($total/1GB,1)) GB Velocidade de escrita: $vel ETA $([TimeSpan]::FromSeconds($(if($bps -gt 0){($total-$done)/$bps}else{0})).ToString('hh\:mm\:ss'))   " -NoNewline } } finally{ $in.Close(); $out.Close(); Write-Host "`n=== RESUMO FINAL ===" -ForegroundColor Green; Write-Host "Copiado: $([math]::Round($done/1GB,1)) GB" -ForegroundColor Green; Write-Host "Tempo total: $($sw.Elapsed.ToString('hh\:mm\:ss'))" -ForegroundColor Cyan } }
 function Extend-Dest($n){ Update-Disk -Number $n -ErrorAction SilentlyContinue; $part=Get-Partition -DiskNumber $n | Sort-Object Size -Descending | Select-Object -First 1; if($part){ try{ $max=(Get-PartitionSupportedSize -DiskNumber $n -PartitionNumber $part.PartitionNumber).SizeMax; if($max -gt $part.Size){ Resize-Partition -DiskNumber $n -PartitionNumber $part.PartitionNumber -Size $max; Write-Host "`nParticao estendida automaticamente." -ForegroundColor Green } }catch{} } }
 if($mode -eq '2'){

@@ -1800,3 +1800,50 @@ function perto(){
 function tudo(){overlay();metro();perto();}
 tudo();setInterval(tudo,200);
 })();
+/* Metro igual ao screenshot: barras Azul/Amarela/Verde/Vermelha, bola esquerda = estado real, sem texto sobreposto. */
+(function(){
+'use strict';
+var LINHAS=[['azul','Azul','🔵'],['amarela','Amarela','🟡'],['verde','Verde','🟢'],['vermelha','Vermelha','🔴']];
+var estadoReal={};
+function barras(){
+ var s=document.getElementById('metro');if(!s)return;
+ s.style.display='block';s.removeAttribute('hidden');
+ if(!s.querySelector('.linha-metro')){
+  s.innerHTML='<h2>🚇 Metro — estado das linhas</h2>'+LINHAS.map(function(l){
+   return '<div class="linha-metro linha-'+l[0]+'" id="metro-'+l[0]+'"><span class="bola-estado">⚪</span> '+l[2]+' '+l[1]+' <span class="estado-linha">a verificar…</span></div>';
+  }).join('');
+ }
+ /* sem texto sobreposto: remover parágrafos/duplicados fora das barras */
+ Array.prototype.forEach.call(s.querySelectorAll('p'),function(p){p.remove();});
+ var titulos=s.querySelectorAll('h2');
+ for(var i=1;i<titulos.length;i++)titulos[i].remove();
+ LINHAS.forEach(function(l){
+  var div=document.getElementById('metro-'+l[0]);if(!div)return;
+  var bola=div.querySelector('.bola-estado');
+  if(!bola){bola=document.createElement('span');bola.className='bola-estado';bola.textContent='⚪';div.insertBefore(bola,div.firstChild);div.insertBefore(document.createTextNode(' '),bola.nextSibling);}
+  var v=estadoReal[l[0]];
+  if(v!=null){
+   var b=/^ok$/i.test(v)?'🟢':(/interrup|suspens|encerr/i.test(v)?'🔴':'🟡');
+   if(bola.textContent!==b)bola.textContent=b;
+   var span=div.querySelector('.estado-linha');
+   var txt=/^ok$/i.test(v)?'Ok':v;
+   if(span&&span.textContent!==txt)span.textContent=txt;
+  }
+ });
+}
+function tentar(fontes,i){
+ if(i>=fontes.length)return;
+ fetch(fontes[i]).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}).then(function(txt){
+  var d=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
+  var r=d.resposta||d;
+  LINHAS.forEach(function(l){if(r[l[0]]!=null)estadoReal[l[0]]=String(r[l[0]]).trim();});
+  barras();
+ }).catch(function(){tentar(fontes,i+1);});
+}
+function atualizar(){
+ var alvo='https://app.metrolisboa.pt/status/getLinhas.php';
+ tentar([alvo,'https://api.allorigins.win/raw?url='+encodeURIComponent(alvo),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(alvo)],0);
+}
+barras();setInterval(barras,300);
+atualizar();setInterval(atualizar,60000);
+})();

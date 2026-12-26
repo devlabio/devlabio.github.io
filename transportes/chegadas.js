@@ -923,3 +923,36 @@ document.addEventListener('keydown',function(e){
 },true);
 window.planearTrajetoCompleto=planear;
 })();
+/* Ajustes: resultado visivel em #resultadoTrajeto, origem real, so autocarro selecionado. */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='body:has(.so-este) .leaflet-marker-icon,body:has(.so-carris) .leaflet-marker-icon{display:none!important}'
++'body:has(.so-este) .leaflet-marker-icon:has(.so-este),body:has(.so-carris) .leaflet-marker-icon:has(.so-carris),body:has(.so-este) .leaflet-marker-icon.trajeto-marcador{display:block!important}';
+document.head.appendChild(st);
+function sincronizarOrigem(){
+  try{
+    var p=(typeof posicaoAtual!=='undefined'&&posicaoAtual)?posicaoAtual:((typeof CENTRO!=='undefined')?CENTRO:null);
+    if(Array.isArray(p)) window.centroAtual=[+p[0],+p[1]];
+    else if(p&&isFinite(p.lat)) window.centroAtual=[+p.lat,+(p.lng!=null?p.lng:p.lon)];
+  }catch(e){}
+}
+sincronizarOrigem(); setInterval(sincronizarOrigem,2000);
+var estado=document.getElementById('estado');
+var caixa=document.getElementById('resultadoTrajeto');
+if(estado&&caixa){
+  new MutationObserver(function(){
+    if(/Trajeto completo|A calcular trajeto|Não encontrei|Sem trajeto|Trajeto limpo/.test(estado.textContent||'')){
+      caixa.innerHTML=estado.innerHTML;
+      caixa.style.display='block';
+    }
+  }).observe(estado,{childList:true,characterData:true,subtree:true});
+  caixa.addEventListener('click',function(e){
+    if(e.target&&e.target.id==='limpar-trajeto-completo'){
+      var original=estado.querySelector('#limpar-trajeto-completo');
+      if(original) original.click();
+      caixa.style.display='none'; caixa.innerHTML='';
+    }
+  });
+}
+})();

@@ -956,3 +956,18 @@ if(estado&&caixa){
   });
 }
 })();
+/* Rotulos do trajeto com largura do texto; morada exata da NR Informatica. */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='.leaflet-marker-icon.trajeto-marcador{width:auto!important;height:auto!important;background:transparent!important;border:0!important}'
++'.trajeto-rotulo{display:inline-block;transform:translate(-50%,-50%)}';
+document.head.appendChild(st);
+setInterval(function(){
+  document.querySelectorAll('.trajeto-rotulo,#resultadoTrajeto').forEach(function(el){
+    if(el.textContent&&el.textContent.indexOf('Rua dos Moinhos 15')>=0){
+      el.innerHTML=el.innerHTML.replace('Rua dos Moinhos 15, Loures','Rua Portela das Maunças 15, 2670-557 Loures');
+    }
+  });
+},1000);
+})();

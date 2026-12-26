@@ -727,3 +727,12 @@ setInterval(aplicar,700);
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&/Limpar trajeto/.test(b.textContent)){selecionado=null;if(marcador){mapa.removeLayer(marcador);marcador=null}setTimeout(aplicar,50)}},true);
 })();
 </script>
+
+<script>
+(function(){
+var data=new Date(document.lastModified);
+var texto='Última atualização do site: '+data.toLocaleDateString('pt-PT')+' às '+data.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+var rodape=[...document.querySelectorAll('footer,p,div')].find(function(el){return /© 2026 devlabio/.test(el.textContent)&&el.children.length===0});
+if(rodape){rodape.textContent+=' · '+texto}else{var p=document.createElement('p');p.className='nota';p.textContent=texto;document.querySelector('main').appendChild(p)}
+})();
+</script>

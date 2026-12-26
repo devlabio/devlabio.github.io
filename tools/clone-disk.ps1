@@ -1,7 +1,10 @@
 #Requires -RunAsAdministrator
 $ErrorActionPreference='Stop'
-$Host.UI.RawUI.WindowTitle='clone-disk'
-Write-Host '=== clone-disk ===' -ForegroundColor Cyan
+$Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
+Write-Host '========================================' -ForegroundColor Cyan
+Write-Host '  Clone Disk - NR Informatica' -ForegroundColor Yellow
+Write-Host '  Versao 1.0 beta' -ForegroundColor Green
+Write-Host '========================================' -ForegroundColor Cyan
 Write-Host 'ATENCAO: vai ser TUDO apagado no disco de destino. Tem cuidado e confirma bem o modelo e tamanho!' -ForegroundColor Red
 Write-Host 'Nota: clonar o disco do Windows a correr pode dar copia inconsistente; ideal e offline.'
 $disks=Get-Disk | Sort-Object Number

@@ -1416,3 +1416,40 @@ async function atualizarMetro(){
 }
 atualizarMetro(); setInterval(atualizarMetro,120000);
 })();
+/* Linha resultados 1 linha texto completo; Metro via fonte real com reserva. */
+(function(){
+'use strict';
+var BUS='\u{1F68C}';
+setInterval(function(){
+  document.querySelectorAll('.linha-resultado').forEach(function(b){
+    if(b.__corrigido) return;
+    var linha=b.getAttribute('data-linha')||'';
+    var painel=document.getElementById('proximos-linha');
+    var horas=painel?((painel.textContent||'').match(/\b\d{1,2}:\d{2}\b/g)||[]):[];
+    var idx=Array.prototype.indexOf.call(painel?painel.querySelectorAll('.linha-resultado'):[],b);
+    var hora=horas[idx]||'';
+    var destino='';
+    if(painel){ var ls=(painel.textContent||'').split('\n'); }
+    b.__corrigido=true;
+    b.style.cssText='display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    b.textContent='\u26AA '+BUS+' '+linha+' — destino — '+hora;
+  });
+},600);
+async function metroReal(){
+  var seccao=document.querySelector('.metro-seccao')||document.getElementById('metro');
+  if(!seccao) return;
+  var urls=['https://app.metrolisboa.pt/status/getLinhas.php','https://api.allorigins.win/raw?url='+encodeURIComponent('https://app.metrolisboa.pt/status/getLinhas.php')];
+  for(var i=0;i<urls.length;i++){
+    try{
+      var r=await fetch(urls[i]); var j=await r.json(); var d=j.resposta||j;
+      if(!d.amarela) continue;
+      var linhas=[['amarela','\u{1F7E1}','Amarela'],['azul','\u{1F535}','Azul'],['verde','\u{1F7E2}','Verde'],['vermelha','\u{1F534}','Vermelha']];
+      seccao.style.display='';
+      seccao.innerHTML='<h2>\u{1F687} Metro — estado das linhas</h2>'+linhas.map(function(l){var e=String(d[l[0]]||'').trim();return '<div>'+l[1]+' <b>'+l[2]+'</b> — '+(/^ok$/i.test(e)?'\u2705 circulação normal':'\u26A0\uFE0F '+e)+'</div>';}).join('');
+      return;
+    }catch(e){}
+  }
+  seccao.style.display='none';
+}
+metroReal(); setInterval(metroReal,120000);
+})();

@@ -14,7 +14,7 @@
 <div class="row" id="favoritos" aria-label="Linhas favoritas"></div>
 
 <div class="row" role="group" aria-label="Tipo de mapa"><button id="localizar" type="button">📍 A minha localização</button><span class="nota">Mapa:</span><button type="button" data-mapa="normal" aria-pressed="false">🗺️ Normal</button><button type="button" data-mapa="satelite" class="ativo" aria-pressed="true">🛰️ Satélite</button><button type="button" data-mapa="escuro" aria-pressed="false">🌙 Escuro</button><button id="limparTrajeto" type="button" hidden>✖ Limpar trajeto</button></div>
-<div id="map" aria-label="Mapa com autocarros em tempo real"></div><div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div><div id="perto" class="row" aria-label="Linhas perto de si"></div>
+<div id="map" aria-label="Mapa com autocarros em tempo real"></div><div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div><div id="perto" class="row" aria-label="Linhas perto de si"></div><section class="metro" aria-label="Rede Expressos"><h2>🚌 Rede Expressos — localizar autocarro</h2><div class="row"><input id="bilhete" type="search" placeholder="Número do bilhete / código" aria-label="Número do bilhete ou código da Rede Expressos"><button id="redeLocalizar" class="amarelo" type="button">📍 Localizar</button></div><div class="nota">Abre o mapa oficial da Rede Expressos. Se pedir o código, cole o que escreveu aqui (fica copiado).</div></section>
 <p class="nota">Sem GPS/permissão, o mapa abre centrado em Lisboa e mostra todos os autocarros perto de Lisboa. Com GPS, centra onde está. Os favoritos são opcionais e ficam guardados apenas neste telemóvel/browser; só filtram o mapa se ativar «Só favoritos».</p>
 <p class="nota">Autocarros Carris Metropolitana em tempo real (API oficial, atualização automática a cada 30 segundos). Toque num marcador 🚌 para ver a linha, a velocidade e desenhar o trajeto/caminho da linha pelas paragens.</p>
 <section id="autocarros"><h2>🚌 Autocarros</h2><div class="grid">
@@ -115,7 +115,7 @@ function localizar(){
   desenhar();
  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
-document.getElementById('localizar').addEventListener('click',localizar);
+document.getElementById('localizar').addEventListener('click',localizar);document.getElementById('redeLocalizar').addEventListener('click',async function(){const codigo=document.getElementById('bilhete').value.trim();if(codigo&&navigator.clipboard){try{await navigator.clipboard.writeText(codigo)}catch(e){}}const destino='https://rede-expressos.pt/pt/localizar'+(codigo?'?bilhete='+encodeURIComponent(codigo):'');window.open(destino,'_blank')});
 const camadaTrajeto=L.layerGroup().addTo(mapa);
 const camada=L.layerGroup().addTo(mapa);
 const cacheParagens={};

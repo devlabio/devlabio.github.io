@@ -1498,3 +1498,33 @@ verificar(); setInterval(verificar,5000);
 var botao=document.getElementById('localizar');
 if(botao) botao.addEventListener('click',function(){ setTimeout(verificar,800); });
 })();
+/* Linha resultados texto simples 1 linha; Metro seccao real. */
+(function(){
+'use strict';
+setInterval(function(){
+  var painel=document.getElementById('proximos-linha'); if(!painel) return;
+  var horas=(painel.textContent||'').match(/\b\d{1,2}:\d{2}\b/g)||[];
+  painel.querySelectorAll('.linha-resultado').forEach(function(b,idx){
+    var linha=b.getAttribute('data-linha')||''; var hora=horas[idx]||'';
+    var esperado='\u26AA \u{1F68C} '+linha+' — destino — '+hora;
+    b.classList.remove('perto-curto');
+    b.style.cssText='display:block;width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:10px;margin:4px 0;border-radius:10px;font-size:16px';
+    if(b.textContent!==esperado) b.textContent=esperado;
+  });
+},500);
+async function metro(){
+  var seccao=document.querySelector('.metro-seccao')||document.getElementById('metro');
+  if(!seccao){ seccao=document.createElement('section'); seccao.id='metro'; seccao.className='metro-seccao'; document.body.appendChild(seccao); }
+  var urls=['https://api.allorigins.win/raw?url='+encodeURIComponent('https://app.metrolisboa.pt/status/getLinhas.php'),'https://app.metrolisboa.pt/status/getLinhas.php'];
+  for(var i=0;i<urls.length;i++){
+    try{ var r=await fetch(urls[i]); var j=await r.json(); var d=j.resposta||j; if(!d.amarela) continue;
+      var linhas=[['amarela','\u{1F7E1}','Amarela'],['azul','\u{1F535}','Azul'],['verde','\u{1F7E2}','Verde'],['vermelha','\u{1F534}','Vermelha']];
+      seccao.style.display='';
+      seccao.innerHTML='<h2>\u{1F687} Metro — estado das linhas</h2>'+linhas.map(function(l){var e=String(d[l[0]]||'').trim();return '<div>'+l[1]+' <b>'+l[2]+'</b> — '+(/^ok$/i.test(e)?'\u2705 circulação normal':'\u26A0\uFE0F '+e)+'</div>';}).join('');
+      return;
+    }catch(e){}
+  }
+  seccao.style.display='none';
+}
+metro(); setInterval(metro,120000);
+})();

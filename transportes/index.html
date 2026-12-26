@@ -76,7 +76,7 @@ async function estadoMetro(){
   ['azul','amarela','verde','vermelha'].forEach(function(nome){
    const elemento=document.getElementById('metro-'+nome);
    const estado=String(resposta[nome]||'').trim();
-   const tipo=String(resposta['tipo_msg_'+nome]||'0');
+   const sufixos={azul:'az',amarela:'am',verde:'vd',vermelha:'vm'};const tipo=String(resposta['tipo_msg_'+sufixos[nome]]||'0');
    const falha=tipo!=='0'||!/^ok$/i.test(estado);
    elemento.classList.toggle('falha',falha);
    elemento.querySelector('.estado-linha').textContent=falha?('⚠️ perturbação'+(estado&&!/^ok$/i.test(estado)?': '+estado:'')):'✅ Circulação normal';

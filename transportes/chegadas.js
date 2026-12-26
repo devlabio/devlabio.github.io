@@ -1183,3 +1183,5 @@ function linhaVisual(){
 }
 setInterval(linhaVisual,700);
 })();
+/* Linha explicativa transparente/bonita, texto curto. */
+(function(){var st=document.createElement('style');st.textContent='.trajeto-visual{background:transparent!important;border:0!important;border-top:1px dashed rgba(37,99,235,.45)!important;border-radius:0!important;padding:7px 2px 2px!important;margin-top:7px!important;font-size:15px;letter-spacing:.2px;color:inherit}';document.head.appendChild(st);})();

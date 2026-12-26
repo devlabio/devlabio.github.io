@@ -540,3 +540,30 @@ if(b.textContent.replace(/\s+/g,' ').trim()!==novo)b.textContent=novo;
 function ligarPerto(){decorarPerto();setInterval(decorarPerto,4000);new MutationObserver(function(){setTimeout(decorarPerto,300);}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligarPerto);else ligarPerto();
 })();
+
+/* Perto de si (correção de seleção): botões com 🚌 número ➜ destino · km */
+(function(){
+'use strict';
+var cache=[],quando=0;
+function distKm(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
+async function veiculos(){if(Date.now()-quando<20000&&cache.length)return cache;try{var r=await fetch('https://api.carrismetropolitana.pt/v2/vehicles');var d=await r.json();cache=Array.isArray(d)?d:(d.data||[]);quando=Date.now();}catch(e){}return cache;}
+async function decorar(){
+var botoes=Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(b){var t=b.textContent;return t.indexOf('🚌')>=0&&/➜/.test(t)&&/km/.test(t)&&!b.closest('.leaflet-container');});
+if(!botoes.length)return;
+var lista=await veiculos();if(!lista.length)return;
+var centro=(typeof CENTRO!=='undefined'&&CENTRO)?CENTRO:[38.7223,-9.1393];
+botoes.forEach(function(b){
+var t=b.textContent.replace(/\s+/g,' ').trim();
+var ml=t.match(/🚌\s*(\d{3,4}[A-Z]?)/);if(!ml)return;
+var mk=t.match(/([\d]+(?:[.,]\d+)?)\s*km/);var kmAlvo=mk?parseFloat(mk[1].replace(',','.')):0;
+var cand=lista.filter(function(v){return String(v.line_id)===ml[1];});
+if(!cand.length)return;
+cand.sort(function(x,y){return Math.abs(distKm(centro[0],centro[1],+x.lat,+x.lon)-kmAlvo)-Math.abs(distKm(centro[0],centro[1],+y.lat,+y.lon)-kmAlvo);});
+var v=cand[0];var andar=(+v.speed>2)&&v.current_status!=='STOPPED_AT';
+var limpo=t.replace(/^[🟢🔴]\s*/,'');
+var novo=(andar?'🟢':'🔴')+' '+limpo;
+if(t!==novo)b.textContent=novo;
+});
+}
+setInterval(decorar,3000);setTimeout(decorar,1000);
+})();

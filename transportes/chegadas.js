@@ -1325,3 +1325,75 @@ setInterval(function(){
   if(visual) caixa.insertBefore(div,visual); else caixa.appendChild(div);
 },700);
 })();
+/* Clicar autocarro: manter zoom nele, sem voltar ao mapa todo. Linha: tempos proximas paragens. */
+(function(){
+'use strict';
+window.__manterZoomAte=0;
+function envolverFit(){
+  try{
+    if(typeof mapa==='undefined'||mapa.__fitEnvolvido) return;
+    var original=mapa.fitBounds.bind(mapa);
+    mapa.fitBounds=function(){ if(Date.now()<window.__manterZoomAte) return mapa; return original.apply(null,arguments); };
+    mapa.__fitEnvolvido=true;
+  }catch(e){}
+}
+envolverFit(); setInterval(envolverFit,1000);
+document.addEventListener('click',function(e){
+  var alvo=e.target&&e.target.closest?e.target.closest('.perto-curto,.linha-resultado,.leaflet-marker-icon'):null;
+  if(!alvo||alvo.classList.contains('paragem-mapa')) return;
+  window.__manterZoomAte=Date.now()+90000;
+  setTimeout(function(){
+    try{
+      var el=document.querySelector('.leaflet-marker-icon.so-este');
+      if(el&&typeof mapa!=='undefined'){
+        var r=el.getBoundingClientRect(); var mapaEl=document.getElementById('map'); var mr=mapaEl.getBoundingClientRect();
+        var ponto=L.point(r.left+r.width/2-mr.left,r.top+r.height/2-mr.top);
+        mapa.setView(mapa.containerPointToLatLng(ponto),Math.max(mapa.getZoom(),15));
+      }
+    }catch(err){}
+  },700);
+},true);
+function esc(s){return String(s==null?'':s).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}
+var aPedir={};
+async function proximasParagens(){
+  var painel=document.getElementById('proximos-linha');
+  if(!painel||painel.querySelector('.proximas-paragens')) return;
+  var input=document.getElementById('linha'); var linha=input?input.value.trim():'';
+  if(!linha||aPedir[linha]) return;
+  var horas=(painel.textContent||'').match(/\b\d{1,2}:\d{2}\b/g); if(!horas) return;
+  aPedir[linha]=true;
+  try{
+    var base=(typeof API!=='undefined')?API:'https://api.carrismetropolitana.pt/v2';
+    var padrao=null;
+    var candidatos=[linha+'_0_1',linha+'_1_1',linha+'_0_2',linha+'_1_2'];
+    for(var i=0;i<candidatos.length&&!padrao;i++){
+      try{ var r=await fetch(base+'/patterns/'+candidatos[i]); var j=await r.json(); var p=Array.isArray(j)?j[0]:j; if(p&&p.path&&p.path.length) padrao=p; }catch(e){}
+    }
+    if(!padrao) return;
+    var agora=new Date(); var hoje=''+agora.getFullYear()+('0'+(agora.getMonth()+1)).slice(-2)+('0'+agora.getDate()).slice(-2);
+    var alvoMin=(+horas[0].split(':')[0])*60+(+horas[0].split(':')[1]);
+    var viagem=null,melhor=1e9;
+    (padrao.trips||[]).forEach(function(t){
+      if(t.valid_on&&t.valid_on.length&&t.valid_on.indexOf(hoje)<0) return;
+      var esc0=(t.schedule||[])[0]; if(!esc0) return;
+      var p=String(esc0.arrival_time||esc0.departure_time||'').split(':'); var min=(+p[0])*60+(+p[1]||0);
+      var d=Math.abs(min-alvoMin); if(d<melhor){melhor=d;viagem=t;}
+    });
+    var itens=[];
+    if(viagem){
+      var nomes={};
+      try{ if(typeof cacheParagens!=='undefined') Object.keys(cacheParagens).forEach(function(k){ nomes[k]=cacheParagens[k].name||cacheParagens[k].long_name; }); }catch(e){}
+      (viagem.schedule||[]).slice(0,6).forEach(function(s){
+        var hora=String(s.arrival_time||s.departure_time||'').slice(0,5);
+        itens.push('🚏 '+esc(nomes[s.stop_id]||s.stop_id)+' '+esc(hora));
+      });
+    }
+    if(!itens.length) return;
+    var div=document.createElement('div'); div.className='proximas-paragens';
+    div.style.cssText='margin-top:7px;line-height:1.6';
+    div.innerHTML='<b>Próximas paragens (tempos previstos):</b><br>'+itens.join('<br>');
+    painel.appendChild(div);
+  }catch(e){}finally{ delete aPedir[linha]; }
+}
+setInterval(proximasParagens,900);
+})();

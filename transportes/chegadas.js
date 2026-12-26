@@ -273,7 +273,7 @@ function plOrigem(){
  try{if(typeof posicaoAtual!=='undefined')cands.push(posicaoAtual);}catch(e){}
  cands.push(window.minhaLocalizacao,window.minhaPosicao,window.posicaoAtual);
  for(var i=0;i<cands.length;i++){var c=cands[i];if(c&&isFinite(+c.lat)&&isFinite(+(c.lon!=null?c.lon:c.lng)))return{lat:+c.lat,lon:+(c.lon!=null?c.lon:c.lng)};}
- return{lat:38.7223,lon:-9.1393};
+ try{if(typeof CENTRO!=='undefined'&&CENTRO&&isFinite(+CENTRO[0]))return{lat:+CENTRO[0],lon:+CENTRO[1]};}catch(e){} return{lat:38.7223,lon:-9.1393};
 }
 async function plDestino(){
  var cands=[];
@@ -335,7 +335,7 @@ async function plDesenhar(){
   if(melhor&&melhor.dif<=1)break;
  }
  var minAutocarro=null;
- if(melhor&&melhor.dif<=3)minAutocarro=pbMin(melhor.fim.arrival_time)+atraso;
+ if(melhor&&melhor.dif<=3)minAutocarro=pbMin(melhor.fim.arrival_time)+atraso; if(minAutocarro==null){try{var rf=await fetch(API+'/arrivals/by_stop/'+encodeURIComponent(fim.id));var lf=await rf.json();var distEF=distanciaKm(+emb.lat,+emb.lon,+fim.lat,+fim.lon);var minT=Math.max(3,distEF/45*60);var candF=(Array.isArray(lf)?lf:[]).filter(function(a){return String(a.line_id)===String(linha)&&pbMin(a.scheduled_arrival)>pbMin(embHora)+minT;}).sort(function(a,b){return pbMin(a.scheduled_arrival)-pbMin(b.scheduled_arrival);});if(candF.length)minAutocarro=pbMin(candF[0].estimated_arrival||candF[0].scheduled_arrival);}catch(e){}}
  var minPeOrigem=Math.max(1,Math.round(metrosOrigem/80));
  var minPeDestino=Math.max(1,Math.round(metrosDestino/80));
  if(plCamada)plCamada.clearLayers();else{plCamada=L.layerGroup().addTo(mapa);}

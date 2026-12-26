@@ -1,37 +1,43 @@
 <!doctype html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>devlabio Transit</title><link rel="icon" type="image/jpeg" href="/devlabio-logo2.jpg">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="icon.webp">
+<title>devlabio Transit</title><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<style>body{margin:0;background:#000;color:#fff;font-family:system-ui}main{max-width:760px;margin:auto;padding:16px}h1{margin:8px 0 4px}.sub{opacity:.75;margin-bottom:12px}.banner{position:sticky;top:10px;z-index:1100;width:100%;height:90px;object-fit:cover;border-radius:16px;display:block;background:#111}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.card{background:#1c1c1e;color:#fff;text-decoration:none;padding:18px;border-radius:16px;font-weight:600}.card span{display:block;font-weight:400;opacity:.75;margin-top:6px;font-size:.9em}#map{height:480px;border-radius:16px;margin:12px 0;background:#222}.bus{background:#ffd400;color:#000;border:2px solid #000;border-radius:999px;font-weight:800;font-size:13px;text-align:center;line-height:24px;white-space:nowrap;box-shadow:0 1px 5px #000a;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}input[type=search]{flex:1;min-width:180px;padding:12px;border-radius:12px;border:1px solid #444;background:#1c1c1e;color:#fff;font-size:1em}button,.pill{padding:12px 16px;border-radius:999px;border:1px solid #555;background:#1c1c1e;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}button[hidden]{display:none!important}button.amarelo,button.ativo{background:#ffd400;color:#000;border-color:#ffd400}.chip{padding:8px 12px}.chip b{color:#ffd400}#estado{opacity:.85;margin:10px 0}.nota{opacity:.75;font-size:.92em}.alerta-gps{background:#b00020;color:#fff;font-weight:700;opacity:1;padding:14px;border-radius:14px;margin:10px 0;border:2px solid #ff5252}.ok-gps{background:#123d22;color:#fff;opacity:1;padding:12px;border-radius:14px;margin:10px 0}footer{opacity:.6;text-align:center;padding:24px 0 8px;font-size:.9em}label{display:flex;gap:6px;align-items:center}.metro{background:#1c1c1e;border-radius:16px;padding:16px;margin:16px 0}.metro h2{margin:0 0 10px;font-size:1.1em}.linha-metro{display:inline-block;padding:8px 12px;border-radius:999px;margin:0 6px 8px 0;font-weight:700;color:#fff}.azul{background:#0075be}.amarela{background:#f7b500;color:#000}.verde{background:#00a19a}.vermelha{background:#ed1c24}.metro a{color:#ffd400}@media(max-width:560px){.grid{grid-template-columns:1fr}#map{height:420px}}</style></head>
+<style>body{margin:0;background:#000;color:#fff;font-family:system-ui}main{max-width:760px;margin:auto;padding:16px}h1{margin:8px 0 4px}.sub{opacity:.75;margin-bottom:12px}.banner{position:sticky;top:10px;z-index:1100;width:100%;height:90px;object-fit:cover;border-radius:16px;display:block;background:#111}#localizacao{position:sticky;top:108px;z-index:1099}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.card{background:#1c1c1e;color:#fff;text-decoration:none;padding:18px;border-radius:16px;font-weight:600}.card span{display:block;font-weight:400;opacity:.75;margin-top:6px;font-size:.9em}#map{height:480px;border-radius:16px;margin:12px 0;background:#222}.bus{background:#ffd400;color:#000;border:2px solid #000;border-radius:999px;font-weight:800;font-size:13px;text-align:center;line-height:24px;white-space:nowrap;box-shadow:0 1px 5px #000a;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}input[type=search]{flex:1;min-width:180px;padding:12px;border-radius:12px;border:1px solid #444;background:#1c1c1e;color:#fff;font-size:1em}button,.pill{padding:12px 16px;border-radius:999px;border:1px solid #555;background:#1c1c1e;color:#fff;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}button[hidden]{display:none!important}button.amarelo,button.ativo{background:#ffd400;color:#000;border-color:#ffd400}.categorias{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.categorias a{background:#1c1c1e;color:#fff;text-decoration:none;text-align:center;padding:16px 6px;border-radius:16px;font-weight:800;border:1px solid #333}.chip{padding:8px 12px}.chip b{color:#ffd400}#estado{opacity:.85;margin:10px 0}.nota{opacity:.75;font-size:.92em}.alerta-gps{background:#b00020;color:#fff;font-weight:700;opacity:1;padding:14px;border-radius:14px;margin:8px 0;border:2px solid #ff5252}.ok-gps{background:#123d22;color:#fff;opacity:1;padding:12px;border-radius:14px;margin:8px 0}footer{opacity:.6;text-align:center;padding:24px 0 8px;font-size:.9em}label{display:flex;gap:6px;align-items:center}section{scroll-margin-top:180px}.metro{background:#1c1c1e;border-radius:16px;padding:16px;margin:12px 0}.metro h2{margin:0 0 12px;font-size:1.1em}.linha-metro{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin:0 0 8px;font-weight:800;color:#fff}.linha-metro .estado-linha{margin-left:auto;font-weight:600}.azul{background:#0075be}.amarela{background:#f7b500;color:#000}.verde{background:#00a19a}.vermelha{background:#ed1c24}.falha{animation:piscar .7s steps(2,start) infinite;outline:4px solid #fff;outline-offset:2px}@keyframes piscar{50%{outline-color:#000;box-shadow:0 0 0 4px #fff}}.metro a{color:#ffd400}@media(max-width:560px){.grid{grid-template-columns:1fr}.categorias{grid-template-columns:repeat(2,1fr)}#map{height:420px}}</style></head>
 <body><main>
 <img class="banner" src="banner.webp" alt="devlabio Transit">
+<div id="localizacao" class="nota" role="alert"></div>
 <h1>🚌 devlabio Transit</h1><div class="sub">Lisboa e Loures · autocarros, comboios, metro e TVDE</div>
 <div class="row"><button id="instalar" type="button">📲 Instalar</button><button id="partilhar" type="button">🔗 Partilhar</button><a class="pill" href="https://github.com/devlabio/devlabio.github.io/issues/new?title=Sugest%C3%A3o%20devlabio%20Transit">💡 Sugestões</a></div>
+<nav class="categorias" aria-label="Transportes"><a href="#autocarros">🚌 Autocarros</a><a href="#comboios">🚆 Comboios</a><a href="#metro">🚇 Metro</a><a href="#tvde">🚗 TVDE</a></nav>
 <div class="row"><input id="linha" type="search" inputmode="numeric" placeholder="Procurar linha (ex.: 2730)" aria-label="Procurar linha"><button id="atualizar" class="amarelo" type="button">Atualizar</button></div>
 <div class="row"><button id="guardar" type="button">⭐ Guardar linha como favorita</button><label><input id="soFavoritos" type="checkbox"> Só favoritos</label></div>
 <div class="row" id="favoritos" aria-label="Linhas favoritas"></div>
-<div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div>
+<div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div><div id="perto" class="row" aria-label="Linhas perto de si"></div>
 <div class="row" role="group" aria-label="Tipo de mapa"><button id="localizar" type="button">📍 A minha localização</button><span class="nota">Mapa:</span><button type="button" data-mapa="normal" aria-pressed="false">🗺️ Normal</button><button type="button" data-mapa="satelite" class="ativo" aria-pressed="true">🛰️ Satélite</button><button type="button" data-mapa="escuro" aria-pressed="false">🌙 Escuro</button><button id="limparTrajeto" type="button" hidden>✖ Limpar trajeto</button></div>
-<div id="localizacao" class="nota" role="alert"></div>
 <div id="map" aria-label="Mapa com autocarros em tempo real"></div>
 <p class="nota">Sem GPS/permissão, o mapa abre centrado em Lisboa e mostra todos os autocarros perto de Lisboa. Com GPS, centra onde está. Os favoritos são opcionais e ficam guardados apenas neste telemóvel/browser; só filtram o mapa se ativar «Só favoritos».</p>
 <p class="nota">Autocarros Carris Metropolitana em tempo real (API oficial, atualização automática a cada 30 segundos). Toque num marcador 🚌 para ver a linha, a velocidade e desenhar o trajeto/caminho da linha pelas paragens.</p>
-<section class="metro" aria-label="Estado das linhas do Metro de Lisboa">
-<h2>🚇 Metro Lisboa — estado das linhas</h2>
-<div><span class="linha-metro azul">Azul</span><span class="linha-metro amarela">Amarela</span><span class="linha-metro verde">Verde</span><span class="linha-metro vermelha">Vermelha</span></div>
-<div id="metroEstado" class="nota">A tentar obter o estado oficial das linhas…</div>
-<p><a href="https://www.metrolisboa.pt/">Ver estado das linhas no site oficial do Metro de Lisboa ↗</a></p>
-</section>
-<div class="grid">
+<section id="autocarros"><h2>🚌 Autocarros</h2><div class="grid">
 <a class="card" href="https://parou.pt/paragens/carris-metropolitana/estrada-nacional-115-49">🚌 Carris Metropolitana<span>Paragem EN115-49 em tempo real</span></a>
 <a class="card" href="https://www.carris.pt/">🚌 Carris Lisboa<span>Autocarros e elétricos de Lisboa</span></a>
-<a class="card" href="https://www.metrolisboa.pt/">🚇 Metro Lisboa<span>Estado das linhas e horários no site oficial</span></a>
+</div></section>
+<section id="comboios"><h2>🚆 Comboios</h2><div class="grid">
 <a class="card" data-app="intent://#Intent;scheme=cp;package=pt.cp.mobiapp;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dpt.cp.mobiapp;end" href="https://play.google.com/store/apps/details?id=pt.cp.mobiapp">🚆 Comboios de Portugal<span>Abrir a app Comboios de Portugal; sem app, Play Store para instalar</span></a>
 <a class="card" href="https://portwally.com/Comboiotreck/">🚆 Mapa de comboios<span>Mapa CP e Renfe</span></a>
+</div></section>
+<section id="metro" class="metro" aria-label="Estado das linhas do Metro de Lisboa">
+<h2>🚇 Metro — estado das linhas</h2>
+<div class="linha-metro azul" id="metro-azul">🔵 Azul<span class="estado-linha">a verificar…</span></div>
+<div class="linha-metro amarela" id="metro-amarela">🟡 Amarela<span class="estado-linha">a verificar…</span></div>
+<div class="linha-metro verde" id="metro-verde">🟢 Verde<span class="estado-linha">a verificar…</span></div>
+<div class="linha-metro vermelha" id="metro-vermelha">🔴 Vermelha<span class="estado-linha">a verificar…</span></div>
+
+
+</section>
+<section id="tvde"><h2>🚗 TVDE</h2><div class="grid">
 <a class="card" data-app="intent://?action=setPickup#Intent;scheme=uber;package=com.ubercab;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.ubercab;end" href="https://play.google.com/store/apps/details?id=com.ubercab">🚗 Uber<span>Abrir a app Uber; sem app, Play Store para instalar</span></a>
 <a class="card" data-app="intent://#Intent;scheme=bolt;package=ee.mtakso.client;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dee.mtakso.client;end" href="https://play.google.com/store/apps/details?id=ee.mtakso.client">🚗 Bolt<span>Abrir a app Bolt; sem app, Play Store para instalar</span></a>
-</div>
-<p class="nota">Uber e Bolt abrem a respetiva app — não há carros Uber/Bolt ao vivo nesta página.</p>
+</div><p class="nota">Uber e Bolt abrem a respetiva app — não há carros Uber/Bolt ao vivo nesta página.</p></section>
 <footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -61,15 +67,24 @@ document.querySelectorAll('[data-app]').forEach(function(a){
  });
 });
 async function estadoMetro(){
- const caixa=document.getElementById('metroEstado');
+
  try{
-  const r=await fetch('https://api.metrolisboa.pt:8243/estadoServicoML/1.0.1/estadoLinha/todos',{cache:'no-store'});
+  const r=await fetch('https://app.metrolisboa.pt/status/getLinhas.php',{cache:'no-store'});
   if(!r.ok)throw new Error(r.status);
-  const texto=await r.text();
-  if(!texto||/Missing Credentials|fault/i.test(texto))throw new Error('bloqueado');
-  caixa.textContent=texto.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,500);
+  const dados=await r.json();
+  const resposta=dados.resposta||dados;
+  ['azul','amarela','verde','vermelha'].forEach(function(nome){
+   const elemento=document.getElementById('metro-'+nome);
+   const estado=String(resposta[nome]||'').trim();
+   const tipo=String(resposta['tipo_msg_'+nome]||'0');
+   const falha=tipo!=='0'||!/^ok$/i.test(estado);
+   elemento.classList.toggle('falha',falha);
+   elemento.querySelector('.estado-linha').textContent=falha?('⚠️ perturbação'+(estado&&!/^ok$/i.test(estado)?': '+estado:'')):'✅ Circulação normal';
+  });
+  
  }catch(e){
-  caixa.textContent='O Metro não disponibiliza este estado diretamente aqui (a API oficial exige credenciais). Use a ligação oficial acima para ver o estado atual das linhas Azul, Amarela, Verde e Vermelha.';
+  ['azul','amarela','verde','vermelha'].forEach(function(nome){document.getElementById('metro-'+nome).querySelector('.estado-linha').textContent='ver site oficial'});
+  
  }
 }
 const marcadorLisboa=L.marker(LISBOA).addTo(mapa).bindPopup('Lisboa');
@@ -104,7 +119,7 @@ document.getElementById('localizar').addEventListener('click',localizar);
 const camadaTrajeto=L.layerGroup().addTo(mapa);
 const camada=L.layerGroup().addTo(mapa);
 const cacheParagens={};
-async function desenharTrajeto(v){
+async function desenharTrajeto(v,centrar){
  const estado=document.getElementById('estado');
  const correspondencia=String(v.pattern_id||'').match(/(\d+_\d+_\d+)$/);
  if(!correspondencia){estado.textContent='Este autocarro não indica o padrão da linha para desenhar o trajeto.';return}
@@ -134,7 +149,7 @@ async function desenharTrajeto(v){
   L.polyline(pontos,{color:'#000',weight:9,opacity:.65}).addTo(camadaTrajeto);
   const linhaDesenhada=L.polyline(pontos,{color:cor,weight:5,opacity:1}).addTo(camadaTrajeto);
   paragensValidas.forEach(function(p){L.circleMarker([p.lat,p.lon],{radius:4,color:'#000',weight:1,fillColor:'#fff',fillOpacity:1}).addTo(camadaTrajeto).bindPopup(p.long_name||p.name||'Paragem')});
-  mapa.fitBounds(linhaDesenhada.getBounds(),{padding:[30,30]});
+  mapa.fitBounds(linhaDesenhada.getBounds(),{padding:[30,30]});if(centrar)mapa.setView([v.lat,v.lon],15);
   document.getElementById('limparTrajeto').hidden=false;
   estado.textContent='🚌 Trajeto da linha '+(v.line_id||'')+(padrao.headsign?' → '+padrao.headsign:'')+' desenhado pelas '+paragensValidas.length+' paragens.';
  }catch(e){
@@ -157,7 +172,7 @@ function mostrarFavoritos(){
  });
 }
 function distanciaKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function desenhar(){
+function mostrarPerto(){const caixa=document.getElementById('perto');const linhas=[...new Set(veiculos.filter(v=>v.lat&&v.lon&&v.line_id&&distanciaKm(CENTRO[0],CENTRO[1],v.lat,v.lon)<=10).map(v=>String(v.line_id)))].sort();caixa.innerHTML=linhas.length?'<span class="nota">Perto de si:</span>':'<span class="nota">Perto de si: sem autocarros agora.</span>';linhas.forEach(function(linha){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='🚌 '+linha;b.onclick=function(){const v=veiculos.find(x=>String(x.line_id)===linha&&distanciaKm(CENTRO[0],CENTRO[1],x.lat,x.lon)<=10);if(v){mapa.setView([v.lat,v.lon],15);desenharTrajeto(v,true)}};caixa.appendChild(b)})}function desenhar(){
  const filtro=document.getElementById('linha').value.trim();
  const soFav=document.getElementById('soFavoritos').checked;
  const perto=veiculos.filter(v=>v.lat&&v.lon&&distanciaKm(CENTRO[0],CENTRO[1],v.lat,v.lon)<=10&&(!filtro||String(v.line_id||'').includes(filtro))&&(!soFav||favoritos.includes(String(v.line_id||''))));
@@ -168,7 +183,7 @@ function desenhar(){
   const marcador=L.marker([v.lat,v.lon],{icon:icone,title:'Linha '+(v.line_id||'?')}).addTo(camada).bindPopup('<b>🚌 Linha '+(v.line_id||'?')+'</b><br>Carris Metropolitana<br>Velocidade: '+Math.round(v.speed||0)+' km/h<br>Atualizado: '+hora+'<br>A desenhar o trajeto no mapa…');
   marcador.on('click',function(){desenharTrajeto(v)});
  });
- document.getElementById('estado').textContent=perto.length+' autocarros perto '+rotuloCentro+(soFav?' (só favoritos)':'')+(filtro?' na linha '+filtro:'')+' · atualizado às '+new Date().toLocaleTimeString('pt-PT')+' · toque num autocarro para ver o trajeto';
+ mostrarPerto();document.getElementById('estado').textContent=perto.length+' autocarros perto '+rotuloCentro+(soFav?' (só favoritos)':'')+(filtro?' na linha '+filtro:'')+' · atualizado às '+new Date().toLocaleTimeString('pt-PT')+' · toque num autocarro para ver o trajeto';
 }
 async function carregar(){
  try{

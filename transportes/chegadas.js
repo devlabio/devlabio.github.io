@@ -1810,7 +1810,7 @@ function barras(){
  s.style.display='block';s.removeAttribute('hidden');
  if(!s.querySelector('.linha-metro')){
   s.innerHTML='<h2>🚇 Metro — estado das linhas</h2>'+LINHAS.map(function(l){
-   return '<div class="linha-metro linha-'+l[0]+'" id="metro-'+l[0]+'"><span class="bola-estado">⚪</span> '+l[2]+' '+l[1]+' <span class="estado-linha">a verificar…</span></div>';
+   return '<div class="linha-metro '+l[0]+'" id="metro-'+l[0]+'"><span class="bola-estado">⚪</span> '+l[2]+' '+l[1]+' <span class="estado-linha">a verificar…</span></div>';
   }).join('');
  }
  /* sem texto sobreposto: remover parágrafos/duplicados fora das barras */
@@ -1846,4 +1846,22 @@ function atualizar(){
 }
 barras();setInterval(barras,300);
 atualizar();setInterval(atualizar,60000);
+})();
+/* Avisos de greve (informativo, com fonte/data; não inventar). */
+(function(){
+'use strict';
+function avisos(){
+ if(document.getElementById('avisos-greve'))return;
+ var metro=document.getElementById('metro');
+ var footer=document.querySelector('footer');
+ var sec=document.createElement('section');sec.id='avisos-greve';
+ sec.style.cssText='margin:18px auto;max-width:760px;padding:16px 18px;border-radius:14px;background:linear-gradient(135deg,#1c1917,#292524);color:#fafaf9;border:1px solid #44403c;box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:system-ui,sans-serif;text-align:left';
+ sec.innerHTML='<h2 style="margin:0 0 10px;font-size:18px">⚠️ Avisos de greve</h2>'
+ +'<p style="margin:6px 0;line-height:1.5">🚇 <strong>Metro de Lisboa — 31/12/2026:</strong> greve dos trabalhadores; circulação prevista interrompida durante todo o dia. Planeie alternativas. <a href="https://www.metrolisboa.pt/2026/12/17/greve-31-de-dezembro/" target="_blank" rel="noopener" style="color:#fbbf24">Fonte: Metropolitano de Lisboa, 17/12/2026</a></p>'
+ +'<p style="margin:6px 0;line-height:1.5">🚌 <strong>Carris:</strong> sem greve anunciada à data desta verificação (26/12/2026). Confirme alterações antes de viajar.</p>';
+ if(metro&&metro.parentElement)metro.parentElement.insertBefore(sec,metro.nextSibling);
+ else if(footer&&footer.parentElement)footer.parentElement.insertBefore(sec,footer);
+ else document.body.appendChild(sec);
+}
+avisos();setInterval(avisos,2000);
 })();

@@ -944,3 +944,5 @@ carregarGtfs();carregarVeiculos();
 setInterval(carregarVeiculos,30000);
 })();
 </script>
+
+<script>document.querySelectorAll('section[aria-label="Rede Expressos"]').forEach(function(s){s.remove()});document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-eletrico]')&&window.mapa)mapa.getContainer().scrollIntoView({behavior:'smooth'})},true)</script>

@@ -1023,10 +1023,10 @@ var procurarAnterior=procurarDestino,cacheAnterior=cacheParagens;
 try{
 if(escolhido&&escolhido.lat){var input=document.getElementById('destino');if(input)input.value=escolhido.nome}
 procurarDestino=async function(nome){if(escolhido&&escolhido.lat)return escolhido;var lista=await procurarAnterior(nome);return lista&&lista[0]};
-cacheParagens=Object.values(cacheAnterior||{}).map(function(p){return Object.assign({},p,{name:p.long_name||p.name})});
+if(!Object.keys(cacheAnterior||{}).length){try{var rs=await fetch('https://api.carrismetropolitana.pt/v2/stops');(await rs.json()).forEach(function(p){cacheAnterior[p.id]=p})}catch(e){}}window.cacheParagens=Object.values(cacheAnterior||{}).map(function(p){return Object.assign({},p,{name:p.long_name||p.name})});
 var antiga=document.getElementById('resultadoTrajeto');if(antiga)antiga.innerHTML='';
 await planearAnterior(escolhido);
-}finally{procurarDestino=procurarAnterior;cacheParagens=cacheAnterior}
+}finally{procurarDestino=procurarAnterior;delete window.cacheParagens}
 };
 var cacheChegadas2={};
 function hora2(unix){var d=new Date(unix*1000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}

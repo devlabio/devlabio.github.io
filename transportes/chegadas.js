@@ -1820,13 +1820,13 @@ function barras(){
  LINHAS.forEach(function(l){
   var div=document.getElementById('metro-'+l[0]);if(!div)return;
   var bola=div.querySelector('.bola-estado');
-  if(!bola){bola=document.createElement('span');bola.className='bola-estado';bola.textContent='⚪';div.insertBefore(bola,div.firstChild);div.insertBefore(document.createTextNode(' '),bola.nextSibling);}
-  var v=estadoReal[l[0]];
+  if(!bola){bola=document.createElement('span');bola.className='bola-estado';bola.textContent='⚪';var sp0=div.querySelector('.estado-linha');div.insertBefore(bola,sp0);div.insertBefore(document.createTextNode(' '),sp0);}
+  var sp1=div.querySelector('.estado-linha');if(sp1&&bola.nextSibling!==sp1&&bola.nextSibling!==sp1.previousSibling){div.insertBefore(bola,sp1);div.insertBefore(document.createTextNode(' '),sp1);}var v=estadoReal[l[0]];
   if(v!=null){
    var b=/^ok$/i.test(v)?'🟢':(/interrup|suspens|encerr/i.test(v)?'🔴':'🟡');
    if(bola.textContent!==b)bola.textContent=b;
    var span=div.querySelector('.estado-linha');
-   var txt=/^ok$/i.test(v)?'Ok':v;
+   var txt=/^ok$/i.test(v)?'Operacional':(/interrup|suspens|encerr|fora/i.test(v)?'Fora de serviço':'Perturbada');
    if(span&&span.textContent!==txt)span.textContent=txt;
   }
  });

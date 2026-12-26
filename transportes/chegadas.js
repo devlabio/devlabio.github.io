@@ -678,3 +678,25 @@ if(mapaEl)new MutationObserver(function(){aplicar();}).observe(mapaEl,{childList
 setInterval(aplicar,3000);
 window.__transitFiltro={definir:definir,aplicar:aplicar,linhas:function(){return permitidas;}};
 })();
+
+/* Reforço do filtro do trajeto (CSS, não anulado por intervalos) */
+(function(){
+var st=document.createElement('style');
+st.textContent='body.filtro-trajeto .leaflet-marker-icon.autocarro-fora{display:none!important}';
+document.head.appendChild(st);
+function aplicar(){
+var linhas=window.__transitFiltro&&window.__transitFiltro.linhas();
+var caixa=document.getElementById('resultadoTrajeto');
+if(!linhas&&caixa&&caixa.querySelector('.passo-percurso')){linhas=[];caixa.querySelectorAll('button[data-linha]').forEach(function(b){if(linhas.indexOf(b.dataset.linha)<0)linhas.push(b.dataset.linha);});if(linhas.length&&window.__transitFiltro)window.__transitFiltro.definir(linhas);}
+if(!linhas||!linhas.length){document.body.classList.remove('filtro-trajeto');return;}
+document.body.classList.add('filtro-trajeto');
+document.querySelectorAll('.leaflet-marker-icon').forEach(function(el){
+var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+var m=txt.match(/(\d{3,4}[A-Z]?)/);
+if(!m||!/🚌|🚍/.test(txt)){el.classList.remove('autocarro-fora');return;}
+el.classList.toggle('autocarro-fora',linhas.indexOf(m[1])<0);
+});
+}
+setInterval(aplicar,500);
+document.addEventListener('click',function(e){if(e.target.id==='limparTrajeto'||(e.target.closest&&e.target.closest('#limparTrajeto'))){document.body.classList.remove('filtro-trajeto');document.querySelectorAll('.autocarro-fora').forEach(function(el){el.classList.remove('autocarro-fora');});}},true);
+})();

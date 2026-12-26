@@ -1708,8 +1708,8 @@ function ecra(){
   e=document.createElement('div');e.id='transit-loading';
   e.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif;transition:opacity .45s';
   e.innerHTML='<img src="banner.png" alt="devlabio Transit" style="max-width:min(92vw,640px);width:100%;height:auto">'
-   +'<div style="width:min(80vw,420px);height:14px;background:#222;border:1px solid #444;border-radius:999px;overflow:hidden"><div id="transit-loading-barra" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e,#3b82f6);transition:width .12s linear"></div></div>'
-   +'<div id="transit-loading-pct" style="font-weight:800;font-size:18px">0%</div>'
+   +'<div style="width:min(80vw,420px);height:14px;background:#222;border:1px solid #444;border-radius:999px;overflow:hidden"><div id="transit-progresso" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e,#3b82f6);transition:width .12s linear"></div></div>'
+   +'<div id="transit-percentagem" style="font-weight:800;font-size:18px">0%</div>'
    +'<div>A carregar devlabio Transit…</div>';
   document.body.appendChild(e);
  }
@@ -1720,8 +1720,8 @@ var timer=setInterval(function(){
  var e=ecra();
  if(decorrido>=DURACAO){
   clearInterval(timer);
-  var barra=document.getElementById('transit-loading-barra');
-  var pct=document.getElementById('transit-loading-pct');
+  var barra=document.getElementById('transit-progresso');
+  var pct=document.getElementById('transit-percentagem');
   if(barra)barra.style.width='100%';
   if(pct)pct.textContent='100%';
   e.style.opacity='0';e.style.pointerEvents='none';
@@ -1730,8 +1730,8 @@ var timer=setInterval(function(){
  }
  e.style.display='flex';e.style.opacity='1';e.style.pointerEvents='auto';
  var p=Math.min(99,Math.floor(decorrido/DURACAO*100));
- var b=document.getElementById('transit-loading-barra');
- var t=document.getElementById('transit-loading-pct');
+ var b=document.getElementById('transit-progresso');
+ var t=document.getElementById('transit-percentagem');
  if(b)b.style.width=p+'%';
  if(t)t.textContent=p+'%';
 },100);

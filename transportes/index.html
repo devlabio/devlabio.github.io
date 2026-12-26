@@ -12,9 +12,9 @@
 <div class="row"><input id="linha" type="search" inputmode="numeric" placeholder="Procurar linha (ex.: 2730)" aria-label="Procurar linha"><button id="atualizar" class="amarelo" type="button">Atualizar</button></div>
 <div class="row"><button id="guardar" type="button">⭐ Guardar linha como favorita</button><label><input id="soFavoritos" type="checkbox"> Só favoritos</label></div>
 <div class="row" id="favoritos" aria-label="Linhas favoritas"></div>
-<div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div><div id="perto" class="row" aria-label="Linhas perto de si"></div>
+
 <div class="row" role="group" aria-label="Tipo de mapa"><button id="localizar" type="button">📍 A minha localização</button><span class="nota">Mapa:</span><button type="button" data-mapa="normal" aria-pressed="false">🗺️ Normal</button><button type="button" data-mapa="satelite" class="ativo" aria-pressed="true">🛰️ Satélite</button><button type="button" data-mapa="escuro" aria-pressed="false">🌙 Escuro</button><button id="limparTrajeto" type="button" hidden>✖ Limpar trajeto</button></div>
-<div id="map" aria-label="Mapa com autocarros em tempo real"></div>
+<div id="map" aria-label="Mapa com autocarros em tempo real"></div><div id="estado">A carregar autocarros da Carris Metropolitana perto de Lisboa…</div><div id="perto" class="row" aria-label="Linhas perto de si"></div>
 <p class="nota">Sem GPS/permissão, o mapa abre centrado em Lisboa e mostra todos os autocarros perto de Lisboa. Com GPS, centra onde está. Os favoritos são opcionais e ficam guardados apenas neste telemóvel/browser; só filtram o mapa se ativar «Só favoritos».</p>
 <p class="nota">Autocarros Carris Metropolitana em tempo real (API oficial, atualização automática a cada 30 segundos). Toque num marcador 🚌 para ver a linha, a velocidade e desenhar o trajeto/caminho da linha pelas paragens.</p>
 <section id="autocarros"><h2>🚌 Autocarros</h2><div class="grid">

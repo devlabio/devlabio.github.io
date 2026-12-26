@@ -1636,7 +1636,7 @@ function seccaoMetro(){
 function mostrarMetro(){
  var s=seccaoMetro();
  s.style.display='block';s.removeAttribute('hidden');
- if(metroHTML){if(s.innerHTML!==metroHTML)s.innerHTML=metroHTML;}
+ if(s.querySelector('.linha-metro')){/* manter estrutura original, sem sobrepor */}else if(metroHTML){if(s.innerHTML!==metroHTML)s.innerHTML=metroHTML;}
  else if(!/Metro/.test(s.textContent||''))s.innerHTML=metroPlaceholder;
 }
 function linhaMetro(nome,valor){
@@ -1756,4 +1756,47 @@ function guardar(){
  }
 }
 guardar();setInterval(guardar,150);
+})();
+/* Estabilizar tudo (mais tempo de checagem): overlay só após valor estável 3s e nunca 0 a saltar; Metro sem piscar/sobrepor; Perto de si só botões limpos e completos. */
+(function(){
+'use strict';
+var st=document.createElement('style');
+st.textContent='#metro{transition:none!important}#metro .linha-metro{transition:none!important}#estadoBanner{transition:opacity .3s}';
+document.head.appendChild(st);
+var overlayAceite='',overlayCand='',overlayDesde=0,overlayAceiteEm=0;
+function overlay(){
+ var e=document.getElementById('estadoBanner');if(!e)return;
+ var agora=Date.now();
+ var txt=(e.textContent||'').trim();
+ var m=txt.match(/(\d+)\s*autocarros/);
+ var n=m?+m[1]:null;
+ if(n!==null&&n>0&&txt!==overlayAceite){
+  if(txt!==overlayCand){overlayCand=txt;overlayDesde=agora;}
+  else if(agora-overlayDesde>=3000){overlayAceite=txt;overlayAceiteEm=agora;}
+ }
+ if(overlayAceite){
+  if(e.textContent!==overlayAceite)e.textContent=overlayAceite;
+  e.style.opacity='1';e.style.visibility='visible';
+ }else{
+  /* ainda a checar: não mostrar 0 nem saltos */
+  e.style.opacity='0';e.style.visibility='hidden';
+ }
+}
+function metro(){
+ var s=document.getElementById('metro');if(!s)return;
+ s.style.display='block';s.removeAttribute('hidden');
+ /* remover duplicados sobrepostos criados por blocos antigos */
+ var titulos=s.querySelectorAll('h2');
+ for(var i=1;i<titulos.length;i++)titulos[i].remove();
+}
+function perto(){
+ var p=document.getElementById('perto');if(!p)return;
+ Array.prototype.forEach.call(p.querySelectorAll('button'),function(b){
+  var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+  var ok=/^(🟢|🔴|⚪)\s*🚌\s*\d{3,4}\s*→\s*\S/.test(t)&&!/�/.test(t);
+  b.style.visibility=ok?'':'hidden';
+ });
+}
+function tudo(){overlay();metro();perto();}
+tudo();setInterval(tudo,200);
 })();

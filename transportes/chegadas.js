@@ -1453,3 +1453,29 @@ async function metroReal(){
 }
 metroReal(); setInterval(metroReal,120000);
 })();
+/* 100% telemovel; sem opcao computador; permissoes localizacao telemovel. */
+(function(){
+'use strict';
+function aplicar(){
+  if(!document.getElementById('compativel-telemovel')){
+    var aviso=document.createElement('div'); aviso.id='compativel-telemovel';
+    aviso.textContent='\u{1F4F1} 100% compatível com telemóvel';
+    aviso.style.cssText='text-align:center;font-weight:800;padding:8px;margin:6px 0';
+    var titulo=document.querySelector('h1');
+    if(titulo&&titulo.parentElement) titulo.parentElement.insertBefore(aviso,titulo.nextSibling);
+    else document.body.insertBefore(aviso,document.body.firstChild);
+  }
+  document.querySelectorAll('button,a,option,label').forEach(function(el){
+    if(/computador|desktop/i.test(el.textContent||'')) el.style.display='none';
+  });
+  var c=document.getElementById('localizacao');
+  if(c&&/Ativa a localização|Localização bloqueada/i.test(c.textContent||'')){
+    c.innerHTML='<b>\u{1F4CD} Ativa a localização</b><br>'
+      +'No telemóvel: toque em <b>\u{1F4CD} Permitir localização</b> e escolha <b>Permitir</b>.<br>'
+      +'Se não aparecer: toque no cadeado/ícone junto ao endereço, em <b>Localização</b> escolha <b>Permitir</b>, recarregue e toque outra vez no botão.<br>'
+      +'Confirme também que a localização/GPS do telemóvel está ligada.';
+    c.style.display='block';
+  }
+}
+aplicar(); setInterval(aplicar,1500);
+})();

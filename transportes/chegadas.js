@@ -1279,3 +1279,5 @@ setInterval(function(){
   painel.querySelectorAll('.linha-resultado').forEach(function(b){ b.addEventListener('click',function(){ if(window.mostrarIconeAutocarro) window.mostrarIconeAutocarro(b.getAttribute('data-linha')); }); });
 },700);
 })();
+/* Autocarro selecionado: fundo preto (nao branco). */
+(function(){var st=document.createElement('style');st.textContent='.leaflet-marker-icon.so-este button,.leaflet-marker-icon.so-este .bus{background:#000!important;color:#fff!important;border:3px solid #000!important;border-radius:999px!important;padding:2px 8px!important;box-shadow:0 2px 8px rgba(0,0,0,.55)!important}';document.head.appendChild(st);})();

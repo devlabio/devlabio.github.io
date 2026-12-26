@@ -1,5 +1,5 @@
-const CACHE='devlabio-transit-v2';
-const FICHEIROS=['./','./index.html','./manifest.webmanifest','./banner.webp','./icon.webp'];
+const CACHE='devlabio-transit-v3';
+const FICHEIROS=['./','./index.html','./manifest.webmanifest','./banner.webp','./icon.webp','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FICHEIROS)}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(chaves){return Promise.all(chaves.filter(function(c){return c!==CACHE}).map(function(c){return caches.delete(c)}))}).then(function(){return clients.claim()}))});
 async function iconePng(tamanho){

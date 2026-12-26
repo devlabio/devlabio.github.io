@@ -2,7 +2,7 @@
 $ErrorActionPreference='Stop'
 $Host.UI.RawUI.WindowTitle='clone-disk'
 Write-Host '=== clone-disk ===' -ForegroundColor Cyan
-Write-Host 'Clonagem disco-a-disco. O DESTINO e APAGADO por completo!' -ForegroundColor Red
+Write-Host 'ATENCAO: vai ser TUDO apagado no disco de destino. Tem cuidado e confirma bem o modelo e tamanho!' -ForegroundColor Red
 Write-Host 'Nota: clonar o disco do Windows a correr pode dar copia inconsistente; ideal e offline.'
 $disks=Get-Disk | Sort-Object Number
 $disks | ForEach-Object {

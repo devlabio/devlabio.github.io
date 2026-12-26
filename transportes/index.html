@@ -105,7 +105,7 @@ function localizar(){
   mapa.setView(CENTRO,15);
   if(marcadorEu)mapa.removeLayer(marcadorEu);
   marcadorEu=L.circleMarker(CENTRO,{radius:10,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(mapa).bindPopup('📍 Você está aqui').openPopup();
-  aviso.className='ok-gps';
+  aviso.className='nota';aviso.style.display='none';
   aviso.textContent='📍 ';
   desenhar();
  },function(){

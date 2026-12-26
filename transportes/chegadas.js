@@ -1675,7 +1675,7 @@ Array.prototype.slice.call(document.querySelectorAll('#transit-loading,#loading,
 var inicio=Date.now(),DURACAO=5000;
 var ecra=document.createElement('div');ecra.id='transit-loading';
 ecra.style.cssText='position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 35%,#123524 0,#050505 65%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:system-ui,sans-serif;transition:opacity .45s;padding:20px;box-sizing:border-box';
-ecra.innerHTML='<img src="banner.png" alt="devlabio Transit" style="max-width:min(92vw,640px);width:100%;height:auto;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
+ecra.innerHTML='<img src="banner.webp" onerror="this.onerror=null;this.src='icon-192.png'" alt="devlabio Transit" style="max-width:min(92vw,640px);width:100%;height:auto;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)">'
 +'<div style="width:min(80vw,420px);height:14px;background:#222;border:1px solid #444;border-radius:999px;overflow:hidden"><div id="transit-progresso" style="height:100%;width:0;background:linear-gradient(90deg,#f59e0b,#22c55e,#3b82f6);transition:width .12s linear"></div></div>'
 +'<div id="transit-percentagem" style="font-weight:800;font-size:18px">0%</div>'
 +'<div>A carregar devlabio Transit…</div><div style="opacity:.75;font-size:13px">Transit v1.0</div>';

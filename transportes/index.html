@@ -845,3 +845,5 @@ if(/^Opção [2-9]/.test(h.textContent.trim())){var caixa=h.closest('div,section
 setInterval(umaOpcao,700);
 })();
 </script>
+
+<script>setInterval(function(){var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var no;while(no=walker.nextNode()){if(/\d+ opções para/.test(no.nodeValue))no.nodeValue=no.nodeValue.replace(/\d+ opções para/,'✨ A melhor opção para')}},700)</script>

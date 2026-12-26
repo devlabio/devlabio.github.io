@@ -1821,7 +1821,7 @@ function barras(){
   var div=document.getElementById('metro-'+l[0]);if(!div)return;
   var bola=div.querySelector('.bola-estado');
   if(!bola){bola=document.createElement('span');bola.className='bola-estado';bola.textContent='⚪';var sp0=div.querySelector('.estado-linha');div.insertBefore(bola,sp0);div.insertBefore(document.createTextNode(' '),sp0);}
-  var sp1=div.querySelector('.estado-linha');if(sp1&&bola.nextSibling!==sp1&&bola.nextSibling!==sp1.previousSibling){div.insertBefore(bola,sp1);div.insertBefore(document.createTextNode(' '),sp1);}var v=estadoReal[l[0]];
+  var sp1=div.querySelector('.estado-linha');if(sp1&&bola.nextSibling!==sp1&&bola.nextSibling!==sp1.previousSibling){div.insertBefore(bola,sp1);div.insertBefore(document.createTextNode(' '),sp1);}var v=estadoReal[l[0]];var sp2=div.querySelector('.estado-linha');if(sp2&&/ver site oficial/i.test(sp2.textContent||''))sp2.textContent='a verificar…';
   if(v!=null){
    var b=/^ok$/i.test(v)?'🟢':(/interrup|suspens|encerr/i.test(v)?'🔴':'🟡');
    if(bola.textContent!==b)bola.textContent=b;
@@ -1842,7 +1842,7 @@ function tentar(fontes,i){
 }
 function atualizar(){
  var alvo='https://app.metrolisboa.pt/status/getLinhas.php';
- tentar([alvo,'https://api.allorigins.win/raw?url='+encodeURIComponent(alvo),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(alvo)],0);
+ tentar([alvo,'https://corsproxy.io/?url='+encodeURIComponent(alvo),'https://api.allorigins.win/raw?url='+encodeURIComponent(alvo),'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(alvo)],0);
 }
 barras();setInterval(barras,300);
 atualizar();setInterval(atualizar,60000);

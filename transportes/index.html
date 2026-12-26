@@ -932,7 +932,7 @@ function mostrarPertoEletricos(){
 if(!window.mapa||!Object.keys(horariosEletrico).length)return;
 var caixa=document.getElementById('perto-eletricos');
 if(!caixa){var titulo=null;document.querySelectorAll('h2,h3').forEach(function(h){if(!titulo&&/Perto de si/.test(h.textContent))titulo=h});if(!titulo)return;caixa=document.createElement('div');caixa.id='perto-eletricos';caixa.style.cssText='background:transparent;color:#fff;margin:10px 0';var seccao=titulo.closest('section,div');if(seccao&&seccao.parentNode)seccao.parentNode.insertBefore(caixa,seccao.nextSibling);else titulo.parentNode.appendChild(caixa)}
-var centro=mapa.getCenter(),agora=new Date(),minutosAgora=agora.getHours()*60+agora.getMinutes(),resultados=[];
+var centro={lat:CENTRO[0],lng:CENTRO[1]},agora=new Date(),minutosAgora=agora.getHours()*60+agora.getMinutes(),resultados=[];
 Object.keys(horariosEletrico).forEach(function(chave){var h=horariosEletrico[chave],p=paragens[h.paragem];if(!p||isNaN(p.lat))return;var dist=distancia(centro.lat,centro.lng,p.lat,p.lon);if(dist>600)return;var proxima=null;h.horas.forEach(function(hora){var partes=hora.split(':'),min=parseInt(partes[0],10)*60+parseInt(partes[1],10);if(min>=minutosAgora-2&&min<=minutosAgora+240&&(!proxima||min<proxima.min))proxima={min:min,texto:String(Math.floor(min/60)%24).padStart(2,'0')+':'+String(min%60).padStart(2,'0')}});if(proxima)resultados.push({h:h,p:p,dist:dist,proxima:proxima})});
 resultados.sort(function(a,b){return a.dist-b.dist||a.proxima.min-b.proxima.min});
 resultados=resultados.slice(0,8);
@@ -997,7 +997,7 @@ var input=document.getElementById('linha');if(!input)return;var linha=input.valu
 if(!painel){painel=document.createElement('div');painel.id='proximos-linha';painel.style.cssText='background:transparent;color:#fff;margin:8px 0';input.closest('section,div').appendChild(painel)}
 if(!linha){painel.innerHTML='';return}
 var paragens=window.cacheParagens||cacheParagens||[];if(!paragens.length)return;
-var centro=mapa.getCenter(),candidatas=paragens.filter(function(p){return(p.line_ids||[]).map(String).includes(linha)}).map(function(p){return{p:p,d:distanciaKm(centro.lat,centro.lng,p.lat,p.lon)}}).sort(function(a,b){return a.d-b.d}).slice(0,5);
+var centro={lat:CENTRO[0],lng:CENTRO[1]},candidatas=paragens.filter(function(p){return(p.line_ids||[]).map(String).includes(linha)}).map(function(p){return{p:p,d:distanciaKm(centro.lat,centro.lng,p.lat,p.lon)}}).sort(function(a,b){return a.d-b.d}).slice(0,5);
 if(!candidatas.length){painel.innerHTML='';return}
 var agora=Math.floor(Date.now()/1000),melhorParagem=null,melhores=[];
 for(var i=0;i<candidatas.length;i++){var lista=await chegadasParagem(candidatas[i].p.id),proximas=lista.filter(function(a){var q=a.estimated_arrival_unix||a.scheduled_arrival_unix;return String(a.line_id)===linha&&q>=agora-60&&q<=agora+4*3600}).sort(function(a,b){return(a.estimated_arrival_unix||a.scheduled_arrival_unix)-(b.estimated_arrival_unix||b.scheduled_arrival_unix)}).slice(0,3);if(proximas.length&&(!melhores.length||candidatas[i].d<melhorParagem.d)){melhorParagem=candidatas[i];melhores=proximas}}
@@ -1035,7 +1035,7 @@ var input=document.getElementById('linha');if(!input)return;var linha=input.valu
 var painel=document.getElementById('proximos-linha');if(!painel){painel=document.createElement('div');painel.id='proximos-linha';painel.style.cssText='background:transparent;color:#fff;margin:8px 0';input.closest('section,div').appendChild(painel)}
 if(!linha){painel.innerHTML='';return}
 var paragens=Object.values(cacheParagens||{});if(!paragens.length)return;
-var centro=mapa.getCenter(),candidatas=paragens.filter(function(p){return(p.line_ids||[]).map(String).includes(linha)}).map(function(p){return{p:p,d:distanciaKm(centro.lat,centro.lng,p.lat,p.lon)}}).sort(function(a,b){return a.d-b.d}).slice(0,5);
+var centro={lat:CENTRO[0],lng:CENTRO[1]},candidatas=paragens.filter(function(p){return(p.line_ids||[]).map(String).includes(linha)}).map(function(p){return{p:p,d:distanciaKm(centro.lat,centro.lng,p.lat,p.lon)}}).sort(function(a,b){return a.d-b.d}).slice(0,5);
 if(!candidatas.length){painel.innerHTML='';return}
 var agora=Math.floor(Date.now()/1000),melhor=null,melhores=[];
 for(var i=0;i<candidatas.length;i++){var id=candidatas[i].p.id;if(!cacheChegadas2[id]){try{var r=await fetch('https://api.carrismetropolitana.pt/v2/arrivals/by_stop/'+encodeURIComponent(id));cacheChegadas2[id]=r.ok?await r.json():[]}catch(e){cacheChegadas2[id]=[]}}

@@ -1281,3 +1281,47 @@ setInterval(function(){
 })();
 /* Autocarro selecionado: fundo preto (nao branco). */
 (function(){var st=document.createElement('style');st.textContent='.leaflet-marker-icon.so-este button,.leaflet-marker-icon.so-este .bus{background:#000!important;color:#fff!important;border:3px solid #000!important;border-radius:999px!important;padding:2px 8px!important;box-shadow:0 2px 8px rgba(0,0,0,.55)!important}';document.head.appendChild(st);})();
+/* Cores Perto de si estaveis: so mudam apos confirmacoes; cinzento = sem confirmacao. */
+(function(){
+'use strict';
+var estado={};
+function chave(r){
+  var t=(r.textContent||'').replace(/[🟢🔴⚪🟡]/g,'').replace(/\b\d{1,2}:\d{2}\b/g,'').replace(/\d+\s*min/g,'').replace(/\s+/g,' ').trim();
+  return t.slice(0,80);
+}
+function estabilizar(){
+  document.querySelectorAll('.perto-curto').forEach(function(r){
+    var m=(r.textContent||'').match(/[🟢🔴⚪🟡]/); if(!m) return;
+    var candidato=m[0]; var k=chave(r); var agora=Date.now();
+    var e=estado[k]||(estado[k]={estavel:'⚪',candidato:null,contagem:0,desde:agora});
+    if(candidato===e.estavel){ e.candidato=null; e.contagem=0; }
+    else{
+      if(e.candidato!==candidato){ e.candidato=candidato; e.contagem=1; e.desde=agora; }
+      else e.contagem++;
+      if(e.contagem>=3&&(agora-e.desde)>=20000){ e.estavel=candidato; e.candidato=null; e.contagem=0; }
+    }
+    if(candidato!==e.estavel){
+      var walker=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);
+      var node;
+      while((node=walker.nextNode())){
+        if(/[🟢🔴⚪🟡]/.test(node.nodeValue)){ node.nodeValue=node.nodeValue.replace(/[🟢🔴⚪🟡]/,e.estavel); break; }
+      }
+    }
+  });
+}
+setInterval(estabilizar,1000);
+/* Texto: 🚏 Chega a tua paragem — [nome] — as HH:MM */
+setInterval(function(){
+  var caixa=document.getElementById('resultadoTrajeto');
+  if(!caixa||caixa.querySelector('.chega-paragem')) return;
+  var texto=caixa.textContent||'';
+  var m=texto.match(/apanhar em\s+(.+?)\s+às\s+(\d{1,2}:\d{2})/);
+  if(!m) return;
+  var div=document.createElement('div');
+  div.className='chega-paragem';
+  div.style.cssText='margin-top:6px;font-weight:700';
+  div.textContent='🚏 Chega à tua paragem — '+m[1].trim()+' — às '+m[2];
+  var visual=caixa.querySelector('.trajeto-visual');
+  if(visual) caixa.insertBefore(div,visual); else caixa.appendChild(div);
+},700);
+})();

@@ -1,4 +1,4 @@
-#Requires -RunAsAdministrator
+if(-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)){Write-Host "ERRO: Abre o PowerShell como Administrador." -ForegroundColor Red; Read-Host "Enter"; exit}
 $Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ' Clone Disk - NR Informatica' -ForegroundColor Yellow

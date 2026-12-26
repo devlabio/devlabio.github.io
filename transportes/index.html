@@ -466,3 +466,75 @@ span.textContent='às '+oficial+' (horário oficial de hoje'+(prevista&&prevista
 };
 })();
 </script>
+
+<script>
+(function(){
+var planearAnterior=planearTrajeto;
+var cachePercursos={};
+async function sentidoValido(linha,embarque,desembarque){
+for(var variante=0;variante<2;variante++){
+var chave=linha+'_'+variante+'_1';
+try{
+if(!cachePercursos[chave]){var r=await fetch('https://api.carrismetropolitana.pt/v2/patterns/'+chave);cachePercursos[chave]=r.ok?await r.json():null}
+var d=cachePercursos[chave];var p=Array.isArray(d)?d[0]:d;
+if(!p||!p.path)continue;
+var ids=p.path.map(function(x){return x.stop_id});
+var i=ids.indexOf(embarque.id),j=ids.indexOf(desembarque.id);
+if(i>=0&&j>i)return p.headsign||'';
+}catch(e){}
+}
+return null;
+}
+function tempo(linha,paragem){return '<span class="tempo-linha" data-linha="'+escaparHtml(linha)+'" data-paragem="'+escaparHtml(paragem.id)+'" data-lat="'+paragem.lat+'" data-lon="'+paragem.lon+'">a ver horário oficial…</span>'}
+function chip(linha){return '<button type="button" class="chip-perto">🚌 '+escaparHtml(linha)+'</button>'}
+planearTrajeto=async function(escolhido){
+var campo=document.getElementById('destino');
+var res=document.getElementById('resultadoTrajeto');
+var texto=(escolhido&&escolhido.nome)||campo.value.trim();
+if(!texto){res.textContent='Escreva primeiro o destino.';return}
+res.textContent='A procurar a partir da sua localização…';
+try{
+var origem=CENTRO,comGps=(rotuloCentro==='de si');
+try{var posicao=await new Promise(function(ok,erro){navigator.geolocation.getCurrentPosition(ok,erro,{timeout:8000,maximumAge:30000,enableHighAccuracy:true})});origem=[posicao.coords.latitude,posicao.coords.longitude];CENTRO=origem;rotuloCentro='de si';comGps=true;mostrarPerto()}catch(e){}
+var destinoInfo=escolhido&&escolhido.lat?escolhido:(await procurarDestino(texto))[0];
+if(!destinoInfo){res.textContent='Não encontrei esse destino.';return}
+var destino=[destinoInfo.lat,destinoInfo.lon];
+if(!Object.keys(cacheParagens).length){var lista=await (await fetch('https://api.carrismetropolitana.pt/v2/stops')).json();lista.forEach(function(s){cacheParagens[s.id]=s})}
+var paragens=Object.values(cacheParagens).filter(function(s){return s.lat&&s.lon&&s.line_ids&&s.line_ids.length});
+function pertoDe(ponto,raio){return paragens.map(function(s){return{s:s,d:distanciaKm(ponto[0],ponto[1],s.lat,s.lon)}}).filter(function(x){return x.d<=raio}).sort(function(a,b){return a.d-b.d})}
+var origens=pertoDe(origem,1.5).slice(0,25);
+var destinos=pertoDe(destino,1.5).slice(0,25);
+if(!origens.length||!destinos.length)throw new Error('sem paragens');
+var porLinha={};
+paragens.forEach(function(s){s.line_ids.forEach(function(l){(porLinha[l]=porLinha[l]||[]).push(s)})});
+var diretas=[];
+origens.forEach(function(o){o.s.line_ids.forEach(function(linha){var fim=destinos.find(function(x){return x.s.line_ids.includes(linha)});if(fim&&fim.s.id!==o.s.id)diretas.push({linha:linha,embarque:o,fim:fim,pontos:o.d*3+fim.d*3})})});
+diretas.sort(function(a,b){return a.pontos-b.pontos});
+var direta=null;
+for(var di=0;di<Math.min(diretas.length,8);di++){var sentido=await sentidoValido(diretas[di].linha,diretas[di].embarque.s,diretas[di].fim.s);if(sentido!==null){direta=diretas[di];direta.sentido=sentido;break}}
+var distanciaTotal=distanciaKm(origem[0],origem[1],destino[0],destino[1]);
+var candidatos=[],vistos={};
+origens.slice(0,12).forEach(function(o){o.s.line_ids.forEach(function(a){(porLinha[a]||[]).forEach(function(t){var ate=distanciaKm(t.lat,t.lon,destino[0],destino[1]);if(ate>distanciaTotal+0.5||distanciaKm(origem[0],origem[1],t.lat,t.lon)<0.3)return;t.line_ids.forEach(function(b){if(b===a)return;var fim=destinos.find(function(x){return x.s.line_ids.includes(b)});if(!fim)return;var chave=a+'|'+b+'|'+t.id;var c={a:a,b:b,embarque:o,transbordo:t,fim:fim,pontos:o.d*3+fim.d*3+ate*0.4};if(!vistos[chave]||c.pontos<vistos[chave].pontos)vistos[chave]=c})})})});
+candidatos=Object.values(vistos).sort(function(x,y){return x.pontos-y.pontos});
+var transbordo=null;
+for(var ci=0;ci<Math.min(candidatos.length,6);ci++){var c=candidatos[ci];if(direta&&c.a===direta.linha)continue;var s1=await sentidoValido(c.a,c.embarque.s,c.transbordo);if(s1===null)continue;var s2=await sentidoValido(c.b,c.transbordo,c.fim.s);if(s2===null)continue;c.sentido1=s1;c.sentido2=s2;transbordo=c;break}
+if(!direta&&!transbordo)throw new Error('sem opcoes validas');
+var html='<p><strong>'+(direta&&transbordo?'2 opções':'1 opção')+' para '+escaparHtml(destinoInfo.nome)+'</strong> '+(comGps?'(a partir da sua localização GPS)':'(sem GPS: a partir do centro de Lisboa — toque em 📍 A minha localização)')+'</p>';
+var numero=0;
+if(direta){numero++;html+='<div class="opcao-viagem"><h4>Opção '+numero+' — direta, sem transbordo</h4><ol>';html+='<li>🚶 Ande '+kmTxt(direta.embarque.d)+' até <strong>'+escaparHtml(direta.embarque.s.long_name)+'</strong>.</li>';html+='<li>'+chip(direta.linha)+' Apanhe o autocarro '+escaparHtml(direta.linha)+(direta.sentido?' sentido <strong>'+escaparHtml(direta.sentido)+'</strong>':'')+' '+tempo(direta.linha,direta.embarque.s)+'.</li>';html+='<li class="sair">🚏 Saia em '+escaparHtml(direta.fim.s.long_name)+' e ande '+kmTxt(direta.fim.d)+' até ao destino.</li></ol></div>'}
+if(transbordo){numero++;html+='<div class="opcao-viagem"><h4>Opção '+numero+' — autocarro + transbordo + autocarro</h4><ol>';html+='<li>🚶 Ande '+kmTxt(transbordo.embarque.d)+' até <strong>'+escaparHtml(transbordo.embarque.s.long_name)+'</strong>.</li>';html+='<li>'+chip(transbordo.a)+' Apanhe o autocarro '+escaparHtml(transbordo.a)+(transbordo.sentido1?' sentido <strong>'+escaparHtml(transbordo.sentido1)+'</strong>':'')+' '+tempo(transbordo.a,transbordo.embarque.s)+'.</li>';html+='<li class="sair">🚏 Saia em '+escaparHtml(transbordo.transbordo.long_name)+'.</li>';html+='<li>🔁 Transbordo: apanhe o autocarro '+chip(transbordo.b)+(transbordo.sentido2?' sentido <strong>'+escaparHtml(transbordo.sentido2)+'</strong>':'')+' '+tempo(transbordo.b,transbordo.transbordo)+'.</li>';html+='<li class="sair">🚏 Saia em '+escaparHtml(transbordo.fim.s.long_name)+' e ande '+kmTxt(transbordo.fim.d)+' até ao destino.</li></ol></div>'}
+html+='<p>Sentido confirmado pelo percurso oficial da linha. Confirme também o letreiro do autocarro.</p>';
+res.innerHTML=html;
+if(window.L&&mapa){try{if(camadaPlaneador)camadaPlaneador.remove();camadaPlaneador=L.layerGroup([L.marker(origem).bindPopup(comGps?'A sua localização':'Partida'),L.marker(destino).bindPopup(escaparHtml(destinoInfo.nome)),L.polyline([origem,destino],{color:'#7c3aed',weight:4,dashArray:'8 8'})]).addTo(mapa);mapa.fitBounds(L.latLngBounds([origem,destino]),{padding:[30,30]})}catch(e){}}
+preencherTempos(res);
+}catch(e){return planearAnterior(escolhido)}
+};
+})();
+</script>
+
+<style>
+#perto{background:transparent}
+.perto-curto{background:transparent;border-color:rgba(255,255,255,.28);color:#fff}
+.perto-curto .destino-curto{color:#e8eef7}
+.perto-curto .distancia-curto{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff}
+</style>

@@ -725,7 +725,7 @@ var t=b.textContent.replace(/\s+/g,' ').trim();
 var m=t.match(/^(🟢|🔴|⚪)?\s*🚌\s*(\d{3,4}[A-Z]?)/u);
 if(!m)return;
 var hora=t.match(/(\d{1,2}:\d{2})\s*$/);
-var dest='';var nos=Array.prototype.slice.call(b.childNodes);for(var ni=0;ni<nos.length;ni++){var tx=nos[ni].textContent||'';if(tx.indexOf('➜')>=0||tx.indexOf('→')>=0){dest=tx.split(/➜|→/)[1].trim();if(!dest&&nos[ni+1])dest=(nos[ni+1].textContent||'').trim();break;}}dest=dest.replace(/\s*·\s*\d{1,2}:\d{2}\s*$/,'').split(' · ')[0].trim();if(!dest&&b.dataset.destino)dest=b.dataset.destino;if(dest)b.dataset.destino=dest;var novo=(m[1]?m[1]+' ':'')+'🚌 '+m[2]+(dest?' → '+dest:'')+(hora?' · '+hora[1]:'');
+var dest='';var nos=Array.prototype.slice.call(b.childNodes);for(var ni=0;ni<nos.length;ni++){var tx=nos[ni].textContent||'';if(tx.indexOf('➜')>=0||tx.indexOf('→')>=0){dest=tx.split(/➜|→/)[1].trim();if(!dest&&nos[ni+1])dest=(nos[ni+1].textContent||'').trim();break;}}dest=dest.replace(/\s*·\s*\d{1,2}:\d{2}\s*$/,'').split(' · ')[0].trim();var corte=dest.search(/[a-zà-ÿ0-9\)](?=[A-ZÀ-Ÿ])/);if(corte>2)dest=dest.slice(0,corte+1);if(!dest&&b.dataset.destino)dest=b.dataset.destino;if(dest)b.dataset.destino=dest;var novo=(m[1]?m[1]+' ':'')+'🚌 '+m[2]+(dest?' → '+dest:'')+(hora?' · '+hora[1]:'');
 if(t!==novo){if(!b.title)b.title=t;b.textContent=novo;}
 });
 }

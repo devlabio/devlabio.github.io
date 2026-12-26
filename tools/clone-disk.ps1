@@ -22,8 +22,8 @@ $ok=Read-Host "Escreve exatamente o modelo do DESTINO para confirmar: $($dst.Fri
 if($ok.Trim() -ine $dst.FriendlyName.Trim()){ Write-Host 'Modelo nao confere. Cancelado, nada foi apagado.' -ForegroundColor Red; exit }
 Clear-Disk -Number $dstNum -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
 $in=[IO.File]::OpenRead("\\.\PhysicalDrive$srcNum"); $out=[IO.File]::OpenWrite("\\.\PhysicalDrive$dstNum")
-$buf=New-Object byte[] (4MB); $done=[int64]0; $total=$src.Size
-try{ while(($read=$in.Read($buf,0,$buf.Length)) -gt 0){ $out.Write($buf,0,$read); $done+=$read; $pct=[math]::Round($done/$total*100); $bar=('█'*[math]::Round($pct/5)).PadRight(20,'░'); Write-Progress -Activity 'clone-disk' -Status "$pct%" -PercentComplete $pct; Write-Host "`r[$bar] $pct%  $([math]::Round($done/1GB,1))/$([math]::Round($total/1GB,1)) GB" -NoNewline } }
+$buf=New-Object byte[] (4MB); $done=[int64]0; $total=$src.Size; $sw=[Diagnostics.Stopwatch]::StartNew()
+try{ while(($read=$in.Read($buf,0,$buf.Length)) -gt 0){ $out.Write($buf,0,$read); $done+=$read; $pct=[math]::Round($done/$total*100); $bar=('█'*[math]::Round($pct/5)).PadRight(20,'░'); Write-Progress -Activity 'clone-disk' -Status "$pct%" -PercentComplete $pct; $bps=if($sw.Elapsed.TotalSeconds -gt 0){$done/$sw.Elapsed.TotalSeconds}else{0}; $vel=if($bps -ge 1GB){'{0:N2} GB/s' -f ($bps/1GB)}elseif($bps -ge 1MB){'{0:N0} MB/s' -f ($bps/1MB)}else{'{0:N0} KB/s' -f ($bps/1KB)}; Write-Host "`r[$bar] $pct%  $([math]::Round($done/1GB,1))/$([math]::Round($total/1GB,1)) GB  Velocidade de escrita: $vel   " -NoNewline } }
 finally{ $in.Close(); $out.Close() }
 Write-Host "`n[████████████████████] 100% Clone terminado. Testa o arranque pelo destino." -ForegroundColor Green
 Read-Host 'Enter para sair'

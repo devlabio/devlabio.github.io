@@ -15,7 +15,7 @@ $dstNum=[int](Read-Host 'Numero do disco DESTINO (vai ser apagado)')
 if($srcNum -eq $dstNum){ throw 'Origem e destino iguais.' }
 $src=Get-Disk -Number $srcNum; $dst=Get-Disk -Number $dstNum
 if($dst.IsBoot -or $dst.IsSystem){ throw 'Destino e o disco do Windows. Recusado.' }
-if($dst.Size -lt $src.Size){ throw 'Destino mais pequeno que origem. Recusado.' }
+if($dst.Size -lt $src.Size){ Write-Host 'ERRO: Clonagem nao possivel. O disco de destino e inferior ao disco de origem.' -ForegroundColor Red; Read-Host 'Enter para sair'; exit }
 Write-Host "ORIGEM : Disco $srcNum $($src.FriendlyName) $([math]::Round($src.Size/1GB,1)) GB" -ForegroundColor Green
 Write-Host "DESTINO: Disco $dstNum $($dst.FriendlyName) $([math]::Round($dst.Size/1GB,1)) GB - SERA APAGADO" -ForegroundColor Red
 $ok=Read-Host 'Escreve APAGAR para confirmar'

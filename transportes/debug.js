@@ -1,0 +1,2 @@
+window.addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='background:#fee;color:#900;padding:8px;font-weight:700';d.textContent='ERRO JS: '+e.message+' '+(e.filename||'')+':'+e.lineno;document.body.prepend(d);});
+window.addEventListener('unhandledrejection',function(e){var d=document.createElement('div');d.style.cssText='background:#ffe;color:#660;padding:8px;font-weight:700';d.textContent='ERRO PROMISE: '+((e.reason&&e.reason.message)||e.reason);document.body.prepend(d);});

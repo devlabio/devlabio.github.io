@@ -6,8 +6,8 @@ Write-Host ' Versao 1.0 beta' -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host 'ATENCAO: no destino vai ser TUDO apagado. Confirma modelo e tamanho!' -ForegroundColor Red
 Write-Host '1 - Clonar disco para disco' -ForegroundColor Cyan
-Write-Host '2 - Criar imagem do disco (.nrimg)' -ForegroundColor Cyan
-Write-Host '3 - Restaurar imagem para disco' -ForegroundColor Cyan
+Write-Host '2 - Criar imagem do disco (.nrimg) - BETA' -ForegroundColor Cyan
+Write-Host '3 - Restaurar imagem para disco - BETA' -ForegroundColor Cyan
 $mode=Read-Host 'Escolhe opcao (1/2/3)'
 Get-Disk | Sort-Object Number | ForEach-Object { Write-Host ("Disco {0}: {1} - {2} GB - {3} - Serie {4}" -f $_.Number,$_.FriendlyName,[math]::Round($_.Size/1GB,1),$_.BusType,$_.SerialNumber) -ForegroundColor White; Get-Partition -DiskNumber $_.Number -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("   Particao {0}: {1} GB {2}" -f $_.PartitionNumber,[math]::Round($_.Size/1GB,1),$_.DriveLetter) -ForegroundColor Gray } }
 function Copy-Stream($in,$out,$total){ $buf=New-Object byte[] (4MB); $done=[int64]0; $sw=[Diagnostics.Stopwatch]::StartNew(); try{ while(($read=$in.Read($buf,0,$buf.Length)) -gt 0){ $out.Write($buf,0,$read); $done+=$read; $pct=[math]::Round($done/$total*100); $bar=('█'*[math]::Round($pct/5)).PadRight(20,'░'); Write-Progress -Activity 'Clone Disk NR' -Status "$pct%" -PercentComplete $pct; $bps=if($sw.Elapsed.TotalSeconds -gt 0){$done/$sw.Elapsed.TotalSeconds}else{0}; $vel=if($bps -ge 1GB){'{0:N2} GB/s' -f ($bps/1GB)}elseif($bps -ge 1MB){'{0:N0} MB/s' -f ($bps/1MB)}else{'{0:N0} KB/s' -f ($bps/1KB)}; Write-Host "`r[$bar] $pct% $([math]::Round($done/1GB,1))/$([math]::Round($total/1GB,1)) GB Velocidade de escrita: $vel   " -NoNewline } } finally{ $in.Close(); $out.Close() } }

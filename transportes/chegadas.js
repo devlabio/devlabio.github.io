@@ -1899,3 +1899,31 @@ function arranjar(){
 }
 arranjar();setInterval(arranjar,5000);
 })();
+
+/* Perto de si sem bolas: texto colorido Em andamento/Parado/Sem confirmação. */
+(function(){
+'use strict';
+var ultimo={};
+function aplicar(){
+ var perto=document.getElementById('perto');if(!perto)return;
+ Array.prototype.forEach.call(perto.querySelectorAll('button'),function(b){
+  var t=(b.textContent||'').replace(/\s+/g,' ').trim();
+  var m=t.match(/🚌\s*(\d{3,4})\s*→\s*(.*?)(?:\s*·\s*(\d{1,2}:\d{2}))?(?:\s*·\s*(Em andamento|Parado|Sem confirmação))?$/);
+  if(!m)return;
+  var chave=m[1]+'|'+m[2];
+  var estado=null;
+  if(t.indexOf('🟢')>=0)estado='Em andamento';
+  else if(t.indexOf('🔴')>=0)estado='Parado';
+  else if(m[4])estado=m[4];
+  else if(t.indexOf('⚪')>=0)estado=ultimo[chave]||'Sem confirmação';
+  else estado=ultimo[chave]||'Sem confirmação';
+  ultimo[chave]=estado;
+  var cor=estado==='Em andamento'?'#22c55e':(estado==='Parado'?'#ef4444':'#9ca3af');
+  var base='🚌 '+m[1]+' → '+m[2]+(m[3]?' · '+m[3]:'');
+  var novo=base+' · '+estado;
+  if(t!==novo)b.textContent=novo;
+  b.style.color=cor;b.style.fontWeight='700';
+ });
+}
+aplicar();setInterval(aplicar,150);
+})();

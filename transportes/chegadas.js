@@ -1479,3 +1479,22 @@ function aplicar(){
 }
 aplicar(); setInterval(aplicar,1500);
 })();
+/* Banner GPS topo transparente, nao tapa nada: verde ativo, vermelho inativo. */
+(function(){
+'use strict';
+var banner=document.createElement('div'); banner.id='gps-banner';
+banner.style.cssText='position:sticky;top:0;z-index:999;background:transparent;text-align:center;font-weight:800;padding:6px 4px;pointer-events:none';
+function mostrar(ativo){
+  banner.innerHTML='<span style="color:'+(ativo?'#16a34a':'#dc2626')+'">'+(ativo?'\u{1F7E2} GPS ativo':'\u{1F534} GPS inativo')+'</span>';
+}
+mostrar(false);
+document.body.insertBefore(banner,document.body.firstChild);
+function verificar(){
+  if(navigator.permissions&&navigator.permissions.query){
+    navigator.permissions.query({name:'geolocation'}).then(function(p){ mostrar(p.state==='granted'); p.onchange=function(){ mostrar(p.state==='granted'); }; }).catch(function(){});
+  }
+}
+verificar(); setInterval(verificar,5000);
+var botao=document.getElementById('localizar');
+if(botao) botao.addEventListener('click',function(){ setTimeout(verificar,800); });
+})();

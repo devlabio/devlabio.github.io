@@ -1822,7 +1822,7 @@ function barras(){
   var bola=div.querySelector('.bola-estado');
   if(!bola){bola=document.createElement('span');bola.className='bola-estado';bola.textContent='⚪';var sp0=div.querySelector('.estado-linha');div.insertBefore(bola,sp0);div.insertBefore(document.createTextNode(' '),sp0);}
   var sp1=div.querySelector('.estado-linha');if(sp1&&bola.nextSibling!==sp1&&bola.nextSibling!==sp1.previousSibling){div.insertBefore(bola,sp1);div.insertBefore(document.createTextNode(' '),sp1);}var v=estadoReal[l[0]];var sp2=div.querySelector('.estado-linha');if(sp2&&/ver site oficial/i.test(sp2.textContent||''))sp2.textContent='a verificar…';
-  if(v!=null){
+  var v=estadoReal[l[0]];var sp2=div.querySelector('.estado-linha');if(sp2&&/ver site oficial/i.test(sp2.textContent||''))sp2.textContent='a verificar…';if(v!=null){
    var b=/^ok$/i.test(v)?'🟢':(/interrup|suspens|encerr/i.test(v)?'🔴':'🟡');
    if(bola.textContent!==b)bola.textContent=b;
    var span=div.querySelector('.estado-linha');

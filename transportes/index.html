@@ -403,3 +403,38 @@ caixa.querySelectorAll('.chip-perto').forEach(function(b){b.onclick=function(){v
 mostrarPerto();
 })();
 </script>
+
+<style>
+.perto-curto{flex:1 1 100%;display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;background:#f8fafc;border:1px solid #dbe4ef;border-radius:14px;padding:11px 14px;font:inherit;font-weight:700;color:#0f2f5f;cursor:pointer}
+.perto-curto .destino-curto{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:#17202a}
+.perto-curto .distancia-curto{background:#e3edfb;border-radius:999px;padding:3px 9px;font-size:.85em;white-space:nowrap}
+</style>
+<script>
+(function(){
+var linhasCache=null;
+async function carregarLinhas(){if(linhasCache)return linhasCache;try{var lista=await (await fetch('https://api.carrismetropolitana.pt/v2/lines')).json();linhasCache={};lista.forEach(function(l){linhasCache[String(l.id)]=l.long_name||''})}catch(e){linhasCache={}}return linhasCache}
+mostrarPerto=async function(){
+var caixa=document.getElementById('perto');
+var ordenados=veiculos.filter(function(v){return v.lat&&v.lon}).map(function(v){return{v:v,d:distanciaKm(CENTRO[0],CENTRO[1],v.lat,v.lon)}}).sort(function(a,b){return a.d-b.d});
+if(!ordenados.length){caixa.innerHTML='';return}
+var dentro=ordenados.filter(function(x){return x.d<=2});
+var base=dentro.length>=3?dentro:ordenados.slice(0,5);
+var nomes=await carregarLinhas();
+var vistos={},lista=[];
+base.forEach(function(x){
+var linha=String(x.v.line_id);
+var partes=String(nomes[linha]||'').split(' - ');
+var destino=(partes.length>1?(Number(x.v.direction_id)===1?partes[0]:partes[partes.length-1]):(partes[0]||'Destino não indicado')).trim()||'Destino não indicado';
+var chave=linha+'|'+destino;
+if(!vistos[chave]&&lista.length<8){vistos[chave]=1;lista.push({v:x.v,d:x.d,linha:linha,destino:destino})}
+});
+var html='<div class="titulo-perto">🚌 Perto de si — os mais próximos</div>';
+lista.forEach(function(x,i){
+html+='<button type="button" class="perto-curto" data-indice="'+i+'"><span>🚌 '+escaparHtml(x.linha)+'</span><span class="destino-curto">➜ '+escaparHtml(x.destino)+'</span><span class="distancia-curto">'+kmTxt(x.d)+'</span></button>';
+});
+caixa.innerHTML=html;
+caixa.querySelectorAll('.perto-curto').forEach(function(b){b.onclick=function(){var x=lista[Number(b.dataset.indice)];if(x){desenharTrajeto(x.v,true);mapa.setView([x.v.lat,x.v.lon],Math.max(mapa.getZoom(),14))}}});
+};
+mostrarPerto();
+})();
+</script>

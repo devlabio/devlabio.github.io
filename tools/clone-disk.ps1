@@ -2,7 +2,7 @@
 $Host.UI.RawUI.WindowTitle='Clone Disk - NR Informatica v1.0 beta'; $Host.UI.RawUI.BackgroundColor='DarkBlue'; Clear-Host
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host ' Clone Disk - NR Informatica' -ForegroundColor Yellow
-Write-Host ' Versao 1.0 beta' -ForegroundColor Green
+Write-Host ' Versao 1.0 beta - Copyright 2026 NR Informatica' -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host 'ATENCAO: no destino vai ser TUDO apagado. Confirma modelo e tamanho!' -ForegroundColor Red
 Write-Host '1 - Clonar disco para disco' -ForegroundColor Cyan

@@ -106,7 +106,7 @@ function localizar(){
   if(marcadorEu)mapa.removeLayer(marcadorEu);
   marcadorEu=L.circleMarker(CENTRO,{radius:10,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1}).addTo(mapa).bindPopup('📍 Você está aqui').openPopup();
   aviso.className='ok-gps';
-  aviso.textContent='📍 GPS ativo — mapa centrado onde está.';
+  aviso.textContent='📍 ';
   desenhar();
  },function(){
   CENTRO=LISBOA;rotuloCentro='de Lisboa';
@@ -1074,4 +1074,4 @@ desenhar();setInterval(desenhar,3000);
 <style>.carris-live3 button,.carris-live2 button{width:72px!important;height:36px!important;max-width:72px!important;padding:2px!important;font-size:14px!important;border-radius:999px!important;overflow:hidden!important;white-space:nowrap!important}</style>
 
 <style>.carris-live3 button,.carris-live2 button{min-width:0!important;min-height:0!important}</style>
-<script src="chegadas.js?v=202612261940555"></script></body></html>
+<script src="chegadas.js?v=202612261951100"></script></body></html>

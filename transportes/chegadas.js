@@ -377,6 +377,5 @@ function plLigar(){
  ['resultadoTrajeto','resultado-trajeto'].forEach(function(id){var caixa=document.getElementById(id);if(!caixa)return;
   new MutationObserver(function(){clearTimeout(window.__plTimer);window.__plTimer=setTimeout(function(){plDesenhar().catch(function(){});},600);}).observe(caixa,{childList:true,subtree:true,characterData:true});});
 }
- );
-}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plLigar);else plLigar();
+})();

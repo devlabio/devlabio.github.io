@@ -832,3 +832,16 @@ setInterval(desenhar,32000);
 setTimeout(desenhar,4000);
 })();
 </script>
+
+<script>
+(function(){
+function umaOpcao(){
+document.querySelectorAll('h3').forEach(function(h){if(/opções para/.test(h.textContent))h.textContent=h.textContent.replace(/^.*?opções para/,'✨ A melhor opção para')});
+document.querySelectorAll('h4').forEach(function(h){
+if(/^Opção 1/.test(h.textContent.trim()))h.textContent='✨ O seu percurso';
+if(/^Opção [2-9]/.test(h.textContent.trim())){var caixa=h.closest('div,section,article');if(caixa&&caixa!==document.body)caixa.remove();else h.remove()}
+});
+}
+setInterval(umaOpcao,700);
+})();
+</script>

@@ -537,7 +537,7 @@ var novo=bolinha+' '+limpo;
 if(b.textContent.replace(/\s+/g,' ').trim()!==novo)b.textContent=novo;
 });
 }
-function ligarPerto(){decorarPerto();setInterval(decorarPerto,4000);new MutationObserver(function(){setTimeout(decorarPerto,300);}).observe(document.body,{childList:true,subtree:true});}
+function ligarPerto(){return;new MutationObserver(function(){setTimeout(decorarPerto,300);}).observe(document.body,{childList:true,subtree:true});}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligarPerto);else ligarPerto();
 })();
 
@@ -565,5 +565,83 @@ var novo=(andar?'🟢':'🔴')+' '+limpo;
 if(t!==novo)b.textContent=novo;
 });
 }
-setInterval(decorar,3000);setTimeout(decorar,1000);
+
+})();
+
+/* Correções 2026-12-26: bolinha real, visual anterior, filtro do trajeto */
+(function(){
+'use strict';
+function removerTema(){var s=document.getElementById('tema-escuro-transit');if(s)s.remove();}
+removerTema();
+var obsTema=new MutationObserver(removerTema);obsTema.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){obsTema.disconnect();},15000);
+var estilo=document.createElement('style');estilo.id='correcoes-transit';
+estilo.textContent='.bolinha-estado{display:none!important}';
+document.head.appendChild(estilo);
+function distKm(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
+var lista=[],quando=0,buscando=null,historico={};
+function buscar(){if(Date.now()-quando<4000&&lista.length)return Promise.resolve(lista);if(buscando)return buscando;
+buscando=fetch('https://api.carrismetropolitana.pt/v2/vehicles',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){lista=Array.isArray(j)?j:(j.data||j.vehicles||[]);quando=Date.now();buscando=null;return lista;}).catch(function(){buscando=null;return lista;});return buscando;}
+function minutosAte(t){var m=t.match(/(\d{1,2}):(\d{2})\s*$/);if(!m)return null;var agora=new Date();var alvo=new Date(agora);alvo.setHours(+m[1],+m[2],0,0);var dif=(alvo-agora)/60000;if(dif<-720)dif+=1440;return dif;}
+function decorar(){
+var botoes=Array.prototype.slice.call(document.querySelectorAll('#perto button,button.perto-curto')).filter(function(b){return /🚌/.test(b.textContent);});
+if(!botoes.length)return;
+buscar().then(function(vs){
+var centro=(typeof CENTRO!=='undefined'&&CENTRO)?CENTRO:[38.7223,-9.1393];
+var agora=Date.now();
+botoes.forEach(function(b){
+var t=b.textContent.replace(/\s+/g,' ').trim();
+var ml=t.match(/🚌\s*(\d{3,4}[A-Z]?)/);if(!ml)return;
+var linha=ml[1];var eta=minutosAte(t);
+var limpo=t.replace(/^(?:🟢|🔴|⚪)\s*/u,'');
+var bolinha='⚪';
+if(eta!==null&&eta>=-2&&eta<=25&&vs.length){
+var cand=vs.filter(function(v){return String(v.line_id)===linha&&v.lat&&v.lon&&(!v.timestamp||agora-(+v.timestamp)<180000);}).map(function(v){var d=distKm(centro[0],centro[1],+v.lat,+v.lon);var esperado=Math.max(0.3,eta*0.35);return{v:v,d:d,erro:Math.abs(d-esperado)};}).filter(function(c){return c.d<12;}).sort(function(x,y){return x.erro-y.erro;});
+if(cand.length&&cand[0].erro<2.5){
+var v=cand[0].v;var id=String(v.id||v.vehicle_id||linha);
+var ant=historico[id];var moveu=ant&&distKm(ant.lat,ant.lon,+v.lat,+v.lon)>0.03;
+historico[id]={lat:+v.lat,lon:+v.lon,parado:(ant&&ant.parado||0)};
+var vel=+v.speed||0;
+if(vel>=3||moveu||((v.current_status==='IN_TRANSIT_TO'||v.current_status==='INCOMING_AT')&&vel>0)){bolinha='🟢';historico[id].parado=0;}
+else if(v.current_status==='STOPPED_AT'||vel<1){historico[id].parado=(ant?ant.parado:0)+1;bolinha=historico[id].parado>=2?'🔴':'⚪';}
+else bolinha='🟢';
+}
+}
+var novo=bolinha+' '+limpo;
+if(t!==novo)b.textContent=novo;
+});
+});
+}
+decorar();
+var perto=document.getElementById('perto');
+if(perto)new MutationObserver(function(){decorar();}).observe(perto,{childList:true,subtree:true});
+setInterval(decorar,5000);
+document.addEventListener('click',function(){setTimeout(decorar,300);},true);
+var linhasTrajeto=null;
+function aplicarFiltro(){
+if(!linhasTrajeto)return;
+document.querySelectorAll('.leaflet-marker-icon').forEach(function(el){
+var txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+var m=txt.match(/(\d{3,4}[A-Z]?)/);
+if(!m||!/🚌|🚍/.test(txt))return;
+el.style.display=linhasTrajeto.indexOf(m[1])>=0?'':'none';
+});
+}
+function vigiarFiltro(){aplicarFiltro();var mapaEl=document.getElementById('mapa');if(mapaEl&&!mapaEl._filtroObs){mapaEl._filtroObs=new MutationObserver(function(){aplicarFiltro();});mapaEl._filtroObs.observe(mapaEl,{childList:true,subtree:true});}}
+var desenharTrajetoOriginal=window.desenharTrajeto;
+if(typeof desenharTrajetoOriginal==='function'){
+window.desenharTrajeto=function(op){
+var r=desenharTrajetoOriginal.apply(this,arguments);
+var linhas=[];
+if(op){if(op.linha)linhas.push(String(op.linha));if(op.transbordo&&op.transbordo.linha)linhas.push(String(op.transbordo.linha));}
+if(!linhas.length){document.querySelectorAll('.chip-planeador.selecionado,.chip-planeador.ativo').forEach(function(c){if(c.dataset.linha)linhas.push(c.dataset.linha);});}
+linhasTrajeto=linhas.length?linhas:null;
+setTimeout(vigiarFiltro,50);setTimeout(aplicarFiltro,600);
+return r;
+};
+}
+var desenharOriginal=window.desenhar;
+if(typeof desenharOriginal==='function'){window.desenhar=function(){var r=desenharOriginal.apply(this,arguments);setTimeout(aplicarFiltro,50);return r;};}
+var limparOriginal=window.limparTrajeto;
+if(typeof limparOriginal==='function'){window.limparTrajeto=function(){linhasTrajeto=null;document.querySelectorAll('.leaflet-marker-icon').forEach(function(el){el.style.display='';});return limparOriginal.apply(this,arguments);};}
+window.__transitCorrecoes={decorar:decorar,aplicarFiltro:aplicarFiltro,linhas:function(){return linhasTrajeto;}};
 })();

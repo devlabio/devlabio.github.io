@@ -168,7 +168,7 @@ window.desenharTrajeto=async function(v,centrar){
  ctLimparSel();
  var id=v.id||v.vehicle_id;
  ctSel={id:id,falhas:0,timer:null};
- try{await ctDesenhar(v,centrar,null);}catch(e){ctLimparSel();var est2=document.getElementById('estado');if(est2)est2.textContent='⚠️ Erro no trajeto: '+e.message;if(ctOriginal){await ctOriginal(v,centrar);var est3=document.getElementById('estado');if(est3)est3.textContent='⚠️ Erro no trajeto: '+e.message;return;}throw e;}
+ try{await ctDesenhar(v,centrar,null);}catch(e){ctLimparSel();var est2=document.getElementById('estado');if(est2)est2.textContent='⚠️ Erro no trajeto: '+e.message;if(ctOriginal){await ctOriginal(v,centrar);var est3=document.createElement('div');est3.style.cssText='background:#fee;color:#900;padding:8px;font-weight:700';est3.textContent='⚠️ Erro no trajeto: '+e.message;document.body.prepend(est3);return;}throw e;}
  if(ctSel)ctSel.timer=setInterval(async function(){
   if(!ctSel)return;
   try{var r=await fetch(API+'/vehicles');var lista=await r.json();

@@ -713,7 +713,7 @@ limpar();
 var n=0;var iv=setInterval(function(){limpar();if(++n>20)clearInterval(iv);},500);
 })();
 
-/* Perto de si compacto como antes: só bolinha + 🚌 linha + hora */
+/* Perto de si compacto: bolinha + 🚌 linha → destino · hora, 1 autocarro por linha (largura toda) */
 (function(){
 var st=document.createElement('style');st.id='visual-compacto';
 st.textContent='body{font-size:14px!important}.card{padding:10px!important;margin:10px!important;border-radius:10px!important}h1{font-size:24px!important;margin:6px 0!important}h2{font-size:17px!important}button,input,select{font-size:14px!important}#perto button{display:inline-flex!important;width:auto!important;align-items:center;gap:4px;padding:6px 10px!important;margin:3px!important;border-radius:999px!important;font-size:14px!important;line-height:1.2!important;text-align:left!important}';
@@ -725,7 +725,7 @@ var t=b.textContent.replace(/\s+/g,' ').trim();
 var m=t.match(/^(🟢|🔴|⚪)?\s*🚌\s*(\d{3,4}[A-Z]?)/u);
 if(!m)return;
 var hora=t.match(/(\d{1,2}:\d{2})\s*$/);
-var novo=(m[1]?m[1]+' ':'')+'🚌 '+m[2]+(hora?' · '+hora[1]:'');
+var cab=(b.innerHTML.split(/<br\s*\/?>/i)[0]||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();var dest=(cab.split(/➜|→/)[1]||'').replace(/\s*·\s*\d{1,2}:\d{2}\s*$/,'').trim();if(!dest&&b.dataset.destino)dest=b.dataset.destino;if(dest)b.dataset.destino=dest;var novo=(m[1]?m[1]+' ':'')+'🚌 '+m[2]+(dest?' → '+dest:'')+(hora?' · '+hora[1]:'');
 if(t!==novo){if(!b.title)b.title=t;b.textContent=novo;}
 });
 }
@@ -738,7 +738,7 @@ if(perto)new MutationObserver(function(){setTimeout(compactar,50);}).observe(per
 /* Trajeto: esconder também Carris Lisboa; Perto compacto forte */
 (function(){
 var st=document.createElement('style');
-st.textContent='#perto{display:flex!important;flex-wrap:wrap!important;gap:6px!important}body #perto button{width:auto!important;max-width:max-content!important;flex:0 0 auto!important}';
+st.textContent='#perto{display:block!important}body #perto button{width:auto!important;max-width:max-content!important;flex:0 0 auto!important}';
 document.head.appendChild(st);
 function aplicar(){
 var linhas=window.__transitFiltro&&window.__transitFiltro.linhas();
@@ -752,5 +752,5 @@ var linha=m?m[1]:'';
 el.classList.toggle('autocarro-fora',linhas.indexOf(linha)<0);
 });
 }
-setInterval(aplicar,300);
+setInterval(aplicar,300);var st2=document.createElement('style');st2.textContent='#perto{display:block!important}body #perto button{width:100%!important;max-width:none!important;box-sizing:border-box!important;display:block!important;text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;margin:0 0 6px!important;padding:6px 10px!important;font-size:14px!important;line-height:1.35!important}';document.head.appendChild(st2);
 })();

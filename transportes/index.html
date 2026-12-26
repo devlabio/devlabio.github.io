@@ -454,7 +454,7 @@ var linha=String(span.dataset.linha);
 var proximas=lista.filter(function(a){
 var id=String(a.line_id||'').replace(/^\[[^\]]+\]/,'');
 var quando=a.estimated_arrival_unix||a.scheduled_arrival_unix||0;
-return id===linha&&quando>=agora-60;
+return id===linha&&quando>=agora-60&&quando<=agora+43200;
 }).sort(function(a,b){return (a.estimated_arrival_unix||a.scheduled_arrival_unix)-(b.estimated_arrival_unix||b.scheduled_arrival_unix)});
 if(!proximas.length){span.textContent='sem horário oficial hoje nesta paragem';continue}
 var a=proximas[0];

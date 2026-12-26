@@ -973,7 +973,7 @@ var origens=perto(origem[0],origem[1],1.5,25),fins=perto(destino.lat,destino.lon
 if(!origens.length)origens=perto(origem[0],origem[1],5,10);
 if(!fins.length)fins=perto(destino.lat,destino.lon,5,10);
 var agora=Math.floor(Date.now()/1000),limite=agora+3*3600,melhor=null;
-for(var i=0;i<origens.length;i++){for(var j=0;j<fins.length;j++){var embarque=origens[i].p,fim=fins[j].p;if(embarque.id===fim.id)continue;var linhas=(embarque.line_ids||[]).filter(function(l){return(fim.line_ids||[]).map(String).includes(String(l))});for(var k=0;k<linhas.length;k++){var chegada=await proximaChegada(embarque,linhas[k],destino,agora,limite);if(!chegada)continue;var espera=((chegada.estimated_arrival_unix||chegada.scheduled_arrival_unix)-agora)/60,pontos=espera+origens[i].d*12+fins[j].d*12;if(!melhor||pontos<melhor.pontos)melhor={tipo:'direta',pontos:pontos,embarque:embarque,fim:fim,linha:linhas[k],chegada:chegada,distOrigem:origens[i].d,distFim:fins[j].d}}}}
+for(var i=0;i<origens.length;i++){for(var j=0;j<fins.length;j++){var embarque=origens[i].p,fim=fins[j].p;if(embarque.id===fim.id)continue;var linhas=(embarque.line_ids||[]).filter(function(l){return(fim.line_ids||[]).map(String).includes(String(l))});for(var k=0;k<linhas.length;k++){var chegada=await proximaChegada(embarque,linhas[k],destino,agora,limite);if(!chegada)continue;var espera=((chegada.estimated_arrival_unix||chegada.scheduled_arrival_unix)-agora)/60,pontos=espera*0.5+origens[i].d*40+fins[j].d*40;if(!melhor||pontos<melhor.pontos)melhor={tipo:'direta',pontos:pontos,embarque:embarque,fim:fim,linha:linhas[k],chegada:chegada,distOrigem:origens[i].d,distFim:fins[j].d}}}}
 if(!melhor){
 var candidatos=[];
 origens.forEach(function(o){fins.forEach(function(f){(o.p.line_ids||[]).forEach(function(l1){paragens.forEach(function(transbordo){if(!(transbordo.line_ids||[]).map(String).includes(String(l1)))return;var dTrans=distanciaKm(transbordo.lat,transbordo.lon,destino.lat,destino.lon),dOrigemDestino=distanciaKm(origem[0],origem[1],destino.lat,destino.lon);if(dTrans>=dOrigemDestino)return;(transbordo.line_ids||[]).forEach(function(l2){if(String(l2)===String(l1)||!(f.p.line_ids||[]).map(String).includes(String(l2)))return;candidatos.push({embarque:o.p,fim:f.p,transbordo:transbordo,l1:l1,l2:l2,distOrigem:o.d,distFim:f.d,pontos:o.d+f.d+distanciaKm(o.p.lat,o.p.lon,transbordo.lat,transbordo.lon)+distanciaKm(transbordo.lat,transbordo.lon,f.p.lat,f.p.lon)})})})})})});
@@ -1024,7 +1024,7 @@ try{
 if(escolhido&&escolhido.lat){var input=document.getElementById('destino');if(input)input.value=escolhido.nome}
 procurarDestino=async function(nome){if(escolhido&&escolhido.lat)return escolhido;var lista=await procurarAnterior(nome);return lista&&lista[0]};
 if(!Object.keys(cacheAnterior||{}).length){try{var rs=await fetch('https://api.carrismetropolitana.pt/v2/stops');(await rs.json()).forEach(function(p){cacheAnterior[p.id]=p})}catch(e){}}window.cacheParagens=Object.values(cacheAnterior||{}).map(function(p){return Object.assign({},p,{name:p.long_name||p.name})});
-var antiga=document.getElementById('resultadoTrajeto');if(antiga)antiga.innerHTML='';
+window.cacheParagens=Object.values(cacheAnterior||{}).map(function(p){return Object.assign({},p,{name:p.long_name||p.name})});var antiga=document.getElementById('resultadoTrajeto');if(antiga)antiga.innerHTML='';
 await planearAnterior(escolhido);
 }finally{procurarDestino=procurarAnterior;delete window.cacheParagens}
 };
@@ -1050,5 +1050,23 @@ function arranjarFavoritos(){var caixa=document.getElementById('favoritos');if(!
 var caixaFav=document.getElementById('favoritos');if(caixaFav){arranjarFavoritos();new MutationObserver(arranjarFavoritos).observe(caixaFav,{childList:true,subtree:true})}
 function lupa(){document.querySelectorAll('button').forEach(function(b){if(b.textContent.trim()==='Atualizar')b.textContent='🔍 Atualizar'})}
 lupa();setInterval(lupa,1500);
+})();
+</script>
+
+<script>
+(function(){
+var chave='transit-destinos-favoritos';
+function ler(){try{return JSON.parse(localStorage.getItem(chave)||'[]')}catch(e){return[]}}
+function guardar(lista){try{localStorage.setItem(chave,JSON.stringify(lista))}catch(e){}}
+function desenhar(){
+var input=document.getElementById('destino');if(!input)return;
+var caixa=document.getElementById('destinos-favoritos');
+if(!caixa){caixa=document.createElement('div');caixa.id='destinos-favoritos';caixa.style.cssText='margin:8px 0;color:#fff';var seccao=input.closest('section,div');seccao.appendChild(caixa)}
+var lista=ler();
+caixa.innerHTML='<button type="button" id="guardar-destino" style="border-radius:999px;padding:8px 12px">⭐ Guardar destino favorito</button> '+lista.map(function(d,i){return '<button type="button" data-destino-fav="'+i+'" style="border-radius:999px;padding:8px 12px;margin:4px">📍 '+escaparHtml(d.nome)+'<span data-apagar-destino="'+i+'" style="margin-left:8px;font-weight:800">×</span></button>'}).join('');
+document.getElementById('guardar-destino').onclick=async function(){var nome=input.value.trim();if(!nome)return;var destino=null;try{var resultados=await procurarDestino(nome);destino=resultados&&resultados[0]}catch(e){}var item=destino&&destino.lat?{nome:destino.nome||nome,lat:destino.lat,lon:destino.lon}:{nome:nome};var nova=ler().filter(function(d){return d.nome.toLowerCase()!==item.nome.toLowerCase()});nova.unshift(item);guardar(nova.slice(0,10));desenhar()};
+caixa.querySelectorAll('[data-destino-fav]').forEach(function(botao){botao.onclick=function(e){var i=parseInt(botao.getAttribute('data-destino-fav'),10),lista2=ler();if(e.target.hasAttribute('data-apagar-destino')){lista2.splice(i,1);guardar(lista2);desenhar();return}var d=lista2[i];if(!d)return;input.value=d.nome;if(window.planearTrajeto)planearTrajeto(d.lat?d:null)}});
+}
+desenhar();setInterval(desenhar,3000);
 })();
 </script>

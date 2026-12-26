@@ -582,7 +582,7 @@ var nucleo=sentido.replace(/\([^)]*\)/g,'').trim().toLowerCase();
 var terminais=paragens.filter(function(s){return nucleo&&s.long_name.toLowerCase().includes(nucleo)});
 if(!terminais.length)return sentido;
 var terminal=terminais.sort(function(a,b){return distanciaKm(desembarque.lat,desembarque.lon,a.lat,a.lon)-distanciaKm(desembarque.lat,desembarque.lon,b.lat,b.lon)})[0];
-return sentido;}return null;
+if(distanciaKm(desembarque.lat,desembarque.lon,terminal.lat,terminal.lon)<=distanciaKm(embarque.lat,embarque.lon,terminal.lat,terminal.lon)+0.2)return sentido;}return null;
 }catch(e){return null}
 }
 function tempo(linha,paragem,sentido){return '<span class="tempo-linha" data-linha="'+escaparHtml(linha)+'" data-paragem="'+escaparHtml(paragem.id)+'" data-sentido="'+escaparHtml(sentido||'')+'" data-lat="'+paragem.lat+'" data-lon="'+paragem.lon+'">a ver horário oficial…</span>'}
@@ -649,7 +649,7 @@ var nucleo=sentido.replace(/\([^)]*\)/g,'').trim().toLowerCase();
 var terminais=paragens.filter(function(s){return nucleo&&s.long_name.toLowerCase().includes(nucleo)});
 if(!terminais.length)return sentido;
 var terminal=terminais.sort(function(a,b){return distanciaKm(desembarque.lat,desembarque.lon,a.lat,a.lon)-distanciaKm(desembarque.lat,desembarque.lon,b.lat,b.lon)})[0];
-return sentido;}return null;
+if(distanciaKm(desembarque.lat,desembarque.lon,terminal.lat,terminal.lon)<=distanciaKm(embarque.lat,embarque.lon,terminal.lat,terminal.lon)+0.2)return sentido;}return null;
 }catch(e){return null}
 }
 function tempo(linha,paragem,sentido){return '<span class="tempo-linha" data-linha="'+escaparHtml(linha)+'" data-paragem="'+escaparHtml(paragem.id)+'" data-sentido="'+escaparHtml(sentido||'')+'" data-lat="'+paragem.lat+'" data-lon="'+paragem.lon+'">a ver horário oficial…</span>'}
@@ -680,7 +680,7 @@ var vistos={},candidatos=[];
 origens.slice(0,12).forEach(function(o){o.s.line_ids.forEach(function(a){(porLinha[a]||[]).forEach(function(t){var ate=distanciaKm(t.lat,t.lon,destino[0],destino[1]);var desde=distanciaKm(origem[0],origem[1],t.lat,t.lon);if(ate>=distanciaTotal-0.2||desde<0.3||desde>distanciaTotal+0.3)return;t.line_ids.forEach(function(b){if(b===a)return;var fim=destinos.find(function(x){return x.s.line_ids.includes(b)});if(!fim)return;var chave=a+'|'+b+'|'+t.id;var c={a:a,b:b,embarque:o,transbordo:t,fim:fim,pontos:o.d*3+fim.d*3+ate*0.4+desde*0.1};if(!vistos[chave]||c.pontos<vistos[chave].pontos)vistos[chave]=c})})})});
 candidatos=Object.values(vistos).sort(function(x,y){return x.pontos-y.pontos});
 var transbordos=[],usados={};
-for(var ci=0;ci<Math.min(candidatos.length,14)&&transbordos.length<(direta?2:3);ci++){var c=candidatos[ci];if(direta&&c.a===direta.linha)continue;var chave2=c.a+'|'+c.b;if(usados[chave2])continue;var s1=await sentidoValido(c.a,c.embarque.s,c.transbordo,paragens);if(s1===null)continue;var s2=await sentidoValido(c.b,c.transbordo,c.fim.s,paragens);if(s2===null)continue;c.sentido1=s1;c.sentido2=s2;usados[chave2]=1;transbordos.push(c)}
+for(var ci=0;ci<Math.min(candidatos.length,40)&&transbordos.length<(direta?2:3);ci++){var c=candidatos[ci];if(direta&&c.a===direta.linha)continue;var chave2=c.a+'|'+c.b;if(usados[chave2])continue;var s1=await sentidoValido(c.a,c.embarque.s,c.transbordo,paragens);if(s1===null)continue;var s2=await sentidoValido(c.b,c.transbordo,c.fim.s,paragens);if(s2===null)continue;c.sentido1=s1;c.sentido2=s2;usados[chave2]=1;transbordos.push(c)}
 if(!direta&&!transbordos.length)throw new Error('sem opcoes validas');
 var total=(direta?1:0)+transbordos.length;
 var html='<p><strong>'+total+(total===1?' opção':' opções')+' para '+escaparHtml(destinoInfo.nome)+'</strong> '+(comGps?'(a partir da sua localização GPS)':'(sem GPS: a partir do centro de Lisboa — toque em 📍 A minha localização)')+'</p>';

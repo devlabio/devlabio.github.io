@@ -1397,3 +1397,22 @@ async function proximasParagens(){
 }
 setInterval(proximasParagens,900);
 })();
+/* Metro: estado real das linhas (app.metrolisboa.pt); sem fonte, retirar seccao. */
+(function(){
+'use strict';
+async function atualizarMetro(){
+  var seccao=document.querySelector('.metro-seccao')||document.getElementById('metro');
+  try{
+    var r=await fetch('https://app.metrolisboa.pt/status/getLinhas.php');
+    var j=await r.json(); var dados=j.resposta||j;
+    var linhas=[['amarela','🟡','Amarela'],['azul','🔵','Azul'],['verde','🟢','Verde'],['vermelha','🔴','Vermelha']];
+    var html=linhas.map(function(l){
+      var estado=String(dados[l[0]]||'').trim();
+      var ok=/^ok$/i.test(estado);
+      return '<div class="metro-linha">'+l[1]+' <b>'+l[2]+'</b> — '+(ok?'✅ circulação normal':('⚠️ '+estado))+'</div>';
+    }).join('');
+    if(seccao){ seccao.style.display=''; seccao.innerHTML='<h2>🚇 Metro — estado das linhas</h2>'+html; }
+  }catch(e){ if(seccao) seccao.style.display='none'; }
+}
+atualizarMetro(); setInterval(atualizarMetro,120000);
+})();

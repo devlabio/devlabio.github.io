@@ -18,8 +18,8 @@ if($dst.IsBoot -or $dst.IsSystem){ throw 'Destino e o disco do Windows. Recusado
 if($dst.Size -lt $src.Size){ Write-Host 'ERRO: Clonagem nao possivel. O disco de destino e inferior ao disco de origem.' -ForegroundColor Red; Read-Host 'Enter para sair'; exit }
 Write-Host "ORIGEM : Disco $srcNum $($src.FriendlyName) $([math]::Round($src.Size/1GB,1)) GB" -ForegroundColor Green
 Write-Host "DESTINO: Disco $dstNum $($dst.FriendlyName) $([math]::Round($dst.Size/1GB,1)) GB - SERA APAGADO" -ForegroundColor Red
-$ok=Read-Host 'Escreve APAGAR para confirmar'
-if($ok -ne 'APAGAR'){ Write-Host 'Cancelado.'; exit }
+$ok=Read-Host "Escreve exatamente o modelo do DESTINO para confirmar: $($dst.FriendlyName)"
+if($ok.Trim() -ine $dst.FriendlyName.Trim()){ Write-Host 'Modelo nao confere. Cancelado, nada foi apagado.' -ForegroundColor Red; exit }
 Clear-Disk -Number $dstNum -RemoveData -RemoveOEM -Confirm:$false -ErrorAction SilentlyContinue
 $in=[IO.File]::OpenRead("\\.\PhysicalDrive$srcNum"); $out=[IO.File]::OpenWrite("\\.\PhysicalDrive$dstNum")
 $buf=New-Object byte[] (4MB); $done=[int64]0; $total=$src.Size

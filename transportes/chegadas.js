@@ -1565,7 +1565,7 @@ var CENTRO={lat:38.8316,lon:-9.1906};
 function distKm(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h));}
 function limpo(t){return String(t||'').replace(/�/g,' ').replace(/\s+/g,' ').trim();}
 function botoes(){return Array.prototype.slice.call(document.querySelectorAll('#perto button,button.perto-curto')).filter(function(b){return !b.classList.contains('linha-resultado');});}
-function parse(b){var t=limpo(b.textContent);var m=t.match(/🚌\s*(\d{3,4})\s*(?:→|➜|->)?\s*(.*?)(?:\s*·\s*(\d{1,2}:\d{2}))?$/);if(!m)return null;var dest=(m[2]||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').replace(/\s*·.*$/,'').trim();return{linha:m[1],dest:dest,hora:m[3]||'',chave:m[1]+'|'+dest};}
+function parse(b){var t=limpo(b.textContent);t=t.replace(/�/g,'🚌').replace(/➜/g,'→');var m=t.match(/🚌\s*(\d{3,4})\s*(?:→|➜|->)?\s*(.*?)(?:\s*·\s*(\d{1,2}:\d{2}))?$/);if(!m)return null;var dest=(m[2]||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').replace(/\s*·.*$/,'').trim();return{linha:m[1],dest:dest,hora:m[3]||'',chave:m[1]+'|'+dest};}
 function render(b,bolinha,p){var novo=bolinha+' 🚌 '+p.linha+(p.dest?' → '+p.dest:'')+(p.hora?' · '+p.hora:'');if(limpo(b.textContent)!==novo)b.textContent=novo;}
 var estado={};
 function registar(chave,cand){
@@ -1908,7 +1908,7 @@ function aplicar(){
  var perto=document.getElementById('perto');if(!perto)return;
  Array.prototype.forEach.call(perto.querySelectorAll('button'),function(b){
   var t=(b.textContent||'').replace(/\s+/g,' ').trim();
-  var m=t.match(/🚌\s*(\d{3,4})\s*→\s*(.*?)(?:\s*·\s*(\d{1,2}:\d{2}))?(?:\s*·\s*(Em andamento|Parado|Sem confirmação))?$/);
+  t=t.replace(/�/g,'🚌').replace(/➜/g,'→');var m=t.match(/🚌\s*(\d{3,4})\s*→\s*(.*?)(?:\s*·\s*(\d{1,2}:\d{2}))?(?:\s*·\s*(Em andamento|Parado|Sem confirmação))?$/);
   if(!m)return;
   var chave=m[1]+'|'+m[2];
   var estado=null;

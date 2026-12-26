@@ -1559,3 +1559,33 @@ if(ecra){
   },180);
 }
 })();
+/* GPS só dentro do banner (transparente, não tapa; verde/vermelho), sem linha verde antiga; 100% telemóvel no footer. */
+(function(){
+'use strict';
+var st=document.createElement('style'); st.id='gps-banner-footer';
+st.textContent='#avisoLocalizacao.ok-gps{display:none!important}'
++'#gps-banner{position:absolute!important;top:6px;right:10px;z-index:6;background:transparent!important;pointer-events:none;text-align:right;font-weight:800;font-size:13px;padding:2px 4px;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 6px rgba(0,0,0,.8)}'
++'#compativel-telemovel{text-align:center;font-weight:800;padding:8px;margin:6px 0}';
+document.head.appendChild(st);
+function aplicar(){
+ var wrap=document.querySelector('.banner-wrap');
+ var gps=document.getElementById('gps-banner');
+ if(wrap&&gps){
+  if(getComputedStyle(wrap).position==='static') wrap.style.position='relative';
+  if(gps.parentElement!==wrap) wrap.appendChild(gps);
+  var span=gps.querySelector('span');
+  if(span) span.style.color=/GPS inativo/.test(gps.textContent||'')?'#f87171':'#4ade80';
+ }
+ var aviso=document.getElementById('avisoLocalizacao');
+ if(aviso&&/GPS ativo/.test(aviso.textContent||'')) aviso.style.display='none';
+ var loc=document.getElementById('localizacao');
+ if(loc&&/^\s*📍\s*Localização ativa\.?\s*$/.test(loc.textContent||'')) loc.style.display='none';
+ var comp=document.getElementById('compativel-telemovel');
+ if(comp){
+  var footer=document.querySelector('footer');
+  if(!footer){ footer=document.createElement('footer'); document.body.appendChild(footer); }
+  if(comp.parentElement!==footer) footer.appendChild(comp);
+ }
+}
+aplicar(); setInterval(aplicar,800);
+})();

@@ -680,7 +680,7 @@ var vistos={},candidatos=[];
 origens.slice(0,12).forEach(function(o){o.s.line_ids.forEach(function(a){(porLinha[a]||[]).forEach(function(t){var ate=distanciaKm(t.lat,t.lon,destino[0],destino[1]);var desde=distanciaKm(origem[0],origem[1],t.lat,t.lon);if(ate>=distanciaTotal-0.2||desde<0.3||desde>distanciaTotal+0.3)return;t.line_ids.forEach(function(b){if(b===a)return;var fim=destinos.find(function(x){return x.s.line_ids.includes(b)});if(!fim)return;var chave=a+'|'+b+'|'+t.id;var c={a:a,b:b,embarque:o,transbordo:t,fim:fim,pontos:o.d*3+fim.d*3+ate*0.4+desde*0.1};if(!vistos[chave]||c.pontos<vistos[chave].pontos)vistos[chave]=c})})})});
 candidatos=Object.values(vistos).sort(function(x,y){return x.pontos-y.pontos});
 var transbordos=[],usados={};
-for(var ci=0;ci<Math.min(candidatos.length,120)&&transbordos.length<(direta?2:3);ci++){var c=candidatos[ci];if(direta&&c.a===direta.linha)continue;var chave2=c.a+'|'+c.b+'|'+c.transbordo.id;if(usados[chave2])continue;var s1=await sentidoValido(c.a,c.embarque.s,c.transbordo,paragens);if(s1===null)continue;var s2=await sentidoValido(c.b,c.transbordo,c.fim.s,paragens);if(s2===null)continue;c.sentido1=s1;c.sentido2=s2;usados[chave2]=1;transbordos.push(c)}
+for(var ci=0;ci<Math.min(candidatos.length,120)&&transbordos.length<(direta?0:1);ci++){var c=candidatos[ci];if(direta&&c.a===direta.linha)continue;var chave2=c.a+'|'+c.b+'|'+c.transbordo.id;if(usados[chave2])continue;var s1=await sentidoValido(c.a,c.embarque.s,c.transbordo,paragens);if(s1===null)continue;var s2=await sentidoValido(c.b,c.transbordo,c.fim.s,paragens);if(s2===null)continue;c.sentido1=s1;c.sentido2=s2;usados[chave2]=1;transbordos.push(c)}
 if(!direta&&!transbordos.length)throw new Error('sem opcoes validas');
 var total=(direta?1:0)+transbordos.length;
 var html='<p><strong>'+total+(total===1?' opção':' opções')+' para '+escaparHtml(destinoInfo.nome)+'</strong> '+(comGps?'(a partir da sua localização GPS)':'(sem GPS: a partir do centro de Lisboa — toque em 📍 A minha localização)')+'</p>';
@@ -734,5 +734,43 @@ var data=new Date(document.lastModified);
 var texto='Última atualização do site: '+data.toLocaleDateString('pt-PT')+' às '+data.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
 var rodape=[...document.querySelectorAll('footer,p,div')].find(function(el){return /© 2026 devlabio/.test(el.textContent)&&el.children.length===0});
 if(rodape){rodape.textContent+=' · '+texto}else{var p=document.createElement('p');p.className='nota';p.textContent=texto;document.querySelector('main').appendChild(p)}
+})();
+</script>
+
+<script>
+(function(){
+var camadaCarris=null;
+function lerVarint(bytes,pos){var resultado=0,desloc=0;while(pos.i<bytes.length){var b=bytes[pos.i++];resultado+=(b&127)*Math.pow(2,desloc);if(!(b&128))break;desloc+=7}return resultado}
+function campos(bytes){var pos={i:0},saida=[];while(pos.i<bytes.length){var chave=lerVarint(bytes,pos),campo=Math.floor(chave/8),tipo=chave%8;if(tipo===0){saida.push({campo:campo,valor:lerVarint(bytes,pos)})}else if(tipo===2){var len=lerVarint(bytes,pos);saida.push({campo:campo,bytes:bytes.slice(pos.i,pos.i+len)});pos.i+=len}else if(tipo===5){var vista=new DataView(bytes.buffer,bytes.byteOffset+pos.i,4);saida.push({campo:campo,valor:vista.getFloat32(0,true)});pos.i+=4}else if(tipo===1){pos.i+=8}else break}return saida}
+function texto(bytes){return new TextDecoder().decode(bytes)}
+async function carregarCarris(){
+try{
+var resposta=await fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/realtime/vehiclepositions');
+if(!resposta.ok)return;
+var bytes=new Uint8Array(await resposta.arrayBuffer());
+var veiculosCarris=[];
+campos(bytes).filter(function(c){return c.campo===2}).forEach(function(entidade){
+var veiculo=null;
+campos(entidade.bytes).forEach(function(c){if(c.campo===4)veiculo=c.bytes});
+if(!veiculo)return;
+var linha='',lat=null,lon=null,velocidade=null;
+campos(veiculo).forEach(function(c){
+if(c.campo===1)campos(c.bytes).forEach(function(t){if(t.campo===5)linha=texto(t.bytes)});
+if(c.campo===2)campos(c.bytes).forEach(function(p){if(p.campo===1)lat=p.valor;if(p.campo===2)lon=p.valor;if(p.campo===5)velocidade=p.valor});
+});
+if(linha&&lat&&lon)veiculosCarris.push({linha:linha,lat:lat,lon:lon,velocidade:velocidade});
+});
+window.veiculosCarris=veiculosCarris;
+if(!window.L||!mapa)return;
+if(camadaCarris)camadaCarris.remove();
+camadaCarris=L.layerGroup(veiculosCarris.map(function(v){
+var eletrico=/E$/.test(v.linha);
+var icone=eletrico?'🚋':'🚌';
+return L.marker([v.lat,v.lon],{icon:L.divIcon({className:'carris-live',html:'<button type="button">'+icone+' '+escaparHtml(v.linha)+'</button>',iconSize:[72,36],iconAnchor:[36,18]})}).bindPopup(icone+' <strong>'+escaparHtml(v.linha)+'</strong> Carris'+(v.velocidade!==null&&v.velocidade!==undefined?'<br>⚡ '+Math.round(v.velocidade*3.6)+' km/h':''));
+})).addTo(mapa);
+}catch(e){}
+}
+carregarCarris();
+setInterval(carregarCarris,30000);
 })();
 </script>

@@ -1865,3 +1865,18 @@ function avisos(){
 }
 avisos();setInterval(avisos,2000);
 })();
+/* Greves: compacto, bonito, visível logo à entrada (após o banner). */
+(function(){
+'use strict';
+function compactar(){
+ var sec=document.getElementById('avisos-greve');if(!sec)return;
+ var banner=document.querySelector('.banner-wrap');
+ if(banner&&banner.parentElement&&sec.previousElementSibling!==banner)banner.parentElement.insertBefore(sec,banner.nextSibling);
+ sec.style.cssText='margin:8px auto;max-width:760px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,#451a03,#292524);color:#fff7ed;border:1px solid rgba(245,158,11,.45);box-shadow:0 6px 20px rgba(0,0,0,.35);font:600 13px/1.4 system-ui,sans-serif;text-align:center';
+ if(!sec.dataset.compacto){
+  sec.dataset.compacto='1';
+  sec.innerHTML='⚠️ <strong>Greves:</strong> 🚇 Metro <strong>31/12</strong> interrompido todo o dia · <a href="https://www.metrolisboa.pt/2026/12/17/greve-31-de-dezembro/" target="_blank" rel="noopener" style="color:#fbbf24">fonte 17/12</a> &nbsp;|&nbsp; 🚌 Carris sem greve anunciada <span style="opacity:.75">(26/12)</span>';
+ }
+}
+compactar();setInterval(compactar,500);
+})();

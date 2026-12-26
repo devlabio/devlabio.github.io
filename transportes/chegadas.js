@@ -1793,7 +1793,7 @@ function perto(){
  var p=document.getElementById('perto');if(!p)return;
  Array.prototype.forEach.call(p.querySelectorAll('button'),function(b){
   var t=(b.textContent||'').replace(/\s+/g,' ').trim();
-  var ok=/^(🟢|🔴|⚪)\s*🚌\s*\d{3,4}\s*→\s*\S/.test(t)&&!/�/.test(t);
+  var ok=/^(🟢|🔴|⚪)?\s*🚌\s*\d{3,4}\s*→\s*\S/.test(t)&&!/�/.test(t);
   b.style.visibility=ok?'':'hidden';
  });
 }

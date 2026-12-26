@@ -6,7 +6,7 @@ Write-Host ' Versao 1.0 beta' -ForegroundColor Green
 Write-Host '============================================================' -ForegroundColor Cyan
 Write-Host 'ATENCAO: no destino vai ser TUDO apagado. Confirma modelo e tamanho!' -ForegroundColor Red
 Write-Host '1 - Clonar disco para disco' -ForegroundColor Cyan
-Write-Host '2 - Criar imagem do disco (.img)' -ForegroundColor Cyan
+Write-Host '2 - Criar imagem do disco (.nrimg)' -ForegroundColor Cyan
 Write-Host '3 - Restaurar imagem para disco' -ForegroundColor Cyan
 $mode=Read-Host 'Escolhe opcao (1/2/3)'
 Get-Disk | Sort-Object Number | ForEach-Object { Write-Host ("Disco {0}: {1} - {2} GB - {3} - Serie {4}" -f $_.Number,$_.FriendlyName,[math]::Round($_.Size/1GB,1),$_.BusType,$_.SerialNumber) -ForegroundColor White; Get-Partition -DiskNumber $_.Number -ErrorAction SilentlyContinue | ForEach-Object { Write-Host ("   Particao {0}: {1} GB {2}" -f $_.PartitionNumber,[math]::Round($_.Size/1GB,1),$_.DriveLetter) -ForegroundColor Gray } }
@@ -14,12 +14,12 @@ function Copy-Stream($in,$out,$total){ $buf=New-Object byte[] (4MB); $done=[int6
 function Extend-Dest($n){ Update-Disk -Number $n -ErrorAction SilentlyContinue; $part=Get-Partition -DiskNumber $n | Sort-Object Size -Descending | Select-Object -First 1; if($part){ try{ $max=(Get-PartitionSupportedSize -DiskNumber $n -PartitionNumber $part.PartitionNumber).SizeMax; if($max -gt $part.Size){ Resize-Partition -DiskNumber $n -PartitionNumber $part.PartitionNumber -Size $max; Write-Host "`nParticao estendida automaticamente." -ForegroundColor Green } }catch{} } }
 if($mode -eq '2'){
  $srcNum=[int](Read-Host 'Numero do disco de ORIGEM'); $src=Get-Disk -Number $srcNum
- $img=Read-Host 'Caminho da imagem a criar (ex D:\backup.img)'
+ $img=Read-Host 'Caminho da imagem a criar (ex D:\backup.nrimg)'
  Write-Host "ORIGEM: $($src.FriendlyName) -> $img" -ForegroundColor Green
  Copy-Stream ([IO.File]::OpenRead("\\.\PhysicalDrive$srcNum")) ([IO.File]::Create($img)) $src.Size
  Write-Host "`n100% Imagem criada: $img" -ForegroundColor Green
 } elseif($mode -eq '3'){
- $img=Read-Host 'Caminho da imagem a restaurar (ex D:\backup.img)'; $len=(Get-Item $img).Length
+ $img=Read-Host 'Caminho da imagem a restaurar (ex D:\backup.nrimg)'; $len=(Get-Item $img).Length
  $dstNum=[int](Read-Host 'Numero do disco de DESTINO'); $dst=Get-Disk -Number $dstNum
  if($dst.IsBoot -or $dst.IsSystem){ throw 'Destino e o disco do Windows. Recusado.' }
  if($dst.Size -lt $len){ Write-Host 'ERRO: Restauro nao possivel. Disco destino inferior a imagem.' -ForegroundColor Red; Read-Host 'Enter'; exit }

@@ -1150,3 +1150,36 @@ function ligar(){
 if(!ligar()){ var t=setInterval(function(){ if(ligar()) clearInterval(t); },1000); }
 window.desenharParagensMapa=desenhar;
 })();
+/* Para onde vai: botao 🚌 Ir + linha visual explicativa com tempos. */
+(function(){
+'use strict';
+function rotuloBotao(){ var b=document.getElementById('trajeto'); if(b&&b.textContent.trim()!=='🚌 Ir') b.textContent='🚌 Ir'; }
+rotuloBotao(); setInterval(rotuloBotao,1500);
+function linhaVisual(){
+  var caixa=document.getElementById('resultadoTrajeto');
+  if(!caixa||caixa.querySelector('.trajeto-visual')) return;
+  var texto=caixa.textContent||'';
+  if(texto.indexOf('Trajeto completo')<0) return;
+  var partes=[];
+  var re=/(Andar a pé até à paragem|Transbordo a pé|Andar a pé até ao destino):[^()]*\((\d+) min\)|🚌\s*([0-9A-Za-z]+)[^:]*: apanhar em[^à]*às\s*(\d{1,2}:\d{2})[^à]*às\s*(\d{1,2}:\d{2})/g;
+  var m,primeiroBus=true;
+  while((m=re.exec(texto))!==null){
+    if(m[1]){
+      if(m[1].indexOf('até à paragem')>=0) partes.push('🚶 '+m[2]+' min → 🚏');
+      else if(m[1].indexOf('Transbordo')>=0) partes.push('🔄 transbordo 🚶 '+m[2]+' min → 🚏');
+      else partes.push('🚏 🚶 '+m[2]+' min → 🏁 destino');
+    }else if(m[3]){
+      if(!primeiroBus&&partes.length&&partes[partes.length-1].indexOf('transbordo')<0) partes.push('🔄 transbordo');
+      partes.push('🚌'+m[3]+' '+m[4]+'→'+m[5]);
+      primeiroBus=false;
+    }
+  }
+  if(!partes.length) return;
+  var div=document.createElement('div');
+  div.className='trajeto-visual';
+  div.style.cssText='margin-top:8px;padding:8px;background:#eff6ff;border:1.5px solid #2563eb;border-radius:10px;font-weight:700;line-height:1.5';
+  div.textContent=partes.join(' → ');
+  caixa.appendChild(div);
+}
+setInterval(linhaVisual,700);
+})();

@@ -2068,3 +2068,82 @@ caixaHorarios();
 var tentativas=0;
 var timer=setInterval(function(){caixaHorarios();tentativas++;if(document.getElementById('seccao-horarios')||tentativas>10)clearInterval(timer);},2000);
 })();
+/* Popup autocarro: design + velocímetro + seguir sozinho tipo Waze + autocarro 3D. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-waze-20261227';
+st.textContent='.leaflet-popup-content-wrapper{background:linear-gradient(160deg,#0f172a,#14532d)!important;color:#fff!important;border-radius:18px!important;box-shadow:0 14px 34px rgba(0,0,0,.45)!important}'
++'.leaflet-popup-tip{background:#14532d!important}'
++'.leaflet-popup-content{font-size:16px;line-height:1.45;margin:14px 16px!important}'
++'.leaflet-popup-close-button{color:#fff!important;font-size:22px!important}'
++'.velocimetro{text-align:center;margin:10px auto 4px}'
++'.velocimetro .num{font-size:34px;font-weight:900;line-height:1}'
++'.velocimetro .unidade{font-size:13px;opacity:.85}'
++'.seguir-waze{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:#22c55e;color:#fff;font-size:17px;font-weight:900;cursor:pointer}'
++'body.seguir-autocarro .leaflet-container{transform:perspective(700px) rotateX(42deg) scale(1.25);transform-origin:50% 85%;transition:transform .6s}'
++'#autocarro-3d{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);font-size:76px;z-index:10001;pointer-events:none;filter:drop-shadow(0 18px 14px rgba(0,0,0,.55));animation:andar3d 1.1s ease-in-out infinite alternate;display:none}'
++'body.seguir-autocarro #autocarro-3d{display:block}'
++'@keyframes andar3d{from{transform:translate(-50%,-50%) rotateY(-16deg) translateY(0)}to{transform:translate(-50%,-50%) rotateY(16deg) translateY(-8px)}}'
++'#painel-waze{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10002;background:rgba(15,23,42,.94);color:#fff;border-radius:18px;padding:10px 16px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.45);display:none;min-width:210px}'
++'body.seguir-autocarro #painel-waze{display:block}'
++'#parar-seguir{margin-top:8px;padding:10px 16px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900;cursor:pointer}';
+document.head.appendChild(st);
+var bus3d=document.createElement('div');bus3d.id='autocarro-3d';bus3d.textContent='🚌';document.body.appendChild(bus3d);
+var painel=document.createElement('div');painel.id='painel-waze';
+painel.innerHTML='<div class="velocimetro"><svg width="150" height="82" viewBox="0 0 150 82"><path d="M15 75 A62 62 0 0 1 135 75" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round"/><path id="arco-vel" d="M15 75 A62 62 0 0 1 135 75" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="195"/><line id="agulha-vel" x1="75" y1="75" x2="75" y2="28" stroke="#facc15" stroke-width="5" stroke-linecap="round" transform="rotate(-90 75 75)"/></svg><div class="num"><span id="vel-num">0</span> <span class="unidade">km/h</span></div></div><div>🧭 A seguir o autocarro no mapa</div><button id="parar-seguir" type="button">✕ Parar de seguir</button>';
+document.body.appendChild(painel);
+var fonte=null,timerSeguir=null;
+function velocidadeDe(texto){var m=String(texto||'').match(/(\d+)\s*km\/h/);return m?parseInt(m[1],10):0;}
+function mostrarVelocidade(v){
+v=Math.max(0,Math.min(100,v||0));
+var num=document.getElementById('vel-num');if(num)num.textContent=v;
+var agulha=document.getElementById('agulha-vel');
+if(agulha)agulha.setAttribute('transform','rotate('+(-90+v*1.8)+' 75 75)');
+var arco=document.getElementById('arco-vel');
+if(arco)arco.setAttribute('stroke-dashoffset',String(195-195*v/100));
+}
+function parar(){
+document.body.classList.remove('seguir-autocarro');
+fonte=null;
+if(timerSeguir){clearInterval(timerSeguir);timerSeguir=null;}
+try{if(window.mapa)mapa.invalidateSize();}catch(e){}
+}
+document.getElementById('parar-seguir').addEventListener('click',parar);
+function seguir(){
+try{fonte=mapa&&mapa._popup?mapa._popup._source:null;}catch(e){fonte=null;}
+document.body.classList.add('seguir-autocarro');
+var conteudo=document.querySelector('.leaflet-popup-content');
+mostrarVelocidade(velocidadeDe(conteudo?conteudo.textContent:''));
+function centrar(){
+try{
+var ll=null;
+if(fonte&&fonte.getLatLng)ll=fonte.getLatLng();
+else if(mapa&&mapa._popup&&mapa._popup.getLatLng)ll=mapa._popup.getLatLng();
+if(ll&&window.mapa)mapa.setView(ll,Math.max(mapa.getZoom(),17),{animate:true});
+var c=document.querySelector('.leaflet-popup-content');
+if(c)mostrarVelocidade(velocidadeDe(c.textContent));
+}catch(e){}
+}
+centrar();
+if(timerSeguir)clearInterval(timerSeguir);
+timerSeguir=setInterval(centrar,2500);
+var mapaEl=document.querySelector('.leaflet-container');
+if(mapaEl)mapaEl.scrollIntoView({block:'center'});
+}
+function melhorarPopup(){
+var conteudo=document.querySelector('.leaflet-popup-content');
+if(!conteudo||conteudo.querySelector('.seguir-waze'))return;
+var v=velocidadeDe(conteudo.textContent);
+var caixa=document.createElement('div');
+caixa.className='velocimetro';
+caixa.innerHTML='<svg width="150" height="82" viewBox="0 0 150 82"><path d="M15 75 A62 62 0 0 1 135 75" fill="none" stroke="#334155" stroke-width="12" stroke-linecap="round"/><path d="M15 75 A62 62 0 0 1 135 75" fill="none" stroke="#22c55e" stroke-width="12" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="'+(195-195*Math.min(100,v)/100)+'"/><line x1="75" y1="75" x2="75" y2="28" stroke="#facc15" stroke-width="5" stroke-linecap="round" transform="rotate('+(-90+Math.min(100,v)*1.8)+' 75 75)"/></svg><div class="num">'+v+' <span class="unidade">km/h</span></div>';
+conteudo.appendChild(caixa);
+var botao=document.createElement('button');
+botao.type='button';botao.className='seguir-waze';
+botao.textContent='🧭 Seguir autocarro no mapa (Waze)';
+botao.addEventListener('click',seguir);
+conteudo.appendChild(botao);
+}
+melhorarPopup();
+setInterval(melhorarPopup,900);
+})();

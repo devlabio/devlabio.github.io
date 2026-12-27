@@ -2512,3 +2512,32 @@ if(estrela&&caixa&&estrela.parentElement!==caixa)caixa.appendChild(estrela);
 }
 fixar();setInterval(fixar,700);
 })();
+/* Ordem Horários: pesquisa, lupa fora botão próprio, favorito. */
+(function(){
+'use strict';
+function ordem(){
+var linha=document.getElementById('linha');
+var lupa=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return (b.getAttribute('aria-label')||'')==='ver horários';});
+var estrela=document.getElementById('favorito-estrela');
+if(!linha||!lupa)return;
+var caixa=document.getElementById('caixa-pesquisa-linha');
+var pai=(caixa&&caixa.parentElement)||linha.parentElement;
+if(!pai)return;
+pai.style.display='flex';pai.style.gap='8px';pai.style.alignItems='stretch';pai.style.minHeight='58px';
+if(caixa){caixa.style.order='1';caixa.style.flex='1 1 auto';caixa.style.minWidth='0';}
+linha.style.paddingRight='14px';
+if(lupa.parentElement!==pai)pai.appendChild(lupa);
+lupa.style.order='2';lupa.style.setProperty('flex','0 0 58px','important');lupa.style.setProperty('width','58px','important');lupa.style.setProperty('height','58px','important');lupa.style.setProperty('transform','none','important');lupa.style.setProperty('transition','none','important');
+if(!estrela){
+estrela=document.createElement('button');estrela.id='favorito-estrela';estrela.type='button';estrela.textContent='⭐';
+estrela.title='Favorito';estrela.setAttribute('aria-label','Guardar linha como favorita');
+estrela.addEventListener('click',function(){var o=document.getElementById('guardar');if(o)o.click();});
+}
+if(estrela.parentElement!==pai||estrela.previousElementSibling!==lupa)pai.appendChild(estrela);
+estrela.style.order='3';estrela.style.position='relative';estrela.style.right='auto';estrela.style.top='auto';estrela.style.transform='none';
+estrela.style.setProperty('display','inline-flex','important');estrela.style.setProperty('visibility','visible','important');estrela.style.setProperty('opacity','1','important');
+estrela.style.flex='0 0 58px';estrela.style.width='58px';estrela.style.minWidth='58px';estrela.style.height='58px';estrela.style.fontSize='22px';
+estrela.style.alignItems='center';estrela.style.justifyContent='center';
+}
+ordem();setInterval(ordem,700);
+})();

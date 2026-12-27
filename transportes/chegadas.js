@@ -56,3 +56,6 @@ atualizar();setInterval(atualizar,5000);mapa.on('moveend',atualizar);
 
 /* Texto completo preload. Backup antes: backup-transit-20261227-0528 */
 (function(){try{var vezes=0;var t=setInterval(function(){vezes++;var m=document.getElementById('transit-problema');if(m)m.textContent='Tivemos um problema técnico, está a ser reposto gradualmente. Agradecemos a sua compreensão.';if(vezes>40)clearInterval(t);},250);}catch(e){}})();
+
+/* Mensagem completa abaixo no preload. Backup antes: backup-transit-20261227-0530 */
+(function(){try{var vezes=0;var t=setInterval(function(){vezes++;var ecra=document.getElementById('transit-loading');var m=document.getElementById('transit-problema');if(ecra&&m){m.textContent='Tivemos um problema técnico, está a ser reposto gradualmente. Agradecemos a sua compreensão.';m.style.cssText='color:#ffcc80;font-size:15px;max-width:460px;line-height:1.45;text-align:center';if(ecra.lastElementChild!==m&&ecra.children.length>1)ecra.insertBefore(m,ecra.lastElementChild);}if(vezes>40)clearInterval(t);},250);}catch(e){}})();

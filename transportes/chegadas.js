@@ -2462,3 +2462,31 @@ caixa.style.fontWeight='900';caixa.style.boxShadow='0 12px 28px rgba(0,0,0,.55)'
 }
 contar();setInterval(contar,2000);
 })();
+/* Paragens nome no hover; autocarros/elétricos com imagem e número. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-hover-numeros';
+st.textContent='.paragem-mapa,.carris-live,.carris-live2,.carris-live3,.so-este{position:relative}'
++'.paragem-mapa:hover::after,.carris-live:hover::after,.carris-live2:hover::after,.carris-live3:hover::after,.so-este:hover::after{content:attr(data-nome);position:absolute;left:50%;bottom:110%;transform:translateX(-50%);background:rgba(20,20,20,.94);color:#fff;padding:6px 10px;border:1px solid rgba(255,255,255,.6);border-radius:10px;font-size:13px;font-weight:800;white-space:nowrap;z-index:9999;pointer-events:none;box-shadow:0 10px 24px rgba(0,0,0,.55)}'
++'.numero-veiculo{display:inline-block;margin-left:3px;background:#fff;color:#111;border-radius:999px;padding:1px 6px;font-size:12px;font-weight:900;line-height:1.25;box-shadow:0 3px 8px rgba(0,0,0,.5)}';
+document.head.appendChild(st);
+function aplicar(){
+document.querySelectorAll('.paragem-mapa').forEach(function(el){
+var nome=el.getAttribute('title')||el.dataset.nome||'';
+if(nome){el.dataset.nome='🚏 '+nome;el.title=nome;}
+});
+document.querySelectorAll('.carris-live,.carris-live2,.carris-live3,.so-este').forEach(function(el){
+var texto=((el.getAttribute('title')||'')+' '+(el.getAttribute('aria-label')||'')+' '+(el.textContent||'')).trim();
+var m=texto.match(/\b(\d{2,4}[A-Z]?)\b/);
+var eletrico=/elétrico|eletrico|tram|28E|15E|12E|18E|24E|25E/i.test(texto);
+var nome=(eletrico?'🚋 Elétrico ':'🚌 Autocarro ')+(m?m[1]:'');
+el.dataset.nome=nome;el.title=nome;
+var alvo=el.querySelector('button,span,div')||el;
+if(m&&!el.querySelector('.numero-veiculo')){
+var badge=document.createElement('span');badge.className='numero-veiculo';
+badge.textContent=(eletrico?'🚋':'🚌')+' '+m[1];alvo.appendChild(badge);
+}
+});
+}
+aplicar();setInterval(aplicar,1500);
+})();

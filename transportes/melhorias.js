@@ -35,7 +35,7 @@
     '.btn-fav-destino.guardado{background:linear-gradient(135deg,#c8e6c9,#66bb6a);color:#10331a;box-shadow:0 4px 14px rgba(102,187,106,.45)}' +
     '#destinos-favoritos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}' +
     '#destinos-favoritos button{border:1px solid #ffb300;background:rgba(255,179,0,.15);color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer;font:600 14px system-ui,sans-serif}';
-  css.textContent += '#backup-tema{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}#backup-tema button{border:1px solid #8886;background:#8882;color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer;font:600 14px system-ui,sans-serif}body.tema-claro{background:#f4f6f8!important;color:#14202b!important}body.tema-claro section,body.tema-claro .card{background:#fff!important;color:#14202b!important}body.tema-claro input,body.tema-claro select{background:#fff!important;color:#14202b!important}body.tema-claro h1,body.tema-claro h2,body.tema-claro h3,body.tema-claro p,body.tema-claro footer{color:#14202b!important}';   document.head.appendChild(css);
+  css.textContent += '@media (max-width:700px){#seccao-horarios{padding:12px!important;margin-top:10px!important;margin-bottom:10px!important}#seccao-horarios h2{margin:0 0 8px!important;font-size:20px!important}#seccao-horarios .row{gap:6px!important;margin:6px 0!important}#seccao-horarios input,#seccao-horarios button{padding:8px 10px!important;font-size:14px!important}#seccao-horarios #favoritos{gap:6px!important;margin:6px 0!important}#seccao-horarios p{margin:6px 0!important;font-size:13px!important}}';   css.textContent += '#backup-tema{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}#backup-tema button{border:1px solid #8886;background:#8882;color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer;font:600 14px system-ui,sans-serif}body.tema-claro{background:#f4f6f8!important;color:#14202b!important}body.tema-claro section,body.tema-claro .card{background:#fff!important;color:#14202b!important}body.tema-claro input,body.tema-claro select{background:#fff!important;color:#14202b!important}body.tema-claro h1,body.tema-claro h2,body.tema-claro h3,body.tema-claro p,body.tema-claro footer{color:#14202b!important}';   document.head.appendChild(css);
 
   function chipsDestinos() {
     var caixa = document.getElementById('destinos-favoritos');
@@ -94,7 +94,7 @@
     backupTema();
     /* Backup e tema mantido, abaixo de Apps. */
 
-    avisoGreve();    topoFixo();    transbordo();
+    var titHorarios = Array.prototype.slice.call(document.querySelectorAll('h2')).filter(function (h) { return /Horários/.test(h.textContent || ''); })[0]; if (titHorarios) { var secHorarios = titHorarios.closest('section,div'); if (secHorarios && !secHorarios.id) secHorarios.id = 'seccao-horarios'; }     avisoGreve();    topoFixo();    transbordo();
     var inp = document.getElementById('destino');
     if (inp && !document.getElementById('destinos-favoritos')) {
       var caixa = document.createElement('div');

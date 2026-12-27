@@ -44,7 +44,7 @@ var r=await fetch('https://api.carrismetropolitana.pt/v2/vehicles');var lista=aw
 camada.clearLayers();var centro=mapa.getCenter();var perto=0;var total=0;
 lista.forEach(function(v){if(!v||v.lat==null||v.lon==null)return;total++;var linha=String(v.line_id||v.route_id||'?');var eletrico=eletricos.indexOf(linha)>=0;
 if(distancia([centro.lat,centro.lng],[v.lat,v.lon])<=1000)perto++;
-L.circleMarker([v.lat,v.lon],{radius:11,color:'#111',weight:2,fillColor:eletrico?'#ffcc00':'#00c853',fillOpacity:.95}).addTo(camada).bindTooltip((eletrico?'🚋 ':'🚌 ')+linha,{permanent:true,direction:'top',offset:[0,-10]}).bindPopup((eletrico?'🚋 Elétrico ':'🚌 Autocarro ')+linha);});
+L.circleMarker([v.lat,v.lon],{radius:11,color:'#111',weight:2,fillColor:eletrico?'#ffcc00':'#00c853',fillOpacity:.95}).addTo(camada).bindTooltip((eletrico?'🚋 ':'🚌 ')+linha+' — '+Math.round(Number(v.speed)||0)+' km/h',{permanent:true,direction:'top',offset:[0,-10]}).bindPopup((eletrico?'🚋 Elétrico ':'🚌 Autocarro ')+linha);});
 contador.textContent='🚌 '+perto+' num raio de 1 km · '+total+' a circular';
 }catch(e){contador.textContent='🚌 autocarros indisponíveis agora';}}
 atualizar();setInterval(atualizar,5000);mapa.on('moveend',atualizar);
@@ -132,3 +132,6 @@ atualizar();setInterval(atualizar,5000);mapa.on('moveend',atualizar);
 
 /* Autocarros amarelos 3D mapa teste. Backup antes: backup-transit-20261227-0633 */
 (function(){try{var estilo=document.createElement('style');estilo.textContent='#mapa .leaflet-tooltip{background:linear-gradient(180deg,#ffe082 0%,#ffca28 45%,#f9a825 100%)!important;color:#111!important;border:2px solid #5d4037!important;border-radius:8px 8px 6px 6px!important;font-weight:800!important;font-size:12px!important;padding:3px 7px!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.85),inset 0 -5px 0 rgba(93,64,55,.35),0 4px 7px rgba(0,0,0,.55)!important;text-shadow:0 1px 0 rgba(255,255,255,.7)!important}#mapa .leaflet-tooltip:before{display:none!important}#mapa path.leaflet-interactive{fill-opacity:.12!important;stroke-opacity:.25!important}';document.head.appendChild(estilo);}catch(e){}})();
+
+/* km/h cada autocarro amarelo sem popup/clique. Backup antes: backup-transit-20261227-0653 */
+(function(){try{var e=document.createElement('style');e.textContent='#mapa .leaflet-tooltip{font-size:11px!important;padding:2px 6px!important;white-space:nowrap!important}';document.head.appendChild(e);if(typeof mapa!=='undefined'&&mapa){mapa.on('popupopen',function(ev){try{var c=String(ev.popup.getContent()||'');if(/Autocarro|Elétrico/.test(c))mapa.closePopup(ev.popup);}catch(x){}});}}catch(x){}})();

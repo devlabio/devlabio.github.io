@@ -260,7 +260,7 @@ function desloc(p,r,m){var a=r*Math.PI/180;return [p[0]+m*Math.cos(a)/110540,p[1
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
 var patCache={},parCache=null,grupo=null,rotulo=null,marcador=null,ativoId=null,seqMostrar=0,dentroId=null,ultimoMatch=0,fechando=false;
 function paragens(){if(!parCache)parCache=j(API+'stops').then(function(d){var m={};(d||[]).forEach(function(s){m[String(s.id)]=s;});return m;}).catch(function(){parCache=null;return {};});return parCache;}
-function coordsForma(s){var c=[];function add(x){if(Array.isArray(x)&&x.length>=2&&isFinite(+x[0])&&isFinite(+x[1])){if(Math.abs(+x[0])<=90&&Math.abs(+x[1])>90)c.push([+x[0],+x[1]]);else c.push([+x[1],+x[0]]);}else if(x&&typeof x==='object'&&isFinite(+x.lat)&&isFinite(+x.lon))c.push([+x.lat,+x.lon]);}
+function coordsForma(s){var c=[];function add(x){if(Array.isArray(x)&&x.length>=2&&isFinite(+x[0])&&isFinite(+x[1])){if(Math.abs(+x[0])<=90&&Math.abs(+x[1])>90)c.push([+x[0],+x[1]]);else c.push([+x[1],+x[0]]);}else if(x&&typeof x==='object'&&isFinite(+x.lat)&&isFinite(+x.lon))c.push([+x.lat,+x.lon]);else if(x&&isFinite(+x.shape_pt_lat)&&isFinite(+x.shape_pt_lon))c.push([+x.shape_pt_lat,+x.shape_pt_lon]);}
  if(!s)return c;var g=s.geojson||s.geometry||s.shape||s;if(g&&g.coordinates){(g.type==='MultiLineString'?g.coordinates.flat():g.coordinates).forEach(add);return c;}
  var arr=Array.isArray(s)?s:(s.points||s.coordinates||[]);arr.forEach(add);return c;}
 function pertoLinha(coords,cum,pt){if(!coords||coords.length<2)return null;var best=null;

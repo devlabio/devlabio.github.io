@@ -1,7 +1,7 @@
 /* Preload autocarro anterior — estilo mantido, voltar atras do backup. Backup antes: backup-transit-20261227-0511. Saltar/rodas em backup-transit-20261227-0511. */
 (function(){try{
 document.querySelectorAll('#transit-loading,#loading,#splash,#preload').forEach(function(el){el.remove();});
-var inicio=Date.now();var DURACAO=5000;
+return;/* preload único novo no index.html — autocarro amarelo de frente */var inicio=Date.now();var DURACAO=5000;
 var ecra=document.createElement('div');ecra.id='transit-loading';
 ecra.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-family:system-ui;text-align:center;padding:24px;transition:opacity .45s';
 ecra.innerHTML='<style>@keyframes transit-bus{0%{transform:translateX(-35px) rotate(-10deg)}50%{transform:translateX(35px) rotate(10deg)}100%{transform:translateX(-35px) rotate(-10deg)}}</style>'+

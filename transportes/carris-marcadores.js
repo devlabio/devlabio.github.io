@@ -39,7 +39,7 @@ async function atualizar(){
   lista.forEach(function(v){
    var eletrico=/E$/.test(v.linha);var ant=anteriores[v.trip];var velTxt=v.vel!=null?' — '+v.vel+' km/h':'';var velTxt2=velTxt.replace(' \u2014 ','')+(velTxt?' km/h':''):'';if(v.vel==null&&ant){var dt=(Date.now()-ant.t)/1000;if(dt>5){var dLat=(v.lat-ant.lat)*111320,dLon=(v.lon-ant.lon)*111320*Math.cos(v.lat*Math.PI/180);var vv=Math.round(Math.sqrt(dLat*dLat+dLon*dLon)/dt*3.6);if(vv>=0&&vv<90)velTxt=' \u2014 '+vv+' km/h';}}anteriores[v.trip]={lat:v.lat,lon:v.lon,t:Date.now()};
    L.circleMarker([v.lat,v.lon],{radius:10,color:'#111',weight:2,fillColor:'#ffd400',fillOpacity:1})
-    .bindTooltip((eletrico?'\uD83D\uDE8B ':'\uD83D\uDE8C ')+v.linha+velTxt,{permanent:true,direction:'right',className:'etiqueta-autocarro'})
+    .bindTooltip((v.vel!=null?v.vel+' km/h · ':'')+((eletrico?'\uD83D\uDE8B ':'\uD83D\uDE8C ')+v.linha),{permanent:true,direction:'right',className:'etiqueta-autocarro'})
     .addTo(camada);
   });
   estado(null);

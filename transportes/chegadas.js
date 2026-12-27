@@ -2439,3 +2439,26 @@ document.head.appendChild(st);
 function limpar(){document.body.classList.remove('seguir-autocarro');document.querySelectorAll('.seguir-waze,#painel-waze,#autocarro-3d').forEach(function(el){el.remove();});}
 limpar();setInterval(limpar,900);
 })();
+/* Confirmar número de autocarros visíveis no mapa. */
+(function(){
+'use strict';
+var zoomFeito=false;
+function contar(){
+var mapaEl=document.querySelector('.leaflet-container');if(!mapaEl)return;
+try{if(!zoomFeito&&window.mapa&&mapa.getZoom&&mapa.getZoom()<11){mapa.setView(mapa.getCenter(),12);zoomFeito=true;}}catch(e){}
+var caixa=document.getElementById('contador-autocarros');
+if(!caixa){caixa=document.createElement('div');caixa.id='contador-autocarros';document.body.appendChild(caixa);}
+var r=mapaEl.getBoundingClientRect();
+var n=0;
+document.querySelectorAll('.carris-live,.carris-live2,.carris-live3,.so-este').forEach(function(el){
+var b=el.getBoundingClientRect();
+if(b.width>0&&b.right>r.left&&b.left<r.right&&b.bottom>r.top&&b.top<r.bottom)n++;
+});
+caixa.textContent='🚌 '+n+' autocarros visíveis no mapa';
+caixa.style.position='fixed';caixa.style.left='50%';caixa.style.bottom='14px';caixa.style.transform='translateX(-50%)';
+caixa.style.zIndex='10003';caixa.style.background='rgba(40,40,40,.88)';caixa.style.color='#fff';
+caixa.style.padding='10px 16px';caixa.style.border='1px solid rgba(255,255,255,.55)';caixa.style.borderRadius='999px';
+caixa.style.fontWeight='900';caixa.style.boxShadow='0 12px 28px rgba(0,0,0,.55)';caixa.style.pointerEvents='none';
+}
+contar();setInterval(contar,2000);
+})();

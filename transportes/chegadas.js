@@ -2426,3 +2426,16 @@ try{new MutationObserver(function(){garantir();}).observe(document.body,{childLi
 })();
 /* Fundo preto, resto equilibrado em cinzentos transparentes 3D. */
 (function(){var st=document.createElement('style');st.id='transit-fundo-preto';st.textContent='html,body{background:#000!important;color:#fff!important}main{background:transparent!important;color:#fff!important}';document.head.appendChild(st);})();
+/* Sem seguir Waze; autocarros 3D a andar no mapa da zona. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-autocarros-3d-mapa';
+st.textContent='.seguir-waze,#painel-waze,#autocarro-3d{display:none!important}'
++'body.seguir-autocarro .leaflet-container{transform:none!important}'
++'.carris-live,.carris-live2,.carris-live3,.so-este{transition:transform 3s linear!important}'
++'.carris-live>*,.carris-live2>*,.carris-live3>*,.so-este>*{filter:drop-shadow(0 10px 8px rgba(0,0,0,.65));animation:autocarroAndar 1.15s ease-in-out infinite alternate;transform-style:preserve-3d}'
++'@keyframes autocarroAndar{from{transform:perspective(240px) rotateY(-18deg) translateY(0) scale(1.08)}to{transform:perspective(240px) rotateY(18deg) translateY(-5px) scale(1.16)}}';
+document.head.appendChild(st);
+function limpar(){document.body.classList.remove('seguir-autocarro');document.querySelectorAll('.seguir-waze,#painel-waze,#autocarro-3d').forEach(function(el){el.remove();});}
+limpar();setInterval(limpar,900);
+})();

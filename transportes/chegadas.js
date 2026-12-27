@@ -2332,3 +2332,33 @@ aplicar();setInterval(aplicar,1200);
 +'a.card span,a.card small{color:#eee!important}'
 +'input,select{background:#f2f2f2!important;color:#222!important}'
 +'#perto-si button{background:linear-gradient(180deg,#5a5a5a,#444)!important;color:#fff!important}';document.head.appendChild(st);})();
+/* Horários: botão favorito ⭐ visível entre pesquisa e lupa. */
+(function(){
+'use strict';
+function estrela(){
+var linha=document.getElementById('linha');
+var lupa=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return (b.textContent||'').trim()==='🔍'||(b.getAttribute('aria-label')||'')==='ver horários';});
+if(!linha||!lupa||!lupa.parentElement)return;
+var pai=lupa.parentElement;
+pai.style.display='flex';pai.style.gap='8px';pai.style.alignItems='stretch';
+linha.style.flex='1 1 auto';linha.style.minWidth='0';
+var b=document.getElementById('favorito-estrela');
+if(!b){
+b=document.createElement('button');b.id='favorito-estrela';b.type='button';
+b.textContent='⭐';b.title='Favorito';b.setAttribute('aria-label','Guardar linha como favorita');
+b.addEventListener('click',function(){
+var original=document.getElementById('guardar');
+if(original){original.click();return;}
+var valor=(linha.value||'').trim().toUpperCase();if(!valor)return;
+try{var lista=JSON.parse(localStorage.getItem('devlabio-transit-favoritos')||'[]');var i=lista.indexOf(valor);if(i===-1)lista.push(valor);else lista.splice(i,1);localStorage.setItem('devlabio-transit-favoritos',JSON.stringify(lista));}catch(e){}
+});
+}
+b.style.setProperty('display','inline-flex','important');
+b.style.setProperty('visibility','visible','important');
+b.style.setProperty('opacity','1','important');
+b.style.flex='0 0 54px';b.style.minWidth='54px';b.style.fontSize='22px';
+b.style.alignItems='center';b.style.justifyContent='center';
+if(b.parentElement!==pai||b.nextElementSibling!==lupa)pai.insertBefore(b,lupa);
+}
+estrela();setInterval(estrela,800);
+})();

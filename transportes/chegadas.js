@@ -2557,3 +2557,5 @@ caixa.textContent='🚌 '+n+' autocarros visíveis no mapa';
 }
 contar();setInterval(contar,1000);
 })();
+/* Remover velocímetros km/h do mapa. */
+(function(){var st=document.createElement('style');st.id='transit-sem-velocimetros';st.textContent='.velocimetro,#painel-waze{display:none!important}';document.head.appendChild(st);function limpar(){document.querySelectorAll('.velocimetro,#painel-waze').forEach(function(el){el.remove();});}limpar();setInterval(limpar,700);})();

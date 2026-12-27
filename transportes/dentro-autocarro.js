@@ -385,5 +385,5 @@ function avaliar(){if(aAvaliar)return;var u=estadoUser();if(!u||Date.now()-u.t>6
   var margem=seg?top.total-seg.total:99;
   if(top.total>=74&&margem>=11)ativar(top.v);else if(top.total>=54)pergunta(top.v);
  }).catch(function(){aAvaliar=false;});}
-buscar();setInterval(buscar,15000);setInterval(avaliar,5000);
+buscar();setInterval(buscar,15000);setInterval(avaliar,5000);setInterval(function(){document.querySelectorAll('body *').forEach(function(el){if(el.children.length===0&&/num raio de/.test(el.textContent||'')){var p=el;for(var i=0;i<3&&p;i++){p.style.bottom='96px';p.style.marginBottom='0';p=p.parentElement;}}});},2000);
 })();

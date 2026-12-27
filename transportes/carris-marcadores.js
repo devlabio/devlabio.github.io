@@ -7,7 +7,7 @@ var URLS=[
  'https://gateway.carris.pt/gateway/gtfs/api/v2.8/GTFS/realtime/vehiclepositions',
  'https://gateway.carris.pt/gateway/xtranpassengerapi/api/v2.10/GTFS/realtime/vehiclepositions'
 ];
-var camada=null,anteriores={};
+var camada=null,anteriores={},marcadores={},ultimaLista=[];
 function mapaOk(){return typeof mapa!=='undefined'&&mapa&&typeof L!=='undefined';}
 function varint(b,p){var r=0n,s=0n;while(p.i<b.length){var x=b[p.i++];r|=BigInt(x&127)<<s;if(!(x&128))break;s+=7n;}return r;}
 function campos(b){var p={i:0},o={};while(p.i<b.length){var chave=Number(varint(b,p));if(!chave)break;var num=chave>>3,tipo=chave&7,val=null;if(tipo===0){val=varint(b,p);}else if(tipo===2){var n=Number(varint(b,p));val=b.slice(p.i,p.i+n);p.i+=n;}else if(tipo===5){val=b.slice(p.i,p.i+4);p.i+=4;}else if(tipo===1){val=b.slice(p.i,p.i+8);p.i+=8;}else break;if(!o[num])o[num]=[];o[num].push(val);}return o;}
@@ -29,13 +29,13 @@ async function buscar(){
  }
  throw new Error(ultimoErro);
 }
-async function atualizar(){
+function desenhar(){if(!mapaOk())return;if(!camada)camada=L.layerGroup().addTo(mapa);var limites=mapa.getBounds().pad(0.2);var vistos={};ultimaLista.forEach(function(v){if(!limites.contains([v.lat,v.lon]))return;vistos[v.trip]=1;var eletrico=/^E$/.test(v.linha);var texto=(v.vel!=null?v.vel+' km/h · ':'')+(eletrico?'🚋 ':'🚌 ')+v.linha;var m=marcadores[v.trip];if(!m){m=L.circleMarker([v.lat,v.lon],{radius:10,color:'#111',weight:2,fillColor:'#ffd400',fillOpacity:1}).bindTooltip(texto,{permanent:true,direction:'right',className:'etiqueta-autocarro'});marcadores[v.trip]=m;}else{m.setLatLng([v.lat,v.lon]);if(m.getTooltip())m.setTooltipContent(texto);}if(!camada.hasLayer(m))m.addTo(camada);});Object.keys(marcadores).forEach(function(k){if(!vistos[k]){camada.removeLayer(marcadores[k]);delete marcadores[k];}});} async function atualizar(){
  if(!mapaOk())return;
  try{
   var lista=await buscar();
   window.__carrisVeiculos=lista.length;
   if(!camada)camada=L.layerGroup().addTo(mapa);
-  camada.clearLayers();
+  ultimaLista=lista;desenhar();if(false)
   lista.forEach(function(v){
    var eletrico=/E$/.test(v.linha);var ant=anteriores[v.trip];var velTxt=v.vel!=null?' — '+v.vel+' km/h':'';var velTxt2=velTxt.replace(' \u2014 ','')+(velTxt?' km/h':''):'';if(v.vel==null&&ant){var dt=(Date.now()-ant.t)/1000;if(dt>5){var dLat=(v.lat-ant.lat)*111320,dLon=(v.lon-ant.lon)*111320*Math.cos(v.lat*Math.PI/180);var vv=Math.round(Math.sqrt(dLat*dLat+dLon*dLon)/dt*3.6);if(vv>=0&&vv<90)velTxt=' \u2014 '+vv+' km/h';}}anteriores[v.trip]={lat:v.lat,lon:v.lon,t:Date.now()};
    L.circleMarker([v.lat,v.lon],{radius:10,color:'#111',weight:2,fillColor:'#ffd400',fillOpacity:1})
@@ -48,6 +48,6 @@ async function atualizar(){
   estado('Carris Lisboa: feed oficial temporariamente indisponivel ('+String(e&&e.message||e)+')');
  }
 }
-function ligar(){if(!mapaOk()){setTimeout(ligar,500);return;}atualizar();setInterval(atualizar,15000);setInterval(function(){var vistos={};document.querySelectorAll('.leaflet-tooltip').forEach(function(el){var chave=(el.textContent||'')+'|'+(el.style.transform||'');if(vistos[chave])el.remove();else vistos[chave]=1;});},3000);}
+function ligar(){if(!mapaOk()){setTimeout(ligar,500);return;}atualizar();setInterval(atualizar,10000);var tDesenhar=null;mapa.on('moveend zoomend',function(){clearTimeout(tDesenhar);tDesenhar=setTimeout(desenhar,150);});setInterval(function(){var vistos={};document.querySelectorAll('.leaflet-tooltip').forEach(function(el){var chave=(el.textContent||'')+'|'+(el.style.transform||'');if(vistos[chave])el.remove();else vistos[chave]=1;});},3000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligar);else ligar();
 })();

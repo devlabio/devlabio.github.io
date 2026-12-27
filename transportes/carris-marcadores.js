@@ -1,0 +1,53 @@
+/* Marcadores Carris Lisboa/elettricos - feed oficial gateway.carris.pt GTFS-RT.
+   Camada propria, aspeto igual ao Metropolitana. Se o feed falhar, mensagem honesta. */
+(function(){
+if(window.__transitCarrisMarcadores)return;window.__transitCarrisMarcadores=true;
+var URLS=[
+ 'https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/realtime/vehiclepositions',
+ 'https://gateway.carris.pt/gateway/gtfs/api/v2.8/GTFS/realtime/vehiclepositions',
+ 'https://gateway.carris.pt/gateway/xtranpassengerapi/api/v2.10/GTFS/realtime/vehiclepositions'
+];
+var camada=null;
+function mapaOk(){return typeof mapa!=='undefined'&&mapa&&typeof L!=='undefined';}
+function varint(b,p){var r=0n,s=0n;while(p.i<b.length){var x=b[p.i++];r|=BigInt(x&127)<<s;if(!(x&128))break;s+=7n;}return r;}
+function campos(b){var p={i:0},o={};while(p.i<b.length){var chave=Number(varint(b,p));if(!chave)break;var num=chave>>3,tipo=chave&7,val=null;if(tipo===0){val=varint(b,p);}else if(tipo===2){var n=Number(varint(b,p));val=b.slice(p.i,p.i+n);p.i+=n;}else if(tipo===5){val=b.slice(p.i,p.i+4);p.i+=4;}else if(tipo===1){val=b.slice(p.i,p.i+8);p.i+=8;}else break;if(!o[num])o[num]=[];o[num].push(val);}return o;}
+function texto(b){return b?new TextDecoder().decode(b):'';}
+function float32(b){return b?new DataView(b.buffer,b.byteOffset,4).getFloat32(0,true):NaN;}
+function estado(msg){var el=document.getElementById('carris-estado');if(!msg){if(el)el.remove();return;}var mapaEl=document.getElementById('mapa');if(!mapaEl)return;if(!el){el=document.createElement('div');el.id='carris-estado';el.style.cssText='position:absolute;z-index:1100;left:10px;bottom:10px;background:#fff8e1;color:#5d4037;border:1px solid #ffb300;border-radius:10px;padding:6px 9px;font:600 12px system-ui;max-width:80%';mapaEl.appendChild(el);}el.textContent=msg;}
+async function buscar(){
+ var ultimoErro='';
+ for(var u=0;u<URLS.length;u++){
+  try{
+   var r=await fetch(URLS[u],{cache:'no-store'});
+   if(!r.ok){ultimoErro='HTTP '+r.status;continue;}
+   var feed=campos(new Uint8Array(await r.arrayBuffer()));
+   var lista=[];
+   (feed[2]||[]).forEach(function(ent){var e=campos(ent);if(!e[4])return;var v=campos(e[4][0]);if(!v[1]||!v[2])return;var viagem=campos(v[1][0]),pos=campos(v[2][0]);var linha=texto(viagem[5]&&viagem[5][0]).split('_')[0].toUpperCase();var lat=float32(pos[1]&&pos[1][0]),lon=float32(pos[2]&&pos[2][0]);var vel=float32(pos[5]&&pos[5][0]);if(!linha||!isFinite(lat)||!isFinite(lon))return;lista.push({linha:linha,lat:lat,lon:lon,vel:isFinite(vel)?Math.round(vel*3.6):0});});
+   if(lista.length)return lista;
+   ultimoErro='feed sem veiculos';
+  }catch(e){ultimoErro=String(e&&e.message||e);}
+ }
+ throw new Error(ultimoErro);
+}
+async function atualizar(){
+ if(!mapaOk())return;
+ try{
+  var lista=await buscar();
+  window.__carrisVeiculos=lista.length;
+  if(!camada)camada=L.layerGroup().addTo(mapa);
+  camada.clearLayers();
+  lista.forEach(function(v){
+   var eletrico=/E$/.test(v.linha);
+   L.circleMarker([v.lat,v.lon],{radius:10,color:'#111',weight:2,fillColor:'#ffd400',fillOpacity:1})
+    .bindTooltip((eletrico?'\uD83D\uDE8B ':'\uD83D\uDE8C ')+v.linha+' \u2014 '+v.vel+' km/h',{permanent:true,direction:'right',className:'etiqueta-autocarro'})
+    .addTo(camada);
+  });
+  estado(null);
+ }catch(e){
+  window.__carrisVeiculos=0;
+  estado('Carris Lisboa: feed oficial temporariamente indisponivel ('+String(e&&e.message||e)+')');
+ }
+}
+function ligar(){if(!mapaOk()){setTimeout(ligar,500);return;}atualizar();setInterval(atualizar,15000);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ligar);else ligar();
+})();

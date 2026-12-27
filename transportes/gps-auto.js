@@ -2,7 +2,7 @@
 (function(){
 if(window.__transitGpsAuto)return;window.__transitGpsAuto=true;
 var ZOOM=17,inicio=Date.now(),ultima=null,marcador=null,circulo=null,primeira=true,pausaAte=0,programatico=false;
-function removerBotao(){var b=document.getElementById('aproximar-localizacao');if(b)b.remove();document.querySelectorAll('button').forEach(function(x){if((x.textContent||'').indexOf('Aproximar localiza')>=0)x.remove();});}
+function removerBotao(){var b=document.getElementById('aproximar-localizacao');if(b)b.remove();try{if(typeof eu!=='undefined'&&eu&&eu!==marcador&&mapaOk()&&mapa.hasLayer(eu))mapa.removeLayer(eu);}catch(e){}document.querySelectorAll('button').forEach(function(x){if((x.textContent||'').indexOf('Aproximar localiza')>=0)x.remove();});}
 removerBotao();setInterval(removerBotao,1000);
 function mapaOk(){return typeof mapa!=='undefined'&&mapa&&typeof L!=='undefined';}
 function selecionado(){return document.body.classList.contains('trajeto-ativo')||!!document.getElementById('trajeto-selecionado');}

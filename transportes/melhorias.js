@@ -71,12 +71,14 @@
       var d = lerDestinos();
       if (guardado) d = d.filter(function (x) { return norm(x) !== norm(nome); });
       else d.push(nome);
-      gravarDestinos(d); chipsDestinos(); botaoFavorito();
+      gravarDestinos(d); chipsDestinos(); googleTopo(); quadradoPassos(); botaoFavorito();
     };
     if (!antigo) estado.parentNode.insertBefore(b, estado.nextSibling);
   }
 
-  function avisoGreve() { var ativo=document.activeElement; if(ativo && /INPUT|TEXTAREA|SELECT/.test(ativo.tagName)) return;
+  function googleTopo(){var topo=document.getElementById('topo-fixo');if(!topo)return;var btn=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /G Favoritos/.test(b.textContent);})[0];if(!btn)return;if(btn.parentNode!==topo){var linha=document.createElement('div');linha.id='google-topo';linha.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 8px 8px;background:#05070a';btn.style.cssText='background:#fff;color:#202124;border:0;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)';var info=document.createElement('span');info.textContent='⭐ Favoritos e destinos guardados na sua conta Google (opcional, sem guardar nome/email)';info.style.cssText='color:#cfd8dc;font-size:12px';linha.appendChild(btn);linha.appendChild(info);topo.appendChild(linha);}} function quadradoPassos(){var res=document.getElementById('resultado-rota');if(!res||!/Paragem mais perto/.test(res.textContent))return;var texto=res.textContent;var origem=(texto.match(/Paragem mais perto de si:\s*([^
+]+)/)||[])[1]||'';var destino=(texto.match(/Paragem perto do destino:\s*([^
+]+)/)||[])[1]||'';var linhas=texto.match(/linhas:\s*([0-9A-Za-z, ]+)/g)||[];var caixa=document.getElementById('quadrado-passos');if(!caixa){caixa=document.createElement('div');caixa.id='quadrado-passos';caixa.style.cssText='border:2px solid #ffb300;border-radius:14px;padding:12px;margin:10px 0;background:rgba(255,179,0,.08);line-height:1.55';res.parentNode.insertBefore(caixa,res.nextSibling);}var html='<strong>🧭 Passos identificados</strong><br>🚌 <strong>Autocarro</strong> — paragem de entrada: <strong>'+origem+'</strong>'+(linhas[0]?' · '+linhas[0]:'')+'<br>🚇 <strong>Metro</strong> / 🚆 <strong>Comboio CP</strong> — transbordo indicado no texto acima, na estação mais perto do destino<br>🏁 <strong>Paragem de saída/destino:</strong> <strong>'+destino+'</strong>'+(linhas[1]?' · '+linhas[1]:'');if(caixa.innerHTML!==html)caixa.innerHTML=html;} function avisoGreve() { var ativo=document.activeElement; if(ativo && /INPUT|TEXTAREA|SELECT/.test(ativo.tagName)) return;
     var greve = document.getElementById('avisos-greve');     if (!greve) { var cand = Array.prototype.slice.call(document.querySelectorAll('div,section,p,a,span,li')).filter(function (el) { var t = (el.textContent || '').trim(); return /Greve/.test(t) && /Fonte:/.test(t) && t.length < 400 && !el.querySelector('input,select'); }); cand.sort(function (a, b) { return a.textContent.length - b.textContent.length; }); greve = null; for (var i = 0; i < cand.length; i++) { var cs = getComputedStyle(cand[i]); if (cs.borderTopWidth !== '0px' || (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')) { greve = cand[i]; break; } } if (!greve) greve = cand[cand.length - 1] || null; if (greve) greve.id = 'avisos-greve'; }
     var main = document.querySelector('main'); var topo = document.getElementById('topo-fixo'); if (greve && topo && topo.nextSibling !== greve) topo.parentNode.insertBefore(greve, topo.nextSibling); if (greve) { greve.style.setProperty('position','static','important'); greve.style.setProperty('bottom','auto','important'); greve.style.setProperty('left','auto','important'); greve.style.setProperty('right','auto','important'); }
     if (!greve) return;     greve.style.setProperty('display','block','important');greve.style.setProperty('white-space','normal','important');greve.style.setProperty('overflow','visible','important');greve.style.setProperty('text-overflow','clip','important');greve.style.setProperty('max-height','none','important');
@@ -103,7 +105,7 @@
       var linha = inp.closest('.row') || inp.parentNode;
       linha.parentNode.insertBefore(caixa, linha.nextSibling);
     }
-    chipsDestinos();
+    chipsDestinos(); googleTopo(); quadradoPassos();
     botaoFavorito();
   }
   setInterval(avisoGreve, 500);  setInterval(painelAutocarro, 2000);  iniciar();

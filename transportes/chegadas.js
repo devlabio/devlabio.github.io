@@ -49,3 +49,5 @@ contador.textContent='🚌 '+perto+' num raio de 1 km · '+total+' a circular';
 }catch(e){contador.textContent='🚌 autocarros indisponíveis agora';}}
 atualizar();setInterval(atualizar,5000);mapa.on('moveend',atualizar);
 }catch(e){}})();
+/* Mensagem problema tecnico no preload. Backup antes: backup-transit-20261227-0519 */
+(function(){try{var vezes=0;var t=setInterval(function(){vezes++;var ecra=document.getElementById('transit-loading');if(ecra&&!document.getElementById('transit-problema')){var m=document.createElement('div');m.id='transit-problema';m.style.cssText='color:#ffcc80;font-size:14px;max-width:420px';m.textContent='⚠️ Se demorar mais de 5 segundos, pode ser um problema técnico. Feche e volte a abrir.';ecra.appendChild(m);}var contadores=document.querySelectorAll('#contador-final');for(var i=1;i<contadores.length;i++)contadores[i].remove();var botoes=[].filter.call(document.querySelectorAll('button'),function(b){return /Aproximar localização/.test(b.textContent);});for(var j=1;j<botoes.length;j++)botoes[j].remove();if(vezes>40)clearInterval(t);},250);}catch(e){}})();

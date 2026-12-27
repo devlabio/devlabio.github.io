@@ -24,9 +24,9 @@ for(var i=0;i<els.length;i++){var tx=els[i].textContent.trim();if(/num raio/.tes
 if(alvo){if(alvo.children.length===0){var curto=alvo.textContent.replace(/num raio de 1 km/,'num raio 1 km').replace(/\s+/g,' ').trim();if(alvo.textContent.trim()!==curto)alvo.textContent=curto;}
 alvo.style.position='absolute';alvo.style.bottom='8px';alvo.style.left='50%';alvo.style.transform='translateX(-50%)';alvo.style.zIndex='1000';alvo.style.pointerEvents='none';alvo.style.whiteSpace='nowrap';alvo.style.fontSize='12px';alvo.style.padding='4px 10px';alvo.style.borderRadius='999px';alvo.style.margin='0';if(alvo.parentElement!==mapaEl)mapaEl.appendChild(alvo);}
 /* Para onde vai a seguir ao mapa: extrair titulo+formulario da seccao do mapa */
-var destino=document.getElementById('destino')||mapaEl.closest('section');
+var destino=mapaEl.closest('section');
 var paraCaixa=document.getElementById('para-caixa');
-if(!paraCaixa&&destino){var h=titulo(/Para onde vai/);if(h&&destino.contains(h)){paraCaixa=document.createElement('section');paraCaixa.id='para-caixa';paraCaixa.className=destino.className;var form=destino.querySelector('form');paraCaixa.appendChild(h);if(form)paraCaixa.appendChild(form);var res=document.getElementById('resultado-rota');if(res)paraCaixa.appendChild(res);destino.parentElement.insertBefore(paraCaixa,destino.nextSibling);}}
+if(!paraCaixa&&destino){var h=titulo(/Para onde vai/);if(h&&destino.contains(h)){paraCaixa=document.createElement('section');paraCaixa.id='para-caixa';paraCaixa.className=destino.className;var linha=h.nextElementSibling;paraCaixa.appendChild(h);if(linha&&!linha.contains(mapaEl))paraCaixa.appendChild(linha);var estado=document.getElementById('estado');if(estado)paraCaixa.appendChild(estado);var res=document.getElementById('resultado-rota');if(res)paraCaixa.appendChild(res);destino.parentElement.insertBefore(paraCaixa,destino.nextSibling);}}
 /* nome paragem sempre visivel */
 var lista=document.getElementById('perto-lista');
 if(lista&&lista.parentElement){var p=document.getElementById('perto-paragem');if(!p){p=document.createElement('div');p.id='perto-paragem';}if(!p.textContent.trim())p.textContent='📍 Paragem mais próxima';p.style.display='block';if(p.parentElement!==lista.parentElement||p.nextSibling!==lista)lista.parentElement.insertBefore(p,lista);}

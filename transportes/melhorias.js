@@ -40,7 +40,7 @@
     '#backup-tema button{border:1px solid #8886;background:#8882;color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer;font:600 14px system-ui,sans-serif}' +
     'body.tema-claro{background:#f4f6f8!important;color:#14202b!important}' +
     'body.tema-claro section,body.tema-claro .card{background:#fff!important;color:#14202b!important}' +
-    'body.tema-claro input,body.tema-claro select{background:#fff!important;color:#14202b!important}';
+    'body.tema-claro input,body.tema-claro select{background:#fff!important;color:#14202b!important}' +    'body.tema-claro h1,body.tema-claro h2,body.tema-claro h3,body.tema-claro p,body.tema-claro footer{color:#14202b!important}';
   document.head.appendChild(css);
 
   function aplicarTema() {

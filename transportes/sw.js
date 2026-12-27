@@ -1,5 +1,5 @@
 /* Transit (devlabio) PWA v2 — ícone autocarro amarelo de frente */
-const VERSAO='2026.12.27-pwa6-mapa-fixo-cartao-autocarro-live';
+const VERSAO='2026.12.27-pwa7-teclado-greve-banner-google-topo';
 const CACHE='devlabio-transit-'+VERSAO;
 const FICHEIROS=['./','./index.html','./manifest.webmanifest','./73607_1_hyoi.jpg','./banner.webp'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FICHEIROS)}))});

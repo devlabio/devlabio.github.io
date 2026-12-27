@@ -84,7 +84,7 @@
     if (greve.innerHTML.indexOf('Aviso Geral:') >= 0) greve.innerHTML = greve.innerHTML.replace(/Aviso Geral:\s*/, '');    /* Duas linhas, sem reticências: quebra antes da fonte. */
     if (greve.dataset.duasLinhas !== greve.textContent) { greve.dataset.duasLinhas = greve.textContent;
       var html = greve.innerHTML;
-      var novo = html.replace(/\s*·\s*(<[^>]+>\s*)*(Fonte\s*:)/, '<br>$2'); if (novo === html && greve.textContent.indexOf('Fonte') >= 0) { var partes = greve.textContent.split(/\s*·\s*(?=Fonte\s*:)/); if (partes.length > 1) novo = partes[0] + '<br>' + partes.slice(1).join(' · '); }
+      var partes = greve.textContent.replace(/Aviso Geral:\s*/, '').split(/\s*·\s*(?=Fonte\s*:)/); var novo = partes.length > 1 ? partes[0].trim() + '<br>' + partes.slice(1).join(' · ').trim() : html;
       if (novo !== html) greve.innerHTML = novo;
     }
   }

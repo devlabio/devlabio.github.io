@@ -1936,3 +1936,81 @@ aplicar();setInterval(aplicar,150);
 
 /* Perto de si: destino limpo, estado visível, sem bolas. */
 (function(){function aplicar(){var p=document.getElementById('perto');if(!p)return;var bs=Array.prototype.slice.call(p.querySelectorAll('button'));var itens=bs.map(function(b){var titulo=(b.title||'').replace(/�/g,'🚌').replace(/➜/g,'→');var texto=(b.textContent||'').replace(/�/g,'🚌').replace(/➜/g,'→');var fonte=titulo||texto;var m=fonte.match(/🚌\s*(\d{3,4})\s*→\s*([^·]+)/);if(!m)m=texto.match(/🚌\s*(\d{3,4})\s*→\s*([^·]+)/);if(!m)return null;var destino=m[2].replace(/\s+/g,' ').trim().replace(/\s+P\d+$/,'');var hora=(titulo.match(/\b(\d{1,2}:\d{2})\b(?!.*\b\d{1,2}:\d{2}\b)/)||texto.match(/\b(\d{1,2}:\d{2})\b/)||[])[1]||'';var estado=titulo.indexOf('')>=0?'':(titulo.indexOf('')>=0?'':(texto.indexOf('')>=0||titulo.indexOf('')>=0?'':(texto.indexOf('')>=0||titulo.indexOf('')>=0?'':'')));return{b:b,linha:m[1],destino:destino,hora:hora,estado:estado};}).filter(Boolean);if(itens.length>1){var sufixo=itens[0].destino.split(' ');itens.slice(1).forEach(function(it){var palavras=it.destino.split(' ');var n=0;while(n<sufixo.length&&n<palavras.length&&sufixo[sufixo.length-1-n]===palavras[palavras.length-1-n])n++;sufixo=sufixo.slice(sufixo.length-n);});if(sufixo.length>=2){var corte=' '+sufixo.join(' ');itens.forEach(function(it){if(it.destino.length>corte.length&&it.destino.slice(-corte.length)===corte)it.destino=it.destino.slice(0,-corte.length).trim();});}}itens.forEach(function(it){var novo='🚌 '+it.linha+' → '+it.destino+(it.hora?' · '+it.hora:'')+' · '+it.estado;if((it.b.textContent||'').replace(/\s+/g,' ').trim()!==novo)it.b.textContent=novo;it.b.style.setProperty('color',it.estado===''?'#22c55e':(it.estado===''?'#ef4444':'#9ca3af'),'important');it.b.style.fontWeight='700';});}aplicar();setInterval(aplicar,16);})();
+/* Sem caixa vermelha: botão Ativar localização + Sugestões mesmo tamanho + trajeto numerado 1 2 3. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-ajustes-20261227';
+st.textContent='#localizacao{display:none!important}'
++'#localizar{display:none!important}'
++'#ativar-localizacao{display:block;width:100%;margin:8px 0;padding:12px;font-size:17px;font-weight:800;border-radius:12px;border:0;background:#16a34a;color:#fff;cursor:pointer}'
++'#ativar-localizacao.ativo{background:#14532d}'
++'.botoes-topo-iguais{flex:1 1 0!important;min-width:0!important;box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important}';
+document.head.appendChild(st);
+function estadoBtn(txt,ativo){var b=document.getElementById('ativar-localizacao');if(b){b.textContent=txt;b.classList.toggle('ativo',!!ativo);}}
+function pedir(){
+if(!navigator.geolocation){estadoBtn('📍 Localização indisponível neste navegador',false);return;}
+estadoBtn('📍 A ativar localização…',false);
+navigator.geolocation.getCurrentPosition(function(pos){
+var lat=pos.coords.latitude,lon=pos.coords.longitude;
+window.centroAtual=[lat,lon];
+try{CENTRO=[lat,lon];}catch(e){}
+try{posicaoAtual={lat:lat,lon:lon};}catch(e){}
+try{mapa.setView([lat,lon],16);}catch(e){}
+try{if(typeof atualizar==='function')atualizar();}catch(e){}
+try{if(typeof mostrarPerto==='function')mostrarPerto();}catch(e){}
+estadoBtn('📍 Localização ativa',true);
+},function(){estadoBtn('📍 Ativar localização',false);},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+function garantirBotao(){
+if(document.getElementById('ativar-localizacao'))return;
+var b=document.createElement('button');b.id='ativar-localizacao';b.type='button';
+b.textContent='📍 Ativar localização';
+b.addEventListener('click',function(){pedir();});
+var loc=document.getElementById('localizacao');var h1=document.querySelector('h1');
+if(loc&&loc.parentElement)loc.parentElement.insertBefore(b,loc.nextSibling);
+else if(h1&&h1.parentElement)h1.parentElement.insertBefore(b,h1.nextSibling);
+else document.body.insertBefore(b,document.body.firstChild);
+}
+function botoesTopo(){
+var els=Array.prototype.slice.call(document.querySelectorAll('a,button')).filter(function(el){
+var t=(el.textContent||'').trim();
+return t.length<25&&/Instalar|Partilhar|Sugestões/.test(t);
+});
+if(els.length<2)return;
+var pai=els[0].parentElement;
+if(!pai||els.some(function(el){return el.parentElement!==pai;}))return;
+if((pai.textContent||'').trim().length>80)return;
+pai.style.display='flex';pai.style.gap='8px';pai.style.alignItems='stretch';
+els.forEach(function(el){el.classList.add('botoes-topo-iguais');});
+}
+function numerarTrajeto(){
+['resultadoTrajeto','estado'].forEach(function(id){
+var caixa=document.getElementById(id);if(!caixa)return;
+var passos=caixa.querySelectorAll('.passo-percurso');
+if(passos.length){
+Array.prototype.forEach.call(passos,function(p,i){
+var t=(p.textContent||'').replace(/^\s+/,'');
+if(!/^\d+\.\s/.test(t))p.insertBefore(document.createTextNode((i+1)+'. '),p.firstChild);
+});
+return;
+}
+var n=0;
+Array.prototype.forEach.call(caixa.childNodes,function(node){
+if(node.nodeType!==3)return;
+var t=node.nodeValue||'';var limpo=t.replace(/^\s+/,'');
+if(/^\d+\.\s*(🚶|🚌)/.test(limpo)){n++;return;}
+if(/^(🚶|🚌)/.test(limpo)){n++;node.nodeValue=t.replace(/^(\s*)/,'$1'+n+'. ');}
+});
+});
+}
+function aplicar(){garantirBotao();botoesTopo();numerarTrajeto();}
+aplicar();setInterval(aplicar,700);
+setTimeout(function(){
+if(navigator.permissions&&navigator.permissions.query){
+navigator.permissions.query({name:'geolocation'}).then(function(p){
+if(p.state!=='denied')pedir();
+p.onchange=function(){if(p.state==='granted')pedir();};
+}).catch(function(){pedir();});
+}else pedir();
+},800);
+})();

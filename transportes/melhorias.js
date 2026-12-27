@@ -29,7 +29,7 @@
 
   var css = document.createElement('style');
   css.textContent =
-    '#avisos-greve{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-height:none!important;line-height:1.35!important}' +     '@media (max-width:700px){#avisos-greve{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:9999!important}body{padding-bottom:96px!important}}' +
+    '#avisos-greve br{display:block!important}#avisos-greve{display:block!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-height:none!important;line-height:1.35!important}' +     '@media (max-width:700px){#avisos-greve{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:9999!important}body{padding-bottom:96px!important}}' +
     '.btn-fav-destino{display:inline-flex;align-items:center;gap:8px;margin:10px 0 2px;padding:10px 18px;border:0;border-radius:999px;cursor:pointer;font:600 15px system-ui,sans-serif;color:#3a2a00;background:linear-gradient(135deg,#ffe082,#ffb300);box-shadow:0 4px 14px rgba(255,179,0,.45);transition:transform .15s,box-shadow .15s}' +
     '.btn-fav-destino:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,179,0,.6)}' +
     '.btn-fav-destino.guardado{background:linear-gradient(135deg,#c8e6c9,#66bb6a);color:#10331a;box-shadow:0 4px 14px rgba(102,187,106,.45)}' +
@@ -82,7 +82,7 @@
     if (!greve) return;
     /* No telemóvel fica fixo no rodapé (CSS); no resto fica onde está. */
     if (greve.innerHTML.indexOf('Aviso Geral:') >= 0) greve.innerHTML = greve.innerHTML.replace(/Aviso Geral:\s*/, '');    /* Duas linhas, sem reticências: quebra antes da fonte. */
-    if (!greve.querySelector('br')) {
+    if (greve.dataset.duasLinhas !== greve.textContent) { greve.dataset.duasLinhas = greve.textContent;
       var html = greve.innerHTML;
       var novo = html.replace(/\s*·\s*(<[^>]+>\s*)*(Fonte\s*:)/, '<br>$2'); if (novo === html && greve.textContent.indexOf('Fonte') >= 0) { var partes = greve.textContent.split(/\s*·\s*(?=Fonte\s*:)/); if (partes.length > 1) novo = partes[0] + '<br>' + partes.slice(1).join(' · '); }
       if (novo !== html) greve.innerHTML = novo;

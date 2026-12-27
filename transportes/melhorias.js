@@ -77,7 +77,7 @@
   }
 
   function avisoGreve() {
-    var greve = document.getElementById('avisos-greve');     if (!greve) { var cand = Array.prototype.slice.call(document.querySelectorAll('div,section,p,a,span,li')).filter(function (el) { var t = (el.textContent || '').trim(); return /Greve/.test(t) && /Fonte:/.test(t) && t.length < 220 && !el.querySelector('button,h1,h2,input,select'); }); cand.sort(function (a, b) { return a.textContent.length - b.textContent.length; }); greve = null; for (var i = 0; i < cand.length; i++) { var cs = getComputedStyle(cand[i]); if (cs.borderTopWidth !== '0px' || (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')) { greve = cand[i]; break; } } if (!greve) greve = cand[cand.length - 1] || null; if (greve) greve.id = 'avisos-greve'; }
+    var greve = document.getElementById('avisos-greve');     if (!greve) { var cand = Array.prototype.slice.call(document.querySelectorAll('div,section,p,a,span,li')).filter(function (el) { var t = (el.textContent || '').trim(); return /Greve/.test(t) && /Fonte:/.test(t) && t.length < 220 && !el.querySelector('h1,h2,input,select'); }); cand.sort(function (a, b) { return a.textContent.length - b.textContent.length; }); greve = null; for (var i = 0; i < cand.length; i++) { var cs = getComputedStyle(cand[i]); if (cs.borderTopWidth !== '0px' || (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')) { greve = cand[i]; break; } } if (!greve) greve = cand[cand.length - 1] || null; if (greve) greve.id = 'avisos-greve'; }
     var main = document.querySelector('main');
     if (!greve) return;
     /* No telemóvel fica fixo no rodapé (CSS); no resto fica onde está. */

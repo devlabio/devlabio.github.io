@@ -19,7 +19,7 @@ try{var favs=JSON.parse(localStorage.getItem('devlabio-transit-favoritos')||'[]'
 var rota=null;
 document.getElementById('ir').onclick=async function(){var nome=document.getElementById('destino').value.trim();var estado=document.getElementById('estado');if(!nome){estado.textContent='Escreva um destino.';return;}estado.textContent='A procurar '+nome+'…';try{var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(nome+', Portugal'));var j=await r.json();if(!j.length){estado.textContent='Destino não encontrado.';return;}var destino=[+j[0].lat,+j[0].lon];var inicio=posicao||CENTRO;if(rota)mapa.removeLayer(rota);rota=L.polyline([inicio,destino],{color:'#00c853',weight:5}).addTo(mapa);L.marker(destino).addTo(mapa).bindPopup('🏁 '+nome);mapa.fitBounds(rota.getBounds(),{padding:[30,30]});estado.textContent='1. Partir da sua localização.\n2. Seguir a linha no mapa até '+nome+'.\n3. Chegar ao destino 🏁';}catch(e){estado.textContent='Erro a procurar o destino. Tente outra vez.';}};
 </script>
-<script src="chegadas.js?v=202612270451"></script>
+<script src="chegadas.js?v=202612270457"></script>
 </body></html>
 <style>#mapa .leaflet-tile,#mapa .leaflet-pane{opacity:1!important;filter:none!important}#mapa .leaflet-control-zoom a{color:#111!important;background:#fff!important}</style><script>setTimeout(function(){try{mapa.invalidateSize();}catch(e){}},700);</script>
 <script>try{L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'}).addTo(mapa);}catch(e){}</script>

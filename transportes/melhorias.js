@@ -81,7 +81,7 @@
     var main = document.querySelector('main');
     if (!greve) return;
     /* No telemóvel fica fixo no rodapé (CSS); no resto fica onde está. */
-    /* Duas linhas, sem reticências: quebra antes da fonte. */
+    if (greve.innerHTML.indexOf('Aviso Geral:') >= 0) greve.innerHTML = greve.innerHTML.replace(/Aviso Geral:\s*/, '');    /* Duas linhas, sem reticências: quebra antes da fonte. */
     if (!greve.querySelector('br')) {
       var html = greve.innerHTML;
       var novo = html.replace(/\s*·\s*(<[^>]+>\s*)*(Fonte\s*:)/, '<br>$2'); if (novo === html && greve.textContent.indexOf('Fonte') >= 0) { var partes = greve.textContent.split(/\s*·\s*(?=Fonte\s*:)/); if (partes.length > 1) novo = partes[0] + '<br>' + partes.slice(1).join(' · '); }

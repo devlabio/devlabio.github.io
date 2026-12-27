@@ -2258,3 +2258,33 @@ aplicar();setInterval(aplicar,1500);
 })();
 /* App: abrir instalada, senão Play (intent data-app); sem botões de instalação. */
 (function(){function tirar(){document.querySelectorAll('button').forEach(function(b){if(/Instalar/.test(b.textContent||''))b.remove();});document.querySelectorAll('.abrir-app').forEach(function(el){el.remove();});}tirar();setInterval(tirar,1500);})();
+/* Estilo preto fundo, branco resto; favorito só ícone entre pesquisa e lupa; sem Só favoritos. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-preto-branco';
+st.textContent='html,body,main{background:#000!important;color:#fff!important}'
++'section,.card,footer{background:#000!important;color:#fff!important;border-color:#fff!important}'
++'h1,h2,h3,p,span,div,label,a{color:#fff}'
++'button{background:#fff!important;color:#000!important;border:1px solid #fff!important}'
++'a.card{background:#fff!important;color:#000!important}'
++'a.card span,a.card small{color:#000!important}'
++'input,select{background:#fff!important;color:#000!important}'
++'#perto{background:#000!important;border:1px solid #fff}'
++'#perto button{background:#fff!important;color:#000!important}'
++'#perto,#perto *{color:#fff}'
++'#perto button,#perto button *{color:#000!important}';
+document.head.appendChild(st);
+function aplicar(){
+document.querySelectorAll('label').forEach(function(l){if(/Só favoritos/.test(l.textContent||''))l.remove();});
+document.querySelectorAll('input[type="checkbox"]').forEach(function(c){var p=c.parentElement;if(p&&/Só favoritos/.test(p.textContent||''))p.remove();else if(/favorit/i.test(c.id||''))c.remove();});
+var linha=document.getElementById('linha');
+var lupa=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return (b.getAttribute('aria-label')||'')==='ver horários'||(b.textContent||'').trim()==='🔍';});
+var fav=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return /Guardar linha como favorita/.test(b.getAttribute('aria-label')||b.title||'');});
+if(linha&&lupa&&fav){
+fav.textContent='⭐';fav.title='Favorito';
+fav.style.flex='0 0 auto';fav.style.padding='10px 12px';fav.style.fontSize='20px';
+if(fav.parentElement!==lupa.parentElement||fav.nextElementSibling!==lupa)lupa.parentElement.insertBefore(fav,lupa);
+}
+}
+aplicar();setInterval(aplicar,1500);
+})();

@@ -2147,3 +2147,69 @@ conteudo.appendChild(botao);
 melhorarPopup();
 setInterval(melhorarPopup,900);
 })();
+/* Sem menus de secções: botões bonitos diretos site/app/Play + mapa trajeto detalhado. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-botoes-mapa-20261227';
+st.textContent='#autocarros>h2,#comboios>h2,#tvde>h2{display:none!important}'
++'#autocarros,#comboios,#tvde{display:block!important;margin:14px 0}'
++'#autocarros .grid,#comboios .grid,#tvde .grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}'
++'a.card{display:block!important;padding:16px 14px!important;border-radius:16px!important;background:linear-gradient(145deg,#14532d,#16a34a)!important;color:#fff!important;text-decoration:none!important;font-weight:900;font-size:17px;box-shadow:0 8px 20px rgba(0,0,0,.25);border:0!important}'
++'a.card span{display:block;margin-top:5px;font-size:13px;font-weight:600;opacity:.9}'
++'a.card:active{transform:scale(.98)}'
++'.abrir-app{display:block;margin-top:8px;font-size:12px;background:rgba(255,255,255,.22);border-radius:999px;padding:4px 8px;text-align:center}'
++'.trajeto-rotulo{display:inline-block!important;background:#111827!important;color:#fff!important;border:2px solid #facc15!important;border-radius:999px!important;padding:3px 8px!important;font-size:13px!important;font-weight:900!important;white-space:nowrap}'
++'.paragem-mapa{font-size:20px!important;text-shadow:0 1px 3px #fff}'
++'.nome-paragem{display:inline-block;background:rgba(255,255,255,.94);color:#111827;border-radius:8px;padding:2px 6px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3)}';
+document.head.appendChild(st);
+var promptInstalar=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptInstalar=e;});
+function instalada(){return window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches;}
+function botoesDiretos(){
+['autocarros','comboios','tvde'].forEach(function(id){
+var s=document.getElementById(id);if(!s)return;
+s.removeAttribute('hidden');s.style.display='block';
+var grelha=s.querySelector('.grid');
+if(grelha){grelha.removeAttribute('hidden');grelha.style.display='grid';}
+});
+document.querySelectorAll('a.card[data-app]').forEach(function(a){
+if(!a.querySelector('.abrir-app')){
+var etiqueta=document.createElement('small');etiqueta.className='abrir-app';
+etiqueta.textContent='▶️ Abrir app instalada · instalar na Play';
+a.appendChild(etiqueta);
+}
+});
+var instalar=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return /Instalar|Abrir app/.test(b.textContent||'');});
+if(instalar&&!instalar.dataset.transitInstalar){
+instalar.dataset.transitInstalar='1';
+if(instalada())instalar.textContent='▶️ Abrir app';
+instalar.addEventListener('click',function(e){
+if(instalada()){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});return;}
+if(promptInstalar){e.preventDefault();promptInstalar.prompt();}
+},true);
+}
+}
+function mapaNormal(){
+var normal=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return /Normal/.test(b.textContent||'');});
+if(normal&&normal.getAttribute('aria-pressed')!=='true')normal.click();
+try{if(window.mapa){mapa.options.maxZoom=20;if(mapa.setMaxZoom)mapa.setMaxZoom(20);}}catch(e){}
+}
+var zoomTrajetoFeito=false;
+function mapaTrajeto(){
+document.querySelectorAll('.paragem-mapa').forEach(function(el){
+var nome=el.getAttribute('title')||el.dataset.nome||'';
+if(nome&&!el.querySelector('.nome-paragem')){
+var rotulo=document.createElement('span');rotulo.className='nome-paragem';rotulo.textContent='🚏 '+nome;el.appendChild(rotulo);
+}
+});
+var ativo=document.body.classList.contains('trajeto-ativo')||!!document.querySelector('.trajeto-rotulo');
+if(ativo&&!zoomTrajetoFeito){
+zoomTrajetoFeito=true;mapaNormal();
+try{if(window.mapa)mapa.setZoom(Math.min(18,mapa.getMaxZoom?mapa.getMaxZoom():18));}catch(e){}
+}
+if(!ativo)zoomTrajetoFeito=false;
+}
+botoesDiretos();
+setTimeout(mapaNormal,1200);
+setInterval(function(){botoesDiretos();mapaTrajeto();},2000);
+})();

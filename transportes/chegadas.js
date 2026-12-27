@@ -2256,3 +2256,5 @@ b.setAttribute(attr,v.replace(/(Marquês de Pombal)\s+Marquês\b/g,'$1'));
 }
 aplicar();setInterval(aplicar,1500);
 })();
+/* App: abrir instalada, senão Play (intent data-app); sem botões de instalação. */
+(function(){function tirar(){document.querySelectorAll('button').forEach(function(b){if(/Instalar/.test(b.textContent||''))b.remove();});document.querySelectorAll('.abrir-app').forEach(function(el){el.remove();});}tirar();setInterval(tirar,1500);})();

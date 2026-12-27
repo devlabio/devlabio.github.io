@@ -185,7 +185,7 @@ var idxV=-1;(p.path||[]).forEach(function(s,i){if(String(s.stop_id)===String(v.s
 (p.path||[]).slice(Math.max(0,idxV)).forEach(function(s){var st=stops[String(s.stop_id)];if(!st)return;var ll=[+st.lat,+st.lon];
 L.circleMarker(ll,{pane:'trajeto',radius:5,color:'#1565c0',weight:2,fillColor:'#fff',fillOpacity:1}).addTo(grupo);
 var hora=horaViagem(p,v.trip_id,s.stop_id);
-L.marker(ll,{pane:'trajeto',interactive:false,icon:L.divIcon({className:'transit-paragem-label',html:'<span>'+esc(st.name||s.stop_id)+(hora?' · '+hora:'')+'</span>',iconSize:null,iconAnchor:[-8,8]})}).addTo(grupo);});
+L.marker(ll,{pane:'trajeto',interactive:false,icon:L.divIcon({className:'transit-paragem-label',html:'<span>'+esc(st.name||s.stop_id)+(hora?' · '+hora:'')+'</span>',iconSize:[1,1],iconAnchor:[-8,8]})}).addTo(grupo);});
 L.marker([lat,lon],{pane:'trajeto',zIndexOffset:1000,icon:L.divIcon({className:'transit-bus-icon',html:svgBus(v.line_id,v.speed),iconSize:[96,96],iconAnchor:[48,66]})}).addTo(grupo);
 grupo.addTo(mapa);document.body.classList.add('trajeto-ativo');sel=v;
 var mapaEl=document.getElementById('mapa');var rot=document.getElementById('trajeto-rotulo');
@@ -209,7 +209,7 @@ var pt;try{pt=mapa.mouseEventToContainerPoint(e);}catch(err){return;}
 var tip=t.closest('.leaflet-tooltip');var linhaTip=tip?(tip.textContent.match(/(\d{3,4}[A-Za-z]?)/)||[])[1]:null;var melhor=null,md=1e9;vs.forEach(function(v){if(!isFinite(+v.lat))return;if(linhaTip&&String(v.line_id)!==linhaTip)return;var p=mapa.latLngToContainerPoint([+v.lat,+v.lon]);var d=Math.hypot(p.x-pt.x,p.y-pt.y);if(d<md){md=d;melhor=v;}});
 if(melhor&&md<=90){e.preventDefault();e.stopPropagation();mostrar(melhor,true);}}
 },true);
-veiculos().catch(function(){});
+veiculos().catch(function(){});paragens().catch(function(){});setInterval(function(){veiculos().catch(function(){});},15000);
 })();
 
 /* 2026-12-27 A chegar: paragem do utilizador por GPS (<=250m), autocarro em movimento <=1000m dessa paragem, pattern confirmado a passar nela à frente, hora oficial da viagem. Aviso compacto fixo no fundo/meio do mapa, texto curto não extensível. Backup: backup-transit-20261227-1653-a-chegar */

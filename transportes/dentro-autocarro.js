@@ -326,7 +326,7 @@ function campos(buf){var out={},i=0;function varint(){var r=0,s=0;while(i<buf.le
   else if(wire===1){(out[num]=out[num]||[]).push(buf.slice(i,i+8));i+=8;}else break;}return out;}
 function texto(b){try{return new TextDecoder().decode(b);}catch(e){return '';}}
 function f32(b){if(!b||b.length<4)return NaN;return new DataView(b.buffer,b.byteOffset,4).getFloat32(0,true);}
-function buscarCarris(){return fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/vehiclePositions').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){
+function buscarCarris(){return fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/realtime/vehiclepositions').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){
  var feed=campos(new Uint8Array(ab));(feed[2]||[]).forEach(function(ent){var e=campos(ent);if(!e[4])return;var vp=campos(e[4][0]);if(!vp[2])return;
   var p=campos(vp[2][0]),viagem=vp[1]?campos(vp[1][0]):{},desc=vp[8]?campos(vp[8][0]):{},linha=viagem[5]?texto(viagem[5][0]):'';if(!linha)return;
   registar({id:'carris:'+(desc[1]?texto(desc[1][0]):''),operador:'carris',linha:linha,pattern:'',trip:viagem[1]?texto(viagem[1][0]):'',pos:[f32(p[1]&&p[1][0]),f32(p[2]&&p[2][0])],vel:p[5]?f32(p[5][0])*3.6:0,rumo:p[3]?f32(p[3][0]):null,t:vp[5]?vp[5][0]*1000:Date.now(),destino:''});});}).catch(function(){});}

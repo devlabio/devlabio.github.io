@@ -2213,3 +2213,5 @@ botoesDiretos();
 setTimeout(mapaNormal,1200);
 setInterval(function(){botoesDiretos();mapaTrajeto();},2000);
 })();
+/* Sem botão Ativar localização (localização automática mantém-se). */
+(function(){var st=document.createElement('style');st.id='transit-sem-botao-localizacao';st.textContent='#ativar-localizacao{display:none!important}';document.head.appendChild(st);})();

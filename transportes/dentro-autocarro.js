@@ -211,3 +211,40 @@ if(melhor&&md<=90){e.preventDefault();e.stopPropagation();mostrar(melhor,true);}
 },true);
 veiculos().catch(function(){});
 })();
+
+/* 2026-12-27 A chegar: paragem do utilizador por GPS (<=250m), autocarro em movimento <=1000m dessa paragem, pattern confirmado a passar nela à frente, hora oficial da viagem. Aviso compacto fixo no fundo/meio do mapa, texto curto não extensível. Backup: backup-transit-20261227-1653-a-chegar */
+(function(){'use strict';if(window.__transitAChegar)return;window.__transitAChegar=1;
+var API='https://api.carrismetropolitana.pt/v2/',parCache=null,patCache={};
+function j(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();});}
+function dist(a,b){var R=6371000,x=(b[1]-a[1])*Math.PI/180*Math.cos((a[0]+b[0])*Math.PI/360),y=(b[0]-a[0])*Math.PI/180;return Math.sqrt(x*x+y*y)*R;}
+function fmtHora(h){var m=String(h||'').match(/(\d{1,2}):(\d{2})/);return m?('0'+(+m[1]%24)).slice(-2)+':'+m[2]:null;}
+function aviso(){var mapaEl=document.getElementById('mapa');if(!mapaEl)return null;var el=document.getElementById('transit-a-chegar');
+if(!el){el=document.createElement('div');el.id='transit-a-chegar';el.setAttribute('role','status');
+el.style.cssText='position:absolute;z-index:1300;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;display:none;background:rgba(10,25,47,.94);color:#fff;border:1px solid rgba(255,212,0,.85);border-radius:999px;padding:7px 12px;font:700 13px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+mapaEl.appendChild(el);}return el;}
+function esconder(){var el=aviso();if(el)el.style.display='none';}
+function padrao(pid){pid=String(pid||'').replace(/^\[[^\]]+\]/,'');if(!pid)return Promise.resolve(null);if(patCache[pid])return Promise.resolve(patCache[pid]);return j(API+'patterns/'+encodeURIComponent(pid)).then(function(d){var p=Array.isArray(d)?d[0]:d;patCache[pid]=p;return p;});}
+function horaViagem(p,tripId,stopId){if(!p||!p.trips)return null;var t=null;p.trips.forEach(function(x){if(x.trip_id===tripId)t=x;});if(!t||!t.schedule)return null;var e=null;t.schedule.forEach(function(s){if(String(s.stop_id)===String(stopId))e=s;});return e?fmtHora(e.arrival_time_24h||e.departure_time_24h):null;}
+var aVer=false;
+function verificar(){if(aVer)return;var pos=(typeof posicao!=='undefined'&&posicao)?posicao:null;if(!pos){esconder();return;}aVer=true;
+var pStops=parCache?Promise.resolve(parCache):j(API+'stops').then(function(d){parCache=d||[];return parCache;});
+Promise.all([pStops,j(API+'vehicles')]).then(function(res){var stops=res[0],vs=res[1]||[];
+var paragem=null,dp=1e18;stops.forEach(function(s){var d=dist(pos,[+s.lat,+s.lon]);if(d<dp){dp=d;paragem=s;}});
+if(!paragem||dp>250){esconder();return null;}
+var linhas=(paragem.lines||[]).map(String);
+var cand=vs.filter(function(v){return isFinite(+v.lat)&&isFinite(+v.lon)&&(+v.speed>0||v.current_status==='IN_TRANSIT_TO')&&(!linhas.length||linhas.indexOf(String(v.line_id))>=0);})
+.map(function(v){return{v:v,d:dist([+paragem.lat,+paragem.lon],[+v.lat,+v.lon])};})
+.filter(function(x){return x.d<=1000;}).sort(function(a,b){return a.d-b.d;}).slice(0,12);
+var melhor=null;var seq=Promise.resolve();
+cand.forEach(function(x){seq=seq.then(function(){if(melhor)return null;return padrao(x.v.pattern_id).then(function(p){if(!p||!p.path)return;
+var idxParagem=-1,idxVeiculo=-1;p.path.forEach(function(s,i){if(String(s.stop_id)===String(paragem.id))idxParagem=i;if(String(s.stop_id)===String(x.v.stop_id))idxVeiculo=i;});
+if(idxParagem<0||(idxVeiculo>=0&&idxParagem<idxVeiculo))return;
+var hora=horaViagem(p,x.v.trip_id,paragem.id);if(!hora)return;
+melhor={linha:String(x.v.line_id),d:Math.round(x.d),hora:hora};}).catch(function(){});});});
+return seq.then(function(){var el=aviso();if(!el)return;
+if(!melhor){el.style.display='none';return;}
+el.textContent='🚌 A chegar '+melhor.linha+' · '+melhor.d+'m · '+melhor.hora;
+el.style.display='block';});
+}).catch(function(){esconder();}).then(function(){aVer=false;});}
+setInterval(verificar,10000);setTimeout(verificar,2000);
+})();

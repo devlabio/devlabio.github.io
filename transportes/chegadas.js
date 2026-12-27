@@ -2215,3 +2215,5 @@ setInterval(function(){botoesDiretos();mapaTrajeto();},2000);
 })();
 /* Sem botão Ativar localização (localização automática mantém-se). */
 (function(){var st=document.createElement('style');st.id='transit-sem-botao-localizacao';st.textContent='#ativar-localizacao{display:none!important}';document.head.appendChild(st);})();
+/* Remover subtítulo Lisboa · Loures — autocarros, comboios, metro e TVDE. */
+(function(){function tirar(){document.querySelectorAll('p,div,span').forEach(function(el){var t=(el.textContent||'').trim();if(t==='Lisboa · Loures — autocarros, comboios, metro e TVDE'||t==='Lisboa · Loures — autocarros, comboios, metro e TVDE.')el.style.display='none';});}tirar();setInterval(tirar,2000);})();

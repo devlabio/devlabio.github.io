@@ -312,8 +312,8 @@ function mostrar(v,centrar,prefixo){if(typeof mapa==='undefined'||typeof L==='un
     mk.bindTooltip(hora,{permanent:true,direction:'top',offset:[0,-6],className:'transit-fix-hora'});}
    mk.bindPopup('<b>'+esc(s.nome)+'</b>');});
  }).catch(function(){if(minha===seqMostrar)desenhaRotulo('trajeto indisponível');});}
-window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var card=t.closest('#perto-lista [data-veiculo]');if(!card)return;
- var d=card.dataset,v={id:(d.operador||'metro')+':'+d.veiculo,operador:d.operador||'metro',linha:d.linha||'',pattern:d.pattern||'',pos:[+d.lat,+d.lon],destino:d.destino||'',vel:+d.velocidade||0,trip:d.trip||''};
+window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var card=t.closest('#perto-lista [data-veiculo]');if(!card){if(t.closest('#mapa')&&!t.closest('button')&&typeof mapa!=='undefined'&&typeof veiculos!=='undefined'){var pt=mapa.latLngToContainerPoint(mapa.mouseEventToLatLng(e)),melhor=null,md=91;Object.keys(veiculos).forEach(function(k){var v=veiculos[k],p=mapa.latLngToContainerPoint(v.pos),dd=Math.hypot(p.x-pt.x,p.y-pt.y);if(dd<md){md=dd;melhor=v;}});if(melhor)setTimeout(function(){mostrar(melhor,true);},0);}return;}
+ var d=card.dataset,v=veiculos[(d.operador||'metro')+':'+d.veiculo]||veiculos['metro:'+d.veiculo]||veiculos['carris:'+d.veiculo]||{id:(d.operador||'metro')+':'+d.veiculo,operador:d.operador||'metro',linha:d.linha||'',pattern:d.pattern||'',pos:[+(d.lat||d.latitude),+(d.lon||d.longitude)],destino:d.destino||'',vel:+d.velocidade||0,trip:d.trip||''};if(d.pattern)v.pattern=d.pattern;if(d.linha)v.linha=d.linha;
  if(isFinite(v.pos[0])&&isFinite(v.pos[1]))setTimeout(function(){mostrar(v,true);},0);},true);
 var veiculos={},historico=[],candidato=null,recusados={},perguntado={},aAvaliar=false,seqAnterior={};
 function registar(v){if(!v.id||!isFinite(v.pos[0]))return;var ant=veiculos[v.id];if(ant&&dist(ant.pos,v.pos)>15){v.ant=ant.pos;v.antT=ant.t;}else if(ant){v.ant=ant.ant;v.antT=ant.antT;}veiculos[v.id]=v;}

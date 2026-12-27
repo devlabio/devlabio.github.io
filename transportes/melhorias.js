@@ -1,5 +1,5 @@
-/* Transit melhorias: empresa conhecida como destino, ⭐ favoritos após pesquisa,
-   aviso de greve numa linha no topo, backup e tema. */
+/* Transit melhorias: empresa conhecida como destino, ⭐ favoritos após pesquisa
+   e aviso de greve em duas linhas, fixo no rodapé do telemóvel, sem reticências. Tema intacto. */
 (function () {
   'use strict';
   var CONHECIDOS = [
@@ -24,32 +24,18 @@
   };
 
   var CHAVE_DESTINOS = 'devlabio-transit-destinos-favoritos';
-  var CHAVE_TEMA = 'devlabio-transit-tema';
   function lerDestinos() { try { return JSON.parse(localStorage.getItem(CHAVE_DESTINOS) || '[]'); } catch (e) { return []; } }
   function gravarDestinos(d) { try { localStorage.setItem(CHAVE_DESTINOS, JSON.stringify(d)); } catch (e) {} }
 
   var css = document.createElement('style');
   css.textContent =
-    '#avisos-greve{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-height:2.2em!important}' +
+    '#avisos-greve{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-height:none!important;line-height:1.35!important}' +     '@media (max-width:700px){#avisos-greve{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;z-index:9999!important}body{padding-bottom:96px!important}}' +
     '.btn-fav-destino{display:inline-flex;align-items:center;gap:8px;margin:10px 0 2px;padding:10px 18px;border:0;border-radius:999px;cursor:pointer;font:600 15px system-ui,sans-serif;color:#3a2a00;background:linear-gradient(135deg,#ffe082,#ffb300);box-shadow:0 4px 14px rgba(255,179,0,.45);transition:transform .15s,box-shadow .15s}' +
     '.btn-fav-destino:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,179,0,.6)}' +
     '.btn-fav-destino.guardado{background:linear-gradient(135deg,#c8e6c9,#66bb6a);color:#10331a;box-shadow:0 4px 14px rgba(102,187,106,.45)}' +
     '#destinos-favoritos{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}' +
-    '#destinos-favoritos button{border:1px solid #ffb300;background:rgba(255,179,0,.15);color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer;font:600 14px system-ui,sans-serif}' +
-    '#backup-tema{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}' +
-    '#backup-tema button{border:1px solid #8886;background:#8882;color:inherit;border-radius:999px;padding:8px 14px;cursor:pointer;font:600 14px system-ui,sans-serif}' +
-    'body.tema-claro{background:#f4f6f8!important;color:#14202b!important}' +
-    'body.tema-claro section,body.tema-claro .card{background:#fff!important;color:#14202b!important}' +
-    'body.tema-claro input,body.tema-claro select{background:#fff!important;color:#14202b!important}' +    'body.tema-claro h1,body.tema-claro h2,body.tema-claro h3,body.tema-claro p,body.tema-claro footer{color:#14202b!important}';
+    '#destinos-favoritos button{border:1px solid #ffb300;background:rgba(255,179,0,.15);color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer;font:600 14px system-ui,sans-serif}';
   document.head.appendChild(css);
-
-  function aplicarTema() {
-    var claro = false;
-    try { claro = localStorage.getItem(CHAVE_TEMA) === 'claro'; } catch (e) {}
-    document.body.classList.toggle('tema-claro', claro);
-    var b = document.getElementById('btn-tema');
-    if (b) b.textContent = claro ? '🌙 Tema escuro' : '☀️ Tema claro';
-  }
 
   function chipsDestinos() {
     var caixa = document.getElementById('destinos-favoritos');
@@ -90,58 +76,25 @@
     if (!antigo) estado.parentNode.insertBefore(b, estado.nextSibling);
   }
 
-  function backupTema() {
-    if (document.getElementById('backup-tema')) return;
-    var main = document.querySelector('main') || document.body;
-    var caixa = document.createElement('section');
-    caixa.id = 'backup-tema';
-    caixa.setAttribute('aria-label', 'Backup e tema');
-    caixa.innerHTML = '<strong>⚙️ Backup e tema</strong>';
-    var tema = document.createElement('button');
-    tema.id = 'btn-tema'; tema.type = 'button';
-    tema.onclick = function () {
-      try { localStorage.setItem(CHAVE_TEMA, document.body.classList.contains('tema-claro') ? 'escuro' : 'claro'); } catch (e) {}
-      aplicarTema();
-    };
-    var exp = document.createElement('button');
-    exp.type = 'button'; exp.textContent = '💾 Exportar backup';
-    exp.onclick = function () {
-      var dados = {};
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (/transit/i.test(k)) dados[k] = localStorage.getItem(k);
-      }
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'devlabio-transit', dados: dados }, null, 2)], { type: 'application/json' }));
-      a.download = 'transit-backup.json'; a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-    };
-    var imp = document.createElement('button');
-    imp.type = 'button'; imp.textContent = '📥 Importar backup';
-    var ficheiro = document.createElement('input');
-    ficheiro.type = 'file'; ficheiro.accept = 'application/json,.json'; ficheiro.style.display = 'none';
-    imp.onclick = function () { ficheiro.click(); };
-    ficheiro.onchange = function () {
-      var f = ficheiro.files && ficheiro.files[0];
-      if (!f) return;
-      f.text().then(function (t) {
-        var j = JSON.parse(t), dados = j.dados || j;
-        Object.keys(dados).forEach(function (k) { if (/transit/i.test(k)) localStorage.setItem(k, dados[k]); });
-        aplicarTema(); chipsDestinos();
-        alert('Backup importado. A página vai recarregar.');
-        location.reload();
-      }).catch(function () { alert('Ficheiro de backup inválido.'); });
-    };
-    caixa.appendChild(tema); caixa.appendChild(exp); caixa.appendChild(imp); caixa.appendChild(ficheiro);
-    main.appendChild(caixa);
-    aplicarTema();
-  }
-
-  function iniciar() {
-    /* Greve: uma só linha, no topo. */
+  function avisoGreve() {
     var greve = document.getElementById('avisos-greve');
     var main = document.querySelector('main');
-    if (greve && main && main.firstChild !== greve) main.insertBefore(greve, main.firstChild);
+    if (!greve) return;
+    /* No telemóvel fica fixo no rodapé (CSS); no resto fica onde está. */
+    /* Duas linhas, sem reticências: quebra antes da fonte. */
+    if (!greve.querySelector('br')) {
+      var html = greve.innerHTML;
+      var novo = html.replace(/\s*·\s*(Fonte\s*:)/, '<br>$1');
+      if (novo !== html) greve.innerHTML = novo;
+    }
+  }
+
+  function topoFixo() {     if (document.getElementById('topo-fixo')) return;     var banner = document.querySelector('h1');     if (!banner || !banner.parentNode) return;     var botoes = Array.prototype.slice.call(document.querySelectorAll('button, a')).filter(function (el) {       return /^(Instalar|.*Partilhar|.*Sugestões)$/.test((el.textContent || '').trim()) || /Instalar aplicativo/.test(el.getAttribute('aria-label') || '');     });     var topo = document.createElement('div');     topo.id = 'topo-fixo';     topo.style.cssText = 'position:sticky;top:0;z-index:9998;background:inherit;padding-top:6px';     banner.parentNode.insertBefore(topo, banner);     topo.appendChild(banner);     var linha = botoes.length && botoes[0].parentNode;     if (linha && linha !== topo && botoes.every(function (b) { return linha.contains(b); })) topo.appendChild(linha);     else botoes.forEach(function (b) { topo.appendChild(b); });   }    function iniciar() {
+    /* Remover vestígios da secção não pedida, sem tocar no tema do site. */
+    var seccao = document.getElementById('backup-tema');
+    if (seccao) seccao.remove();
+    document.body.classList.remove('tema-claro');
+    avisoGreve();    topoFixo();
     var inp = document.getElementById('destino');
     if (inp && !document.getElementById('destinos-favoritos')) {
       var caixa = document.createElement('div');
@@ -151,8 +104,6 @@
       linha.parentNode.insertBefore(caixa, linha.nextSibling);
     }
     chipsDestinos();
-    backupTema();
-    aplicarTema();
     botaoFavorito();
   }
   iniciar();

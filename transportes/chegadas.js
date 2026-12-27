@@ -2014,3 +2014,57 @@ p.onchange=function(){if(p.state==='granted')pedir();};
 }else pedir();
 },800);
 })();
+/* Secção Horários em caixa igual a Para onde vai + menus mais leves/rápidos. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-horarios-menus-20261227';
+st.textContent='html{scroll-behavior:auto!important}'
++'h2{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
++'button,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
++'#seccao-horarios,.metro-seccao,#avisos-greve{content-visibility:auto;contain-intrinsic-size:auto 260px}'
++'#seccao-horarios h2{margin-top:0}';
+document.head.appendChild(st);
+function caixaHorarios(){
+if(document.getElementById('seccao-horarios'))return;
+var linha=document.getElementById('linha');
+var destino=document.getElementById('destino');
+if(!linha||!destino)return;
+var planeador=destino.closest?destino.closest('section,div'):null;
+while(planeador&&!(planeador.querySelector&&planeador.querySelector('h2'))&&planeador.parentElement&&planeador.tagName!=='MAIN')planeador=planeador.parentElement;
+var linhaRow=linha.parentElement;
+if(!linhaRow||linhaRow.querySelector('#destino'))linhaRow=linha;
+var seccao=document.createElement('section');
+seccao.id='seccao-horarios';
+seccao.setAttribute('aria-label','Horários');
+if(planeador){
+seccao.className=planeador.className||'';
+var cs=getComputedStyle(planeador);
+seccao.style.background=cs.backgroundColor;
+seccao.style.border=cs.borderTopWidth+' '+cs.borderTopStyle+' '+cs.borderTopColor;
+seccao.style.borderRadius=cs.borderRadius;
+seccao.style.padding=cs.padding;
+seccao.style.margin=cs.margin;
+seccao.style.boxShadow=cs.boxShadow;
+}
+var titulo=document.createElement('h2');
+titulo.textContent='🕐 Horários';
+var tituloPlaneador=planeador?planeador.querySelector('h2'):null;
+if(tituloPlaneador){
+var hs=getComputedStyle(tituloPlaneador);
+titulo.style.fontSize=hs.fontSize;
+titulo.style.fontWeight=hs.fontWeight;
+titulo.style.color=hs.color;
+titulo.style.margin=hs.margin;
+}
+var pai=linhaRow.parentElement;
+if(!pai)return;
+pai.insertBefore(seccao,linhaRow);
+seccao.appendChild(titulo);
+seccao.appendChild(linhaRow);
+var resultados=document.getElementById('proximos-linha');
+if(resultados)seccao.appendChild(resultados);
+}
+caixaHorarios();
+var tentativas=0;
+var timer=setInterval(function(){caixaHorarios();tentativas++;if(document.getElementById('seccao-horarios')||tentativas>10)clearInterval(timer);},2000);
+})();

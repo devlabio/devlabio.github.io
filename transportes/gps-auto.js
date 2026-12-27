@@ -1,7 +1,7 @@
 /* GPS automatico: precisao maxima, centra e aproxima ao abrir e segue com calma. Sem botao Aproximar localizacao. */
 (function(){
 if(window.__transitGpsAuto)return;window.__transitGpsAuto=true;
-var ZOOM=17,ultima=null,marcador=null,circulo=null,primeira=true,pausaAte=0,programatico=false;
+var ZOOM=17,inicio=Date.now(),ultima=null,marcador=null,circulo=null,primeira=true,pausaAte=0,programatico=false;
 function removerBotao(){var b=document.getElementById('aproximar-localizacao');if(b)b.remove();document.querySelectorAll('button').forEach(function(x){if((x.textContent||'').indexOf('Aproximar localiza')>=0)x.remove();});}
 removerBotao();setInterval(removerBotao,1000);
 function mapaOk(){return typeof mapa!=='undefined'&&mapa&&typeof L!=='undefined';}
@@ -17,7 +17,7 @@ function aoPosicao(pos){
  if(selecionado()){primeira=false;return;}
  if(Date.now()<pausaAte&&!primeira)return;
  programatico=true;
- if(primeira){mapa.setView(ultima,ZOOM);primeira=false;}
+ if(primeira||(Date.now()-inicio<60000&&mapa.getZoom()<ZOOM)){mapa.setView(ultima,ZOOM);primeira=false;}
  else{var centro=mapa.getCenter();var dist=mapa.distance(centro,ultima);if(dist>25)mapa.panTo(ultima,{animate:true,duration:.6});}
  setTimeout(function(){programatico=false;},800);
 }

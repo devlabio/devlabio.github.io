@@ -206,8 +206,8 @@ if(escV)mostrar(escV,true);}).catch(function(){});return;}
 if(t.closest('#mapa')&&!t.closest('.leaflet-control,button,a')){
 if(typeof mapa==='undefined')return;var vs=veicCache.d;if(!vs.length)return;
 var pt;try{pt=mapa.mouseEventToContainerPoint(e);}catch(err){return;}
-var melhor=null,md=1e9;vs.forEach(function(v){if(!isFinite(+v.lat))return;var p=mapa.latLngToContainerPoint([+v.lat,+v.lon]);var d=Math.hypot(p.x-pt.x,p.y-pt.y);if(d<md){md=d;melhor=v;}});
-if(melhor&&md<=45){e.preventDefault();e.stopPropagation();mostrar(melhor,true);}}
+var tip=t.closest('.leaflet-tooltip');var linhaTip=tip?(tip.textContent.match(/(\d{3,4}[A-Za-z]?)/)||[])[1]:null;var melhor=null,md=1e9;vs.forEach(function(v){if(!isFinite(+v.lat))return;if(linhaTip&&String(v.line_id)!==linhaTip)return;var p=mapa.latLngToContainerPoint([+v.lat,+v.lon]);var d=Math.hypot(p.x-pt.x,p.y-pt.y);if(d<md){md=d;melhor=v;}});
+if(melhor&&md<=90){e.preventDefault();e.stopPropagation();mostrar(melhor,true);}}
 },true);
 veiculos().catch(function(){});
 })();

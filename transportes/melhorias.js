@@ -107,7 +107,7 @@
     botaoFavorito();
   }
   iniciar();
-  setInterval(function () { iniciar(); }, 2000);
+  setInterval(function () { iniciar(); }, 2000);  setInterval(avisoGreve, 500);
   ['estado', 'resultado-rota'].forEach(function (id) {
     var el = document.getElementById(id);
     if (el) new MutationObserver(botaoFavorito).observe(el, { childList: true, characterData: true, subtree: true });

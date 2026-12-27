@@ -22,7 +22,7 @@ if(texto)texto.textContent=percentagem+'%';
 if(decorrido>=DURACAO){clearInterval(timer);ecra.style.opacity='0';ecra.style.pointerEvents='none';setTimeout(function(){ecra.remove();},500);}
 },100);
 }catch(e){}})();
-(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(reg){reg.update();});}).catch(function(){});}}catch(e){}})();
+(function(){try{return;/* PWA v2: manter service worker */if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(reg){reg.update();});}).catch(function(){});}}catch(e){}})();
 /* Bloco 1: mapa autocarros live + localizacao aproximar. Backup antes: backup-transit-20261227-0512 */
 (function(){try{
 if(typeof mapa==='undefined'||typeof L==='undefined')return;

@@ -2324,3 +2324,11 @@ aplicar();setInterval(aplicar,1200);
 })();
 /* Botões preto/branco com efeito 3D. */
 (function(){var st=document.createElement('style');st.id='transit-botoes-3d';st.textContent='button,a.card{box-shadow:0 6px 0 #555,0 12px 22px rgba(0,0,0,.65)!important;transform:translateY(0);transition:transform .12s,box-shadow .12s}button:active,a.card:active{transform:translateY(5px)!important;box-shadow:0 1px 0 #555,0 5px 12px rgba(0,0,0,.65)!important}';document.head.appendChild(st);})();
+/* Tema cinzento como antes, em tudo incluindo Horários. */
+(function(){var st=document.createElement('style');st.id='transit-tema-cinzento';st.textContent='html,body,main{background:#2e2e2e!important;color:#f5f5f5!important}'
++'section,footer,#seccao-horarios,#perto-si{background:#3a3a3a!important;color:#fff!important;border-color:#777!important}'
++'button{background:linear-gradient(180deg,#5a5a5a,#444)!important;color:#fff!important;border:1px solid #888!important;box-shadow:0 6px 0 #222,0 12px 22px rgba(0,0,0,.5)!important}'
++'a.card{background:linear-gradient(145deg,#555,#3d3d3d)!important;color:#fff!important;box-shadow:0 6px 0 #222,0 12px 22px rgba(0,0,0,.5)!important}'
++'a.card span,a.card small{color:#eee!important}'
++'input,select{background:#f2f2f2!important;color:#222!important}'
++'#perto-si button{background:linear-gradient(180deg,#5a5a5a,#444)!important;color:#fff!important}';document.head.appendChild(st);})();

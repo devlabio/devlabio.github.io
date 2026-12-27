@@ -2424,3 +2424,5 @@ b.style.position='absolute';b.style.right='6px';b.style.top='50%';b.style.transf
 garantir();setInterval(garantir,500);
 try{new MutationObserver(function(){garantir();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
 })();
+/* Fundo preto, resto equilibrado em cinzentos transparentes 3D. */
+(function(){var st=document.createElement('style');st.id='transit-fundo-preto';st.textContent='html,body{background:#000!important;color:#fff!important}main{background:transparent!important;color:#fff!important}';document.head.appendChild(st);})();

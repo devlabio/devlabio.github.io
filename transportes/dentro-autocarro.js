@@ -296,7 +296,7 @@ function mostrar(v,centrar,prefixo){if(typeof mapa==='undefined'||typeof L==='un
  var mapaEl=document.getElementById('mapa');
  if(!rotulo&&mapaEl){rotulo=document.createElement('div');rotulo.id='transit-fix-rotulo';rotulo.style.cssText='position:absolute;z-index:1400;left:50%;top:10px;transform:translateX(-50%);background:rgba(10,25,47,.94);color:#fff;border-radius:999px;padding:7px 8px 7px 14px;font:700 13px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-width:94%';mapaEl.appendChild(rotulo);}
  function desenhaRotulo(extra){if(!rotulo)return;rotulo.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(prefixo||'🚌')+' '+esc(v.linha)+(v.destino?' · '+esc(v.destino):'')+(extra?' · '+esc(extra):'')+'</span><button type="button" style="border:0;border-radius:999px;padding:6px 10px;font-weight:800;background:#fff;color:#0b4fd6;white-space:nowrap">Mostrar todos</button>';rotulo.querySelector('button').onclick=fechar;}
- desenhaRotulo('');if(centrar!==false)mapa.setView(v.pos,15,{animate:true});[700,1800,3500].forEach(function(ms){setTimeout(function(){if(ativoId===v.id)mapa.setView(v.pos,15,{animate:false});},ms);});
+ desenhaRotulo('');if(centrar!==false)mapa.setView(v.pos,15,{animate:true});[700,1800,3500,6000,10000,15000].forEach(function(ms){setTimeout(function(){if(ativoId===v.id){mapa.setView(v.pos,15,{animate:false});mapa.setView(v.pos,15,{animate:false});if(marcador){marcador.setLatLng(v.pos);marcador.setIcon(iconeBus(v));marcador.setZIndexOffset(10000);}}},ms);});
  var pP=(v.operador==='carris')?Promise.resolve(null):padrao(v.pattern).then(function(p){if(p&&p.coords&&p.coords.length>=2)return p;var cands=[];[0,1].forEach(function(d){[1,2,3].forEach(function(n){cands.push(v.linha+'_'+d+'_'+n);});});return Promise.all(cands.map(function(id){return padrao(id).catch(function(){return null;});})).then(function(ps){var melhor=null,md=1e18;ps.forEach(function(q){if(!q||!q.coords||q.coords.length<2)return;var n=pertoLinha(q.coords,q.cum,v.pos),score=n?n.d:1e9;if(v.paragem&&q.stops.some(function(s){return String(s.id)===String(v.paragem);}))score-=500;if(score<md){md=score;melhor=q;}});return melhor;});});
  pP.then(function(p){if(minha!==seqMostrar||ativoId!==v.id)return;
   if(!p||!p.coords||p.coords.length<2){desenhaRotulo('trajeto indisponível');return;}
@@ -304,7 +304,7 @@ function mostrar(v,centrar,prefixo){if(typeof mapa==='undefined'||typeof L==='un
   var n=pertoLinha(p.coords,p.cum,v.pos),idx=n?n.idx:0,arcV=n?n.arc:0;
   var tras=p.coords.slice(0,idx+1).concat([v.pos]),frente=[v.pos].concat(p.coords.slice(idx+1));
   L.polyline(p.coords,{pane:'transitfix',color:'#ffffff',weight:11,opacity:1}).addTo(grupo);
-  L.polyline(p.coords,{pane:'transitfix',color:'#0066ff',weight:7,opacity:1}).addTo(grupo);if(marcador){marcador.setLatLng(v.pos);marcador.setZIndexOffset(10000);}
+  L.polyline(p.coords,{pane:'transitfix',color:'#0066ff',weight:7,opacity:1}).addTo(grupo);mapa.setView(v.pos,15,{animate:false});if(marcador){marcador.setLatLng(v.pos);marcador.setIcon(iconeBus(v));marcador.setZIndexOffset(10000);}
   var mostradas=0;p.stops.forEach(function(s){var aFrente=s.arc>=arcV-30;
    var mk=L.marker(s.pos,{pane:'transitfix',icon:L.divIcon({className:'transit-fix-stop',iconSize:[11,11],iconAnchor:[5,5],html:''}),opacity:aFrente?1:.45}).addTo(grupo);
    if(aFrente&&mostradas<14){mostradas++;var hora=horaViagem(p,v.trip,s.seq);

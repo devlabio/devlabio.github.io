@@ -2362,3 +2362,5 @@ if(b.parentElement!==pai||b.nextElementSibling!==lupa)pai.insertBefore(b,lupa);
 }
 estrela();setInterval(estrela,800);
 })();
+/* Fundo das secções transparente; manter cor dos botões e do quadro. */
+(function(){var st=document.createElement('style');st.id='transit-seccoes-transparentes';st.textContent='section,footer,#seccao-horarios,#perto-si{background:transparent!important;background-color:transparent!important}';document.head.appendChild(st);})();

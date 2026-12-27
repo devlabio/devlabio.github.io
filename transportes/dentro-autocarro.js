@@ -168,11 +168,11 @@ return '<div class="transit-bus3d"><svg viewBox="0 0 96 72" width="96" height="7
 +'<circle cx="76" cy="46" r="3" fill="#fff8c5" stroke="#111"/></svg>'
 +'<div class="transit-bus-vel">🚌 '+esc(linha)+esc(v)+'</div></div>';}
 function mostrar(v,centrar){if(typeof mapa==='undefined'||typeof L==='undefined'||!v)return;
-Promise.all([padrao(v.pattern_id),paragens()]).then(function(res){var p=res[0],stops=res[1];if(!p)return null;
-return forma(p.shape_id).then(function(coords){
+Promise.all([padrao(v.pattern_id).catch(function(){return null;}),paragens().catch(function(){return{};})]).then(function(res){var p=res[0]||{path:[],headsign:''},stops=res[1];
+return forma(p.shape_id).catch(function(){return[];}).then(function(coords){
 var lat=+v.lat,lon=+v.lon;
 if(!coords||coords.length<2){coords=(p.path||[]).map(function(s){var st=stops[String(s.stop_id)];return st?[+st.lat,+st.lon]:null;}).filter(Boolean);}
-if(coords.length<2)return;
+if(coords.length<2)coords=[[lat,lon],[lat,lon]];
 var idx=0,md=1e18;coords.forEach(function(c,i){var d=dist([lat,lon],c);if(d<md){md=d;idx=i;}});
 var atras=coords.slice(0,idx+1).concat([[lat,lon]]);
 var frente=[[lat,lon]].concat(coords.slice(idx+1));

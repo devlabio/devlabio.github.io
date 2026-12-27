@@ -296,7 +296,7 @@ function mostrar(v,centrar,prefixo){if(typeof mapa==='undefined'||typeof L==='un
  var mapaEl=document.getElementById('mapa');
  if(!rotulo&&mapaEl){rotulo=document.createElement('div');rotulo.id='transit-fix-rotulo';rotulo.style.cssText='position:absolute;z-index:1400;left:50%;top:10px;transform:translateX(-50%);background:rgba(10,25,47,.94);color:#fff;border-radius:999px;padding:7px 8px 7px 14px;font:700 13px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-width:94%';mapaEl.appendChild(rotulo);}
  function desenhaRotulo(extra){if(!rotulo)return;rotulo.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(prefixo||'🚌')+' '+esc(v.linha)+(v.destino?' · '+esc(v.destino):'')+(extra?' · '+esc(extra):'')+'</span><button type="button" style="border:0;border-radius:999px;padding:6px 10px;font-weight:800;background:#fff;color:#0b4fd6;white-space:nowrap">Mostrar todos</button>';rotulo.querySelector('button').onclick=fechar;}
- desenhaRotulo('');if(centrar!==false)mapa.setView(v.pos,16,{animate:true});
+ desenhaRotulo('');if(centrar!==false)mapa.setView(v.pos,15,{animate:true});[700,1800,3500].forEach(function(ms){setTimeout(function(){if(ativoId===v.id)mapa.setView(v.pos,15,{animate:false});},ms);});
  var pP=(v.operador==='carris'||!v.pattern)?Promise.resolve(null):padrao(v.pattern);
  pP.then(function(p){if(minha!==seqMostrar||ativoId!==v.id)return;
   if(!p||!p.coords||p.coords.length<2){desenhaRotulo('trajeto indisponível');return;}

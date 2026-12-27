@@ -2288,3 +2288,39 @@ if(fav.parentElement!==lupa.parentElement||fav.nextElementSibling!==lupa)lupa.pa
 }
 aplicar();setInterval(aplicar,1500);
 })();
+/* Perto de si: título apenas, letras brancas fundo preto, destino corrigido. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-perto-preto-branco';
+st.textContent='#perto-si{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:16px;padding:12px}'
++'#perto-si,#perto-si *{color:#fff!important}'
++'#perto-si button{background:#000!important;color:#fff!important;border:1px solid #fff!important}';
+document.head.appendChild(st);
+function textos(el,fn){Array.prototype.forEach.call(el.childNodes,function(n){if(n.nodeType===3)fn(n);else if(n.nodeType===1)textos(n,fn);});}
+function aplicar(){
+var caixa=null;
+document.querySelectorAll('div,section').forEach(function(el){
+var t=(el.textContent||'').trim();
+if(!caixa&&t.indexOf('Perto de si')!==-1&&el.querySelector('button')&&t.length<500)caixa=el;
+});
+if(caixa){
+caixa.id='perto-si';
+textos(caixa,function(n){if(/Perto de si/.test(n.nodeValue||''))n.nodeValue='Perto de si';});
+caixa.querySelectorAll('button').forEach(function(b){
+textos(b,function(n){n.nodeValue=(n.nodeValue||'').replace(/Marquês\s*·/g,'·').replace(/\s+·/g,' ·');});
+['title','aria-label'].forEach(function(attr){var v=b.getAttribute(attr);if(v)b.setAttribute(attr,v.replace(/Marquês\s*·/g,'·'));});
+});
+}
+document.querySelectorAll('input[type="checkbox"]').forEach(function(c){
+var pai=c.parentElement;if(!pai)return;
+Array.prototype.slice.call(pai.childNodes).forEach(function(n){if(n.nodeType===3&&/Só favoritos/.test(n.nodeValue||''))n.remove();});
+if(/Só favoritos/.test(pai.textContent||'')&&pai.textContent.trim().length<30)pai.remove();else c.remove();
+});
+var lupa=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return (b.textContent||'').trim()==='🔍';});
+var fav=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return /Guardar linha como favorita/.test((b.getAttribute('aria-label')||'')+(b.textContent||''));});
+if(lupa&&fav){fav.textContent='⭐';fav.title='Favorito';if(fav.nextElementSibling!==lupa)lupa.parentElement.insertBefore(fav,lupa);}
+}
+aplicar();setInterval(aplicar,1200);
+})();
+/* Botões preto/branco com efeito 3D. */
+(function(){var st=document.createElement('style');st.id='transit-botoes-3d';st.textContent='button,a.card{box-shadow:0 6px 0 #555,0 12px 22px rgba(0,0,0,.65)!important;transform:translateY(0);transition:transform .12s,box-shadow .12s}button:active,a.card:active{transform:translateY(5px)!important;box-shadow:0 1px 0 #555,0 5px 12px rgba(0,0,0,.65)!important}';document.head.appendChild(st);})();

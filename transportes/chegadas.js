@@ -2217,3 +2217,42 @@ setInterval(function(){botoesDiretos();mapaTrajeto();},2000);
 (function(){var st=document.createElement('style');st.id='transit-sem-botao-localizacao';st.textContent='#ativar-localizacao{display:none!important}';document.head.appendChild(st);})();
 /* Remover subtítulo Lisboa · Loures — autocarros, comboios, metro e TVDE. */
 (function(){function tirar(){document.querySelectorAll('p,div,span').forEach(function(el){var t=(el.textContent||'').trim();if(t==='Lisboa · Loures — autocarros, comboios, metro e TVDE'||t==='Lisboa · Loures — autocarros, comboios, metro e TVDE.')el.style.display='none';});}tirar();setInterval(tirar,2000);})();
+/* Perto de si: título apenas, texto branco; sem subtítulo; sem destino duplicado. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-perto-branco';
+st.textContent='#ativar-localizacao{display:none!important}'
++'#perto,#perto *{color:#fff!important}'
++'#perto{background:#14532d!important;border-radius:16px;padding:12px}'
++'#perto button{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.45)!important}';
+document.head.appendChild(st);
+function aplicar(){
+var btn=document.getElementById('ativar-localizacao');if(btn)btn.remove();
+document.querySelectorAll('p,div,span').forEach(function(el){
+var t=(el.textContent||'').trim();
+if(t.indexOf('Lisboa e Loures')===0&&t.length<90)el.style.display='none';
+});
+var perto=document.getElementById('perto');
+if(perto){
+Array.prototype.forEach.call(perto.childNodes,function(node){
+if(node.nodeType===3&&/Perto de si/.test(node.nodeValue||''))node.nodeValue='Perto de si';
+});
+perto.querySelectorAll('h2,h3').forEach(function(h){if(/Perto de si/.test(h.textContent||''))h.textContent='Perto de si';});
+perto.querySelectorAll('button').forEach(function(b){
+b.querySelectorAll('span,small').forEach(function(s){
+var texto=(s.textContent||'').trim();
+var primeira=texto.split(/\s+/)[0];
+var antes=(b.textContent||'').split(texto)[0];
+if(primeira&&primeira.length>2&&antes.indexOf(primeira)!==-1){
+s.textContent=texto.slice(primeira.length).replace(/^\s+/,'');
+}
+});
+['title','aria-label'].forEach(function(attr){
+var v=b.getAttribute(attr);if(!v)return;
+b.setAttribute(attr,v.replace(/(Marquês de Pombal)\s+Marquês\b/g,'$1'));
+});
+});
+}
+}
+aplicar();setInterval(aplicar,1500);
+})();

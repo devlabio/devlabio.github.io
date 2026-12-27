@@ -2593,3 +2593,35 @@ Object.keys(marcadores).forEach(function(id){if(!vistos[id]){grupo.removeLayer(m
 }
 setTimeout(desenhar,6000);setInterval(desenhar,30000);
 })();
+/* Autocarros ao vivo 3D zona (mapa global). */
+(function(){
+'use strict';
+var grupo=null,marcadores={};
+function distKm(a,b,c,d){var x=(c-a)*111,y=(d-b)*85;return Math.sqrt(x*x+y*y);}
+function desenhar(){
+try{
+var m=(typeof mapa!=='undefined')?mapa:null;
+if(!m||typeof L==='undefined')return;
+if(document.querySelectorAll('.carris-live3').length>5&&!grupo)return;
+var centro=m.getCenter();
+fetch('https://api.carrismetropolitana.pt/v2/vehicles').then(function(r){return r.json();}).then(function(dados){
+var lista=Array.isArray(dados)?dados:(dados.vehicles||dados.data||[]);
+if(!grupo)grupo=L.layerGroup().addTo(m);
+var vistos={},conta=0;
+lista.forEach(function(v){
+var lat=parseFloat(v.lat||v.latitude),lon=parseFloat(v.lon||v.lng||v.longitude);
+if(!isFinite(lat)||!isFinite(lon)||distKm(centro.lat,centro.lng,lat,lon)>18||conta>=250)return;
+conta++;var id=String(v.id||v.vehicle_id||(v.line_id+'-'+lat+'-'+lon));vistos[id]=1;
+var linha=v.line_id||v.route_id||'',destino=v.headsign||v.destination||'';
+var eletrico=/^(12|15|18|24|25|28)E$/i.test(String(linha));
+var icone=L.divIcon({className:'carris-live3',html:'<button type="button" title="'+(eletrico?'Elétrico':'Autocarro')+' '+linha+'" aria-label="'+(eletrico?'Elétrico':'Autocarro')+' '+linha+'">'+(eletrico?'🚋':'🚌')+'<span class="numero-veiculo">'+linha+'</span></button>',iconSize:[54,34],iconAnchor:[27,17]});
+if(marcadores[id]){marcadores[id].setLatLng([lat,lon]);marcadores[id].setIcon(icone);}
+else marcadores[id]=L.marker([lat,lon],{icon:icone}).addTo(grupo);
+marcadores[id].bindPopup('<b>'+(eletrico?'🚋 Elétrico':'🚌 Autocarro')+' '+linha+'</b>'+(destino?'<br>→ '+destino:''));
+});
+Object.keys(marcadores).forEach(function(id){if(!vistos[id]){grupo.removeLayer(marcadores[id]);delete marcadores[id];}});
+}).catch(function(){});
+}catch(e){}
+}
+setTimeout(desenhar,4000);setInterval(desenhar,30000);
+})();

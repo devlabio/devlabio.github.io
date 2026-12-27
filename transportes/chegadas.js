@@ -2541,3 +2541,19 @@ estrela.style.alignItems='center';estrela.style.justifyContent='center';
 }
 ordem();setInterval(ordem,700);
 })();
+/* Autocarros 3D visíveis na zona do mapa; contador só camada atual. */
+(function(){
+'use strict';
+var st=document.createElement('style');st.id='transit-autocarros-visiveis';
+st.textContent='.leaflet-marker-icon.carris-live3{display:block!important;visibility:visible!important;opacity:1!important}'
++'.leaflet-marker-icon.carris-live,.leaflet-marker-icon.carris-live2{display:none!important}';
+document.head.appendChild(st);
+function contar(){
+var mapaEl=document.querySelector('.leaflet-container');var caixa=document.getElementById('contador-autocarros');
+if(!mapaEl||!caixa)return;
+var r=mapaEl.getBoundingClientRect();var n=0;
+document.querySelectorAll('.carris-live3').forEach(function(el){var b=el.getBoundingClientRect();if(b.width>0&&b.right>r.left&&b.left<r.right&&b.bottom>r.top&&b.top<r.bottom)n++;});
+caixa.textContent='🚌 '+n+' autocarros visíveis no mapa';
+}
+contar();setInterval(contar,1000);
+})();

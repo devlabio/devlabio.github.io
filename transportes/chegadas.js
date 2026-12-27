@@ -23,3 +23,29 @@ if(decorrido>=DURACAO){clearInterval(timer);ecra.style.opacity='0';ecra.style.po
 },100);
 }catch(e){}})();
 (function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(reg){reg.update();});}).catch(function(){});}}catch(e){}})();
+/* Bloco 1: mapa autocarros live + localizacao aproximar. Backup antes: backup-transit-20261227-0512 */
+(function(){try{
+if(typeof mapa==='undefined'||typeof L==='undefined')return;
+var camada=L.layerGroup().addTo(mapa);
+var contador=document.createElement('div');contador.id='contador-final';
+contador.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:9998;background:rgba(20,20,20,.92);color:#fff;border:1px solid #666;border-radius:999px;padding:10px 16px;font:700 15px system-ui;box-shadow:0 6px 18px rgba(0,0,0,.5);max-width:92vw;text-align:center';
+contador.textContent='🚌 a procurar autocarros…';document.body.appendChild(contador);
+var caixa=document.getElementById('mapa');caixa.style.position='relative';
+var botao=document.createElement('button');botao.type='button';botao.textContent='📍 Aproximar localização';
+botao.style.cssText='position:absolute;right:10px;bottom:10px;z-index:9999;background:linear-gradient(#555,#222);color:#fff;border:1px solid #777;border-radius:999px;padding:10px 14px;font:700 14px system-ui;box-shadow:0 4px 12px rgba(0,0,0,.5)';
+caixa.appendChild(botao);
+var marcadorEu=null;
+function aproximar(){if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){var eu=[p.coords.latitude,p.coords.longitude];try{posicao=eu;}catch(e){}mapa.setView(eu,16);if(marcadorEu)mapa.removeLayer(marcadorEu);marcadorEu=L.circleMarker(eu,{radius:9,color:'#fff',weight:3,fillColor:'#2196f3',fillOpacity:1}).addTo(mapa).bindPopup('📍 Está aqui').openPopup();atualizar();},function(){},{enableHighAccuracy:true,timeout:8000});}
+botao.onclick=aproximar;
+function distancia(a,b){var R=6371000,dLat=(b[0]-a[0])*Math.PI/180,dLon=(b[1]-a[1])*Math.PI/180;var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLon/2)*Math.sin(dLon/2);return 2*R*Math.asin(Math.sqrt(x));}
+var eletricos=['12E','15E','18E','24E','25E','28E'];
+async function atualizar(){try{
+var r=await fetch('https://api.carrismetropolitana.pt/v2/vehicles');var lista=await r.json();
+camada.clearLayers();var centro=mapa.getCenter();var perto=0;var total=0;
+lista.forEach(function(v){if(!v||v.lat==null||v.lon==null)return;total++;var linha=String(v.line_id||v.route_id||'?');var eletrico=eletricos.indexOf(linha)>=0;
+if(distancia([centro.lat,centro.lng],[v.lat,v.lon])<=1000)perto++;
+L.circleMarker([v.lat,v.lon],{radius:11,color:'#111',weight:2,fillColor:eletrico?'#ffcc00':'#00c853',fillOpacity:.95}).addTo(camada).bindTooltip((eletrico?'🚋 ':'🚌 ')+linha,{permanent:true,direction:'top',offset:[0,-10]}).bindPopup((eletrico?'🚋 Elétrico ':'🚌 Autocarro ')+linha);});
+contador.textContent='🚌 '+perto+' num raio de 1 km · '+total+' a circular';
+}catch(e){contador.textContent='🚌 autocarros indisponíveis agora';}}
+atualizar();setInterval(atualizar,5000);mapa.on('moveend',atualizar);
+}catch(e){}})();

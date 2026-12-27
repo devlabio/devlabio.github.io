@@ -248,3 +248,142 @@ el.style.display='block';});
 }).catch(function(){esconder();}).then(function(){aVer=false;});}
 setInterval(verificar,10000);setTimeout(verificar,2000);
 })();
+/* Fix2 2026-12-27: deteção trajetória 2 leituras + Perto mapa. Reverter: remover bloco. */
+(function(){'use strict';if(window.__transitFix2)return;window.__transitFix2=1;
+var API='https://api.carrismetropolitana.pt/v2/';
+var st=document.createElement('style');st.textContent=".transit-fix-ativo .leaflet-trajeto-pane{display:none!important}.transit-fix-ativo #trajeto-rotulo{display:none!important}body.transit-fix-ativo .leaflet-marker-pane .leaflet-marker-icon:not(.transit-fix-bus):not(.transit-fix-stop){display:none!important}.transit-fix-bus{background:none;border:0}.transit-fix-bus3d{transform:perspective(120px) rotateX(18deg);background:linear-gradient(180deg,#2f7bff,#0b4fd6);color:#fff;border:2px solid #fff;border-radius:10px;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 -6px 0 rgba(0,0,0,.25);text-align:center;padding:3px 4px;line-height:1.05}.transit-fix-bus3d b{font-size:17px;display:block}.transit-fix-bus3d span{font-size:10px;font-weight:700}.transit-fix-stop{background:#fff;border:2px solid #0b4fd6;border-radius:50%}.transit-fix-hora{background:rgba(255,255,255,.94);border:1px solid #0b4fd6;color:#073a8a;font-weight:700;font-size:10px;padding:0 3px;border-radius:6px;box-shadow:none}.transit-fix-hora:before{display:none}";document.head.appendChild(st);
+function j(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json();});}
+function dist(a,b){var x=(b[1]-a[1])*111320*Math.cos((a[0]+b[0])*Math.PI/360),y=(b[0]-a[0])*110540;return Math.hypot(x,y);}
+function rumo(a,b){var x=(b[1]-a[1])*Math.cos(a[0]*Math.PI/180),y=b[0]-a[0];return (Math.atan2(x,y)*180/Math.PI+360)%360;}
+function difR(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d;}
+function desloc(p,r,m){var a=r*Math.PI/180;return [p[0]+m*Math.cos(a)/110540,p[1]+m*Math.sin(a)/(111320*Math.cos(p[0]*Math.PI/180))];}
+function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+var patCache={},parCache=null,grupo=null,rotulo=null,marcador=null,ativoId=null,seqMostrar=0,dentroId=null,ultimoMatch=0,fechando=false;
+function paragens(){if(!parCache)parCache=j(API+'stops').then(function(d){var m={};(d||[]).forEach(function(s){m[String(s.id)]=s;});return m;}).catch(function(){parCache=null;return {};});return parCache;}
+function coordsForma(s){var c=[];function add(x){if(Array.isArray(x)&&x.length>=2&&isFinite(+x[0])&&isFinite(+x[1])){if(Math.abs(+x[0])<=90&&Math.abs(+x[1])>90)c.push([+x[0],+x[1]]);else c.push([+x[1],+x[0]]);}else if(x&&typeof x==='object'&&isFinite(+x.lat)&&isFinite(+x.lon))c.push([+x.lat,+x.lon]);}
+ if(!s)return c;var g=s.geojson||s.geometry||s.shape||s;if(g&&g.coordinates){(g.type==='MultiLineString'?g.coordinates.flat():g.coordinates).forEach(add);return c;}
+ var arr=Array.isArray(s)?s:(s.points||s.coordinates||[]);arr.forEach(add);return c;}
+function pertoLinha(coords,cum,pt){if(!coords||coords.length<2)return null;var best=null;
+ for(var i=0;i<coords.length-1;i++){var a=coords[i],b=coords[i+1],kx=111320*Math.cos(pt[0]*Math.PI/180),ky=110540;
+  var ax=(a[1]-pt[1])*kx,ay=(a[0]-pt[0])*ky,bx=(b[1]-pt[1])*kx,by=(b[0]-pt[0])*ky,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+  var t=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0,d=Math.hypot(ax+t*dx,ay+t*dy);
+  if(!best||d<best.d)best={d:d,idx:i,t:t,arc:(cum?cum[i]:0)+t*dist(a,b),rumo:rumo(a,b)};}return best;}
+function padrao(pid){pid=String(pid||'').replace(/^\[[^\]]+\]/,'');if(!pid)return Promise.resolve(null);if(patCache[pid])return patCache[pid];
+ patCache[pid]=Promise.all([j(API+'patterns/'+encodeURIComponent(pid)).catch(function(){return null;}),paragens()]).then(function(res){
+  var p=Array.isArray(res[0])?res[0][0]:res[0];if(!p){delete patCache[pid];return null;}
+  var stops=(p.path||[]).slice().sort(function(a,b){return (+a.stop_sequence||0)-(+b.stop_sequence||0);}).map(function(s){var o=res[1][String(s.stop_id)]||{};return {id:String(s.stop_id),seq:+s.stop_sequence||0,nome:o.name||s.stop_id,pos:[+o.lat,+o.lon]};}).filter(function(s){return isFinite(s.pos[0])&&isFinite(s.pos[1]);});
+  var formaP=p.shape_id?j(API+'shapes/'+encodeURIComponent(p.shape_id)).then(coordsForma).catch(function(){return [];}) : Promise.resolve([]);
+  return formaP.then(function(coords){if(!coords||coords.length<2)coords=stops.map(function(s){return s.pos;});
+   var cum=[0];for(var i=1;i<coords.length;i++)cum.push(cum[i-1]+dist(coords[i-1],coords[i]));
+   stops.forEach(function(s){var n=pertoLinha(coords,cum,s.pos);s.arc=n?n.arc:0;});
+   return {id:pid,raw:p,coords:coords,cum:cum,stops:stops,destino:p.headsign||''};});
+ }).catch(function(){delete patCache[pid];return null;});return patCache[pid];}
+function horaViagem(p,tripId,stopSeq){if(!p||!p.raw||!p.raw.trips)return null;var t=null;
+ p.raw.trips.forEach(function(x){if(tripId&&String(x.trip_id)===String(tripId))t=x;});
+ if(!t){var agora=new Date(),mins=agora.getHours()*60+agora.getMinutes(),melhor=1e9;
+  p.raw.trips.forEach(function(x){var h=(x.schedule||[]).filter(function(s){return +s.stop_sequence===stopSeq;})[0];if(!h)return;var m=String(h.arrival_time||h.departure_time||'').match(/(\d{1,2}):(\d{2})/);if(!m)return;var dm=Math.abs((+m[1]%24)*60+(+m[2])-mins);if(dm<melhor){melhor=dm;t=x;}});}
+ if(!t)return null;var s=(t.schedule||[]).filter(function(x){return +x.stop_sequence===stopSeq;})[0];if(!s)return null;
+ var m=String(s.arrival_time||s.departure_time||'').match(/(\d{1,2}):(\d{2})/);return m?('0'+(+m[1]%24)).slice(-2)+':'+m[2]:null;}
+function iconeBus(v){return L.divIcon({className:'transit-fix-bus',iconSize:[66,46],iconAnchor:[33,42],html:'<div class="transit-fix-bus3d"><b>'+esc(v.linha)+'</b><span>'+Math.round(v.vel||0)+' km/h</span></div>'});}
+function fechar(){seqMostrar++;ativoId=null;dentroId=null;if(grupo){try{mapa.removeLayer(grupo);}catch(e){}grupo=null;}marcador=null;
+ if(rotulo){rotulo.remove();rotulo=null;}document.body.classList.remove('transit-fix-ativo');
+ if(!fechando){fechando=true;var b=document.querySelector('#trajeto-rotulo button');if(b)b.click();fechando=false;}}
+function mostrar(v,centrar,prefixo){if(typeof mapa==='undefined'||typeof L==='undefined'||!v||!isFinite(v.pos[0]))return;
+ var minha=++seqMostrar;ativoId=v.id;document.body.classList.add('transit-fix-ativo');
+ if(!mapa.getPane('transitfix')){mapa.createPane('transitfix');mapa.getPane('transitfix').style.zIndex=660;}
+ if(grupo){try{mapa.removeLayer(grupo);}catch(e){}}grupo=L.layerGroup().addTo(mapa);
+ marcador=L.marker(v.pos,{pane:'transitfix',icon:iconeBus(v),zIndexOffset:1000}).addTo(grupo);
+ var mapaEl=document.getElementById('mapa');
+ if(!rotulo&&mapaEl){rotulo=document.createElement('div');rotulo.id='transit-fix-rotulo';rotulo.style.cssText='position:absolute;z-index:1400;left:50%;top:10px;transform:translateX(-50%);background:rgba(10,25,47,.94);color:#fff;border-radius:999px;padding:7px 8px 7px 14px;font:700 13px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.35);display:flex;gap:10px;align-items:center;max-width:94%';mapaEl.appendChild(rotulo);}
+ function desenhaRotulo(extra){if(!rotulo)return;rotulo.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(prefixo||'🚌')+' '+esc(v.linha)+(v.destino?' · '+esc(v.destino):'')+(extra?' · '+esc(extra):'')+'</span><button type="button" style="border:0;border-radius:999px;padding:6px 10px;font-weight:800;background:#fff;color:#0b4fd6;white-space:nowrap">Mostrar todos</button>';rotulo.querySelector('button').onclick=fechar;}
+ desenhaRotulo('');if(centrar!==false)mapa.setView(v.pos,16,{animate:true});
+ var pP=(v.operador==='carris'||!v.pattern)?Promise.resolve(null):padrao(v.pattern);
+ pP.then(function(p){if(minha!==seqMostrar||ativoId!==v.id)return;
+  if(!p||!p.coords||p.coords.length<2){desenhaRotulo('trajeto indisponível');return;}
+  if(p.destino&&!v.destino){v.destino=p.destino;desenhaRotulo('');}
+  var n=pertoLinha(p.coords,p.cum,v.pos),idx=n?n.idx:0,arcV=n?n.arc:0;
+  var tras=p.coords.slice(0,idx+1).concat([v.pos]),frente=[v.pos].concat(p.coords.slice(idx+1));
+  if(tras.length>=2)L.polyline(tras,{pane:'transitfix',color:'#2f7bff',weight:5,opacity:.32}).addTo(grupo);
+  if(frente.length>=2)L.polyline(frente,{pane:'transitfix',color:'#0b4fd6',weight:7,opacity:.96}).addTo(grupo);
+  var mostradas=0;p.stops.forEach(function(s){var aFrente=s.arc>=arcV-30;
+   var mk=L.marker(s.pos,{pane:'transitfix',icon:L.divIcon({className:'transit-fix-stop',iconSize:[11,11],iconAnchor:[5,5],html:''}),opacity:aFrente?1:.45}).addTo(grupo);
+   if(aFrente&&mostradas<14){mostradas++;var hora=horaViagem(p,v.trip,s.seq);
+    if(!hora){var eta=new Date(Date.now()+Math.max(0,s.arc-arcV)/Math.max(4,(v.vel||18)/3.6)*1000);hora='~'+('0'+eta.getHours()).slice(-2)+':'+('0'+eta.getMinutes()).slice(-2);}
+    mk.bindTooltip(hora,{permanent:true,direction:'top',offset:[0,-6],className:'transit-fix-hora'});}
+   mk.bindPopup('<b>'+esc(s.nome)+'</b>');});
+ }).catch(function(){if(minha===seqMostrar)desenhaRotulo('trajeto indisponível');});}
+window.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var card=t.closest('#perto-lista [data-veiculo]');if(!card)return;
+ var d=card.dataset,v={id:(d.operador||'metro')+':'+d.veiculo,operador:d.operador||'metro',linha:d.linha||'',pattern:d.pattern||'',pos:[+d.lat,+d.lon],destino:d.destino||'',vel:+d.velocidade||0,trip:d.trip||''};
+ if(isFinite(v.pos[0])&&isFinite(v.pos[1]))setTimeout(function(){mostrar(v,true);},0);},true);
+var veiculos={},historico=[],candidato=null,recusados={},perguntado={},aAvaliar=false,seqAnterior={};
+function registar(v){if(!v.id||!isFinite(v.pos[0]))return;var ant=veiculos[v.id];if(ant&&dist(ant.pos,v.pos)>15){v.ant=ant.pos;v.antT=ant.t;}else if(ant){v.ant=ant.ant;v.antT=ant.antT;}veiculos[v.id]=v;}
+function buscarMetro(){return j(API+'vehicles').then(function(d){(d||[]).forEach(function(x){registar({id:'metro:'+x.id,operador:'metro',linha:String(x.line_id||''),pattern:x.pattern_id||'',trip:x.trip_id||'',paragem:x.stop_id||'',pos:[+x.lat,+x.lon],vel:+x.speed||0,rumo:(x.bearing==null?null:+x.bearing),t:+x.timestamp||Date.now(),destino:''});});}).catch(function(){});}
+function campos(buf){var out={},i=0;function varint(){var r=0,s=0;while(i<buf.length){var b=buf[i++];r+=(b&127)*Math.pow(2,s);if(!(b&128))break;s+=7;}return r;}
+ while(i<buf.length){var tag=varint(),num=Math.floor(tag/8),wire=tag%8;if(!num)break;
+  if(wire===0){(out[num]=out[num]||[]).push(varint());}
+  else if(wire===2){var len=varint();(out[num]=out[num]||[]).push(buf.slice(i,i+len));i+=len;}
+  else if(wire===5){(out[num]=out[num]||[]).push(buf.slice(i,i+4));i+=4;}
+  else if(wire===1){(out[num]=out[num]||[]).push(buf.slice(i,i+8));i+=8;}else break;}return out;}
+function texto(b){try{return new TextDecoder().decode(b);}catch(e){return '';}}
+function f32(b){if(!b||b.length<4)return NaN;return new DataView(b.buffer,b.byteOffset,4).getFloat32(0,true);}
+function buscarCarris(){return fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/vehiclePositions').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(function(ab){
+ var feed=campos(new Uint8Array(ab));(feed[2]||[]).forEach(function(ent){var e=campos(ent);if(!e[4])return;var vp=campos(e[4][0]);if(!vp[2])return;
+  var p=campos(vp[2][0]),viagem=vp[1]?campos(vp[1][0]):{},desc=vp[8]?campos(vp[8][0]):{},linha=viagem[5]?texto(viagem[5][0]):'';if(!linha)return;
+  registar({id:'carris:'+(desc[1]?texto(desc[1][0]):''),operador:'carris',linha:linha,pattern:'',trip:viagem[1]?texto(viagem[1][0]):'',pos:[f32(p[1]&&p[1][0]),f32(p[2]&&p[2][0])],vel:p[5]?f32(p[5][0])*3.6:0,rumo:p[3]?f32(p[3][0]):null,t:vp[5]?vp[5][0]*1000:Date.now(),destino:''});});}).catch(function(){});}
+function buscar(){return Promise.all([buscarMetro(),buscarCarris()]).then(function(){var agora=Date.now();Object.keys(veiculos).forEach(function(k){if(agora-veiculos[k].t>240000)delete veiculos[k];});
+ if(dentroId&&veiculos[dentroId]&&marcador){var v=veiculos[dentroId];marcador.setLatLng(v.pos);marcador.setIcon(iconeBus(v));}avaliar();});}
+if(navigator.geolocation)navigator.geolocation.watchPosition(function(p){var c=p.coords;historico.push({pos:[c.latitude,c.longitude],t:p.timestamp||Date.now(),vel:(c.speed==null?null:c.speed*3.6),rumo:(c.heading==null||isNaN(c.heading)?null:c.heading),acc:c.accuracy||999});
+ var lim=Date.now()-120000;historico=historico.filter(function(h){return h.t>=lim;});avaliar();},function(){},{enableHighAccuracy:true,maximumAge:2000,timeout:15000});
+function estadoUser(){var agora=Date.now(),h=historico[historico.length-1];
+ if(!h){if(typeof posicao!=='undefined'&&posicao)return {pos:posicao,t:agora,vel:null,rumo:null,acc:50};return null;}
+ var vel=h.vel,rumoU=h.rumo,antes=null,i;
+ for(i=historico.length-1;i>=0;i--){if(h.t-historico[i].t>=12000){antes=historico[i];break;}}
+ if(antes){var d=dist(antes.pos,h.pos),dt=(h.t-antes.t)/1000;if(dt>0)vel=d/dt*3.6;if(d>18)rumoU=rumo(antes.pos,h.pos);}
+ return {pos:h.pos,t:h.t,vel:vel,rumo:rumoU,acc:h.acc};}
+function estimar(v,agora){var idade=Math.max(0,(agora-v.t)/1000),vel=v.vel||0,r=v.rumo;
+ if(v.ant&&v.antT&&v.t>v.antT){var dv=dist(v.ant,v.pos)/((v.t-v.antT)/1000)*3.6;if(dv>2&&dv<90)vel=vel?(vel+dv)/2:dv;if(dist(v.ant,v.pos)>20)r=rumo(v.ant,v.pos);}
+ var m=Math.min(Math.min(idade,100)*vel/3.6,520);
+ return {pos:(r==null||vel<2)?v.pos:desloc(v.pos,r,m),vel:vel,rumo:r,idade:idade};}
+function pergunta(v){var mapaEl=document.getElementById('mapa');if(!mapaEl||(perguntado[v.id]&&Date.now()-perguntado[v.id]<180000))return;perguntado[v.id]=Date.now();
+ var el=document.getElementById('transit-fix-pergunta');if(el)el.remove();
+ el=document.createElement('div');el.id='transit-fix-pergunta';el.style.cssText='position:absolute;z-index:1500;left:50%;bottom:54px;transform:translateX(-50%);background:rgba(10,25,47,.96);color:#fff;border-radius:999px;padding:8px 8px 8px 16px;font:800 15px system-ui;box-shadow:0 6px 20px rgba(0,0,0,.4);display:flex;gap:8px;align-items:center;white-space:nowrap';
+ el.innerHTML='<span>Estás no '+esc(v.linha)+'?</span><button data-r="sim" style="border:0;border-radius:999px;padding:7px 14px;font-weight:900;background:#22c55e;color:#fff">Sim</button><button data-r="nao" style="border:0;border-radius:999px;padding:7px 14px;font-weight:900;background:#fff;color:#111">Não</button>';
+ mapaEl.appendChild(el);
+ el.querySelector('[data-r=sim]').onclick=function(){el.remove();ativar(v);};
+ el.querySelector('[data-r=nao]').onclick=function(){el.remove();recusados[v.id]=Date.now()+600000;candidato=null;};
+ setTimeout(function(){if(el.parentNode)el.remove();},45000);}
+function ativar(v){dentroId=v.id;ultimoMatch=Date.now();candidato=null;
+ document.querySelectorAll('#mapa > div').forEach(function(el){if(/Dentro do/.test(el.textContent||''))el.remove();});
+ mostrar(v,true,'🚌 Estás no');}
+function avaliar(){if(aAvaliar)return;var u=estadoUser();if(!u||Date.now()-u.t>60000)return;var agora=Date.now(),lista=[];
+ Object.keys(veiculos).forEach(function(k){var v=veiculos[k];if(recusados[v.id]&&recusados[v.id]>agora)return;
+  var e=estimar(v,agora),d=dist(u.pos,e.pos);if(d>460)return;
+  var score=36*Math.exp(-d/190);
+  if(u.vel!=null&&(u.vel>3||e.vel>3))score+=20*Math.exp(-Math.abs(u.vel-e.vel)/20);else score+=11;
+  if(u.rumo!=null&&e.rumo!=null&&u.vel>7&&e.vel>7)score+=19*(1-difR(u.rumo,e.rumo)/180);else score+=9;
+  lista.push({v:v,e:e,d:d,score:score,shape:0,temShape:false});});
+ lista.sort(function(a,b){return b.score-a.score;});lista=lista.slice(0,6);
+ if(!lista.length){if(dentroId&&agora-ultimoMatch>120000)fechar();return;}
+ aAvaliar=true;
+ Promise.all(lista.map(function(x){if(x.v.operador!=='metro'||!x.v.pattern)return null;return padrao(x.v.pattern).then(function(p){if(!p||p.coords.length<2)return;
+  var nu=pertoLinha(p.coords,p.cum,u.pos),nv=pertoLinha(p.coords,p.cum,x.e.pos);if(!nu||!nv)return;x.temShape=true;
+  var s=13*Math.exp(-nu.d/70)+7*Math.exp(-Math.abs(nu.arc-nv.arc)/260);
+  if(u.rumo!=null&&u.vel>7)s+=5*(1-difR(u.rumo,nu.rumo)/180);else s+=2.5;
+  var seqU=null,seqV=null,dU=1e18;p.stops.forEach(function(sp){var dd=dist(u.pos,sp.pos);if(dd<dU){dU=dd;seqU=sp.seq;}if(String(sp.id)===String(x.v.paragem))seqV=sp.seq;});
+  if(seqU!=null&&seqV!=null&&seqU>=seqV-1&&seqU<=seqV+2)s+=3;
+  if(seqAnterior[p.id]!=null&&seqU!=null&&seqU>seqAnterior[p.id])s+=2;if(seqU!=null)seqAnterior[p.id]=seqU;
+  x.shape=Math.min(25,s);x.dShape=nu.d;}).catch(function(){});})).then(function(){
+  aAvaliar=false;lista.forEach(function(x){x.total=x.temShape?x.score+x.shape:x.score/0.75;});lista.sort(function(a,b){return b.total-a.total;});
+  var top=lista[0],seg=lista[1];if(!top)return;
+  if(dentroId){if(top.v.id===dentroId&&top.total>=38)ultimoMatch=agora;else if(agora-ultimoMatch>120000)fechar();return;}
+  var parado=(u.vel==null||u.vel<3);
+  if(parado&&top.d>130&&!(top.dShape!=null&&top.dShape<28&&top.d<90))return;
+  if(top.total<50)return;
+  if(!candidato||candidato.id!==top.v.id)candidato={id:top.v.id,n:1,ultima:agora};
+  else if(agora-candidato.ultima>=3000){candidato.n++;candidato.ultima=agora;}
+  if(candidato.n<2)return;
+  var margem=seg?top.total-seg.total:99;
+  if(top.total>=74&&margem>=11)ativar(top.v);else if(top.total>=54)pergunta(top.v);
+ }).catch(function(){aAvaliar=false;});}
+buscar();setInterval(buscar,15000);setInterval(avaliar,5000);
+})();

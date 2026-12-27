@@ -2490,3 +2490,25 @@ badge.textContent=(eletrico?'🚋':'🚌')+' '+m[1];alvo.appendChild(badge);
 }
 aplicar();setInterval(aplicar,1500);
 })();
+/* Horários: lupa fixa, sem mexer. */
+(function(){
+'use strict';
+function fixar(){
+var lupa=Array.prototype.slice.call(document.querySelectorAll('button')).find(function(b){return (b.getAttribute('aria-label')||'')==='ver horários';});
+if(!lupa)return;
+var pai=lupa.parentElement;
+if(pai){pai.style.display='flex';pai.style.gap='8px';pai.style.alignItems='stretch';pai.style.minHeight='58px';}
+lupa.style.setProperty('flex','0 0 58px','important');
+lupa.style.setProperty('width','58px','important');
+lupa.style.setProperty('min-width','58px','important');
+lupa.style.setProperty('height','58px','important');
+lupa.style.setProperty('transform','none','important');
+lupa.style.setProperty('transition','none','important');
+lupa.style.position='relative';lupa.style.order='3';
+var caixa=document.getElementById('caixa-pesquisa-linha');
+if(caixa){caixa.style.order='1';caixa.style.flex='1 1 auto';caixa.style.minWidth='0';}
+var estrela=document.getElementById('favorito-estrela');
+if(estrela&&caixa&&estrela.parentElement!==caixa)caixa.appendChild(estrela);
+}
+fixar();setInterval(fixar,700);
+})();

@@ -2364,3 +2364,34 @@ estrela();setInterval(estrela,800);
 })();
 /* Fundo das secções transparente; manter cor dos botões e do quadro. */
 (function(){var st=document.createElement('style');st.id='transit-seccoes-transparentes';st.textContent='section,footer,#seccao-horarios,#perto-si{background:transparent!important;background-color:transparent!important}';document.head.appendChild(st);})();
+/* Horários cinzento como imagem: ⭐ dentro da caixa de pesquisa. */
+(function(){
+'use strict';
+function dentro(){
+var linha=document.getElementById('linha');if(!linha)return;
+var pai=linha.parentElement;if(!pai)return;
+var caixa=document.getElementById('caixa-pesquisa-linha');
+if(!caixa){
+caixa=document.createElement('span');caixa.id='caixa-pesquisa-linha';
+pai.insertBefore(caixa,linha);caixa.appendChild(linha);
+}
+caixa.style.position='relative';caixa.style.display='flex';caixa.style.flex='1 1 auto';caixa.style.minWidth='0';
+linha.style.flex='1 1 auto';linha.style.minWidth='0';linha.style.paddingRight='58px';
+linha.style.background='#f2f2f2';linha.style.color='#222';
+var b=document.getElementById('favorito-estrela');
+if(!b){
+b=document.createElement('button');b.id='favorito-estrela';b.type='button';b.textContent='⭐';
+b.title='Favorito';b.setAttribute('aria-label','Guardar linha como favorita');
+b.addEventListener('click',function(){var o=document.getElementById('guardar');if(o)o.click();});
+}
+if(b.parentElement!==caixa)caixa.appendChild(b);
+b.style.setProperty('display','inline-flex','important');
+b.style.setProperty('visibility','visible','important');
+b.style.setProperty('opacity','1','important');
+b.style.position='absolute';b.style.right='6px';b.style.top='50%';b.style.transform='translateY(-50%)';
+b.style.width='46px';b.style.height='42px';b.style.minWidth='46px';b.style.fontSize='22px';
+b.style.alignItems='center';b.style.justifyContent='center';
+b.style.background='linear-gradient(180deg,#5a5a5a,#444)';b.style.border='1px solid #888';b.style.borderRadius='12px';b.style.zIndex='5';
+}
+dentro();setInterval(dentro,700);
+})();

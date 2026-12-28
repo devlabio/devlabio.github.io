@@ -6,10 +6,10 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;background:#071018;color:#f4f7fa;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 a{color:#7dd3fc}button{font:inherit;cursor:pointer}
-.topo{position:relative;height:86px;overflow:hidden;background:#0b1c2c}
-.topo img{width:100%;height:100%;object-fit:cover;object-position:center 42%;display:block;filter:saturate(1.05)}
-.topo:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,12,20,.88) 0%,rgba(4,12,20,.55) 46%,rgba(4,12,20,.08) 78%),linear-gradient(0deg,rgba(4,12,20,.55),transparent 55%)}
-.marca{position:absolute;z-index:2;left:14px;top:50%;transform:translateY(-50%);line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.topo{position:relative;height:auto;overflow:hidden;background:#000}
+.topo img{width:100%;height:auto;max-height:210px;object-fit:contain;object-position:center;display:block;background:#000;filter:saturate(1.05)}
+.topo:after{display:none;content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,12,20,.88) 0%,rgba(4,12,20,.55) 46%,rgba(4,12,20,.08) 78%),linear-gradient(0deg,rgba(4,12,20,.55),transparent 55%)}
+.marca{display:none;position:absolute;z-index:2;left:14px;top:50%;transform:translateY(-50%);line-height:1.05;text-shadow:0 2px 10px rgba(0,0,0,.7)}
 .marca small{display:block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#ffd84d;font-weight:800}
 .marca strong{font-size:34px;letter-spacing:-.02em}.marca span{display:block;font-size:12.5px;color:#dbeafe;margin-top:3px}
 .atrasos{position:absolute;z-index:3;right:12px;top:50%;transform:translateY(-50%);background:#f5c518;color:#111827;font-weight:900;text-decoration:none;padding:11px 15px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85)}
@@ -25,7 +25,7 @@ a{color:#7dd3fc}button{font:inherit;cursor:pointer}
 #mapa{height:calc(100dvh - 252px);min-height:430px;background:#dbe7ef;z-index:0}
 .legenda{display:flex;gap:14px;flex-wrap:wrap;padding:9px 14px;font-size:12.5px;color:#cbd5e1;background:#0b1c2c}
 .legenda i{display:inline-block;width:22px;height:14px;vertical-align:-2px;margin-right:6px;border:2px solid #fff}
-.veh{display:flex;align-items:center;gap:3px;justify-content:center;font-weight:900;font-size:11px;line-height:1;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.45);padding:3px 5px;min-width:34px;height:22px;white-space:nowrap}
+.veh{margin-top:10px;min-height:24px;display:flex;align-items:center;gap:3px;justify-content:center;font-weight:900;font-size:11px;line-height:1;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.45);padding:3px 5px;min-width:34px;height:22px;white-space:nowrap}
 .veh svg{width:13px;height:13px;flex:none}.veh .seta{font-size:8px;transition:transform .4s}
 .veh.carris{background:#f5c518;color:#111827;border-radius:6px}
 .veh.metropolitana{background:#ff8a00;color:#1c1005;border-radius:999px}
@@ -42,7 +42,7 @@ a{color:#7dd3fc}button{font:inherit;cursor:pointer}
 footer{padding:22px 16px 34px;text-align:center;color:#8fa6ba;font-size:13px;line-height:1.6;border-top:1px solid #173650}
 @media(max-width:560px){.topo{height:78px}.marca strong{font-size:30px}.marca span{display:none}.atrasos{padding:10px 12px}#mapa{height:calc(100dvh - 240px);min-height:400px}}
 </style></head><body>
-<header class="topo"><img src="73607_1_hyoi.jpg" alt=""><div class="marca"><small>devlabio</small><strong>Transit</strong><span>Autocarros e elétricos ao vivo · Lisboa</span></div><a class="atrasos" href="atrasos/">⏱ Atrasos</a></header>
+<header class="topo"><img src="transit-banner.jpg" onerror="this.onerror=null;this.src='73607_1_hyoi.jpg'" alt="devlabio Transit"><div class="marca"><small>devlabio</small><strong>Transit</strong><span>Autocarros e elétricos ao vivo · Lisboa</span></div><a class="atrasos" href="atrasos/">⏱ Atrasos</a></header>
 <div class="barra">
 <div class="pesquisa"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Pesquisar linha ou paragem…" aria-label="Pesquisar linha ou paragem"><button id="perto" type="button">◎ Perto de si</button></div>
 <div id="resultados" aria-live="polite"></div>
@@ -182,7 +182,7 @@ html+=veh.slice(0,3).map(function(x){return '<button class="res" data-lat="'+x.v
 mostrarResultados(html||'<div class="res">Sem paragens Metropolitana perto.</div>');});
 },function(){nota.textContent='Localização não autorizada. Pode continuar a usar o mapa e a pesquisa sem GPS.';},{enableHighAccuracy:true,timeout:12000});});
 window.Transit={mapa:mapa,carregarParagens:carregarParagens,nota:nota,veiculos:veiculos,esc:esc,norm:norm,dist:dist,fmtDist:fmtDist};
-atualizar();setInterval(atualizar,15000);
+function mostrarEu(ll,zoom,rotulo){L.circleMarker(ll,{radius:9,color:'#ffffff',weight:3,fillColor:'#0066ff',fillOpacity:1}).addTo(mapa);mapa.setView(ll,zoom);var n=document.getElementById('nota');if(n)n.textContent=rotulo;}function localizarIP(){fetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(function(d){if(d&&d.latitude&&d.longitude)mostrarEu([+d.latitude,+d.longitude],12,'Localização aproximada (internet/IP'+(d.city?', '+d.city:'')+') — GPS indisponível/negado. Só uma vez, sem seguir.');else throw new Error('sem ip');}).catch(function(){fetch('https://ipwho.is/').then(function(r){return r.json();}).then(function(d){if(d&&d.success&&d.latitude)mostrarEu([+d.latitude,+d.longitude],12,'Localização aproximada (internet/IP'+(d.city?', '+d.city:'')+') — GPS indisponível/negado. Só uma vez, sem seguir.');}).catch(function(){});});}function localizarUmaVez(){if(!navigator.geolocation){localizarIP();return;}navigator.geolocation.getCurrentPosition(function(p){mostrarEu([p.coords.latitude,p.coords.longitude],15,'Localização GPS (uma vez, sem seguir). Toque num veículo para ver a linha azul e seguir.');},function(){localizarIP();},{timeout:8000,maximumAge:60000});}atualizar();setInterval(function(){if(!document.hidden)atualizar();},5000);setTimeout(localizarUmaVez,700);
 if('requestIdleCallback' in window)requestIdleCallback(function(){carregarParagens();},{timeout:8000});
 })();
 </script><script src="transit-pro.js" defer></script>

@@ -107,7 +107,7 @@ function aplicar(op,lista){
   var reg=info.get(chave);
   if(reg){
    var dt=(v.ts-reg.v.ts)/1000,d=distM(reg.v.lat,reg.v.lon,v.lat,v.lon);
-   var idade=Date.now()-v.ts;var rumo=(v.rumo!=null&&isFinite(v.rumo))?v.rumo:((reg.v.rumo!=null&&isFinite(reg.v.rumo))?reg.v.rumo:null);var rumoMov=(Math.atan2((v.lon-reg.v.lon)*Math.cos(reg.v.lat*Math.PI/180),v.lat-reg.v.lat)*180/Math.PI+360)%360;var difRumo=rumo==null?0:Math.abs(((rumoMov-rumo+540)%360)-180);var velImp=dt>0?d/dt*3.6:null;var fonte=(v.velFonte!=null&&isFinite(v.velFonte))?Math.max(0,Math.min(80,v.velFonte)):null;reg._dur=0;if(dt<=0||idade>120000){v.lat=reg.v.lat;v.lon=reg.v.lon;v.ts=reg.v.ts;v.rumo=reg.v.rumo;v.velFonte=0;reg.velCalc=0;}else if(d<15||(fonte!=null&&fonte<2&&d<40)){v.lat=reg.v.lat;v.lon=reg.v.lon;v.velFonte=0;reg.velCalc=0;}else if(d>1500||velImp>80){reg.velCalc=null;}else if(rumo!=null&&difRumo>120&&d<80){v.lat=reg.v.lat;v.lon=reg.v.lon;v.velFonte=0;reg.velCalc=0;}else{reg.velCalc=(dt>=3&&dt<=120&&velImp<=80)?velImp:null;reg._dur=Math.min(4500,Math.max(1200,dt*450));}
+   var idade=Date.now()-v.ts,agoraMs=Date.now(),dtEfetivo=dt>0?dt:((agoraMs-(reg._vistoEm||agoraMs))/1000);reg._vistoEm=agoraMs;var rumo=(v.rumo!=null&&isFinite(v.rumo))?v.rumo:((reg.v.rumo!=null&&isFinite(reg.v.rumo))?reg.v.rumo:null);var rumoMov=(Math.atan2((v.lon-reg.v.lon)*Math.cos(reg.v.lat*Math.PI/180),v.lat-reg.v.lat)*180/Math.PI+360)%360;var difRumo=rumo==null?0:Math.abs(((rumoMov-rumo+540)%360)-180);var velImp=dtEfetivo>=2?d/dtEfetivo*3.6:null;var fonte=(v.velFonte!=null&&isFinite(v.velFonte))?Math.max(0,Math.min(80,v.velFonte)):null;reg._dur=(d>=8&&dtEfetivo>=2)?Math.min(20000,Math.max(5000,dtEfetivo*1000)):0;if(false/*ts repetido/atrasado: usar dtEfetivo, nao congelar nem zerar*/){v.lat=reg.v.lat;v.lon=reg.v.lon;v.ts=reg.v.ts;v.rumo=reg.v.rumo;v.velFonte=0;reg.velCalc=0;}else if(d<8||(fonte!=null&&fonte<2&&d<15)){reg.velCalc=reg.velCalc?reg.velCalc*0.45:0;if(reg.velCalc<1.5)reg.velCalc=0;reg._velEm=agoraMs;}else if(d>1500||velImp>80){reg._velEm=reg._velEm||agoraMs;}else if(rumo!=null&&difRumo>120&&d<80){reg.velCalc=reg.velCalc?reg.velCalc*0.7:0;reg._velEm=agoraMs;}else{var alvo=Math.max(velImp||0,fonte||0);reg.velCalc=(reg.velCalc==null||reg.velCalc<=0)?alvo:reg.velCalc+(alvo-reg.velCalc)*0.55;if(reg.velCalc<1.5)reg.velCalc=0;reg._velEm=agoraMs;}
    var atual=reg.marker.getLatLng();
    reg.de=[atual.lat,atual.lng];reg.para=[v.lat,v.lon];reg.inicio=performance.now();reg.dur=reg._dur||0;
    if(!reg.dur)reg.marker.setLatLng([v.lat,v.lon]);
@@ -159,8 +159,8 @@ function selecionar(chave,centrar){
 }
 function velocidadeTexto(reg){
  var v=reg.v;
- if(Date.now()-v.ts>45000)return '0 km/h';if(v.velFonte!=null&&isFinite(v.velFonte))return Math.round(Math.max(0,Math.min(80,v.velFonte<2?0:v.velFonte)))+' km/h';
- if(reg.velCalc!=null&&isFinite(reg.velCalc))return Math.round(Math.max(0,Math.min(80,reg.velCalc<2?0:reg.velCalc)))+' km/h';
+ var desdeCalc=reg._velEm?Date.now()-reg._velEm:0,vel=reg.velCalc;if(vel!=null&&desdeCalc>45000)vel*=Math.exp(-(desdeCalc-45000)/45000);if(vel!=null&&isFinite(vel))return Math.round(Math.max(0,Math.min(80,vel<1.5?0:vel)))+' km/h';if(v.velFonte!=null&&isFinite(v.velFonte)&&v.velFonte>=2)return Math.round(Math.min(80,v.velFonte))+' km/h';
+ 
  return '—';
 }
 function proximaTexto(reg){

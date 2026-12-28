@@ -17,12 +17,12 @@ jobs:
         with:
           ref: backup-transit-20261228-0022-repor-caixa-antiga
       - name: Recolher atrasos oficiais
-        run: python3 atrasos/recolher.py
+        run: python3 transportes/atrasos/recolher.py
       - name: Guardar so dados.json
         run: |
           git config user.name "devlabio-atrasos"
           git config user.email "actions@users.noreply.github.com"
-          git add atrasos/dados.json
+          git add transportes/atrasos/dados.json
           if git diff --cached --quiet; then
             echo "Sem alteracoes"
           else

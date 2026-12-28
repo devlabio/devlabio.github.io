@@ -40,3 +40,6 @@
 
 /* Pilula largura fixa */
 (function(){var s=document.createElement('style');s.textContent='#proxima-paragem{width:min(92%,340px)!important;min-width:min(92%,340px)!important;box-sizing:border-box!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}';document.head.appendChild(s)})();
+
+/* Pilula sem flicker: observer + nome curto estavel */
+(function(){var ultimo='';function norm(c){var t=(c.textContent||'').replace(/\s+/g,' ').trim();var m=t.match(/(\d{4})\s*·\s*(\d+)\s*km\/h/);if(!m)return;var resto=t.slice(m.index+m[0].length).replace(/^\s*·?\s*A chegar\s*·\s*próxima paragem:\s*/,'').replace(/^\s*·\s*/,'').trim();if(!resto||resto==='sem dados oficiais')return;var hora='';var hm=resto.match(/·\s*(\d{2}:\d{2})\s*$/);if(hm){hora=' · '+hm[1];resto=resto.slice(0,hm.index).trim()}resto=resto.replace(/\s*\([^)]*\)/g,'').trim();if(resto.length>24)resto=resto.slice(0,23).trim()+'…';var novo=m[1]+' · '+m[2]+' km/h · '+resto+hora;if(novo!==ultimo){ultimo=novo;if(c.textContent!==novo)c.textContent=novo}}function ligar(){var c=document.getElementById('proxima-paragem');if(!c)return;if(!c.__obs){c.__obs=new MutationObserver(function(){norm(c)});c.__obs.observe(c,{childList:true,characterData:true,subtree:true})}norm(c)}setInterval(ligar,120)})();

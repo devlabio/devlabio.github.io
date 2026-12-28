@@ -1,5 +1,6 @@
 # Recolha de testes de atrasos - Carris Metropolitana (API oficial)
 # Atraso = estimated_arrival_unix - scheduled_arrival_unix, so com correspondencia por trip_id.
+# Destino = headsign oficial das chegadas; sem destino oficial fica vazio, nunca inventado.
 # Sem correspondencia estimada/programada: conta como sem dados, nunca inventa atraso.
 import json, os, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -36,6 +37,7 @@ def main():
         amostra = paragens
     amostra_set = set(amostra)
     por_trip = {}
+    destino_por_trip = {}
     falhas = 0
     if amostra:
         with ThreadPoolExecutor(max_workers=12) as ex:
@@ -44,6 +46,8 @@ def main():
                     falhas += 1
                     continue
                 for a in lista:
+                    if a.get('trip_id') and a.get('headsign'):
+                        destino_por_trip[a['trip_id']] = str(a['headsign']).strip()
                     if a.get('trip_id') and a.get('estimated_arrival_unix') and a.get('scheduled_arrival_unix'):
                         atraso = int(a['estimated_arrival_unix']) - int(a['scheduled_arrival_unix'])
                         if -3600 <= atraso <= 7200:
@@ -54,7 +58,7 @@ def main():
     for v in validos:
         if str(v['stop_id']) not in amostra_set:
             continue
-        linha = str(v['line_id'])
+        linha = str(v['line_id']) + '|' + destino_por_trip.get(v['trip_id'], '')
         reg = linhas.setdefault(linha, [0, 0, 0, 0])
         atraso = por_trip.get(v['trip_id'])
         if atraso is None:

@@ -54,3 +54,4 @@ document.getElementById('ir').onclick=async function(){var nome=document.getElem
 <script>setInterval(function(){document.querySelectorAll('.leaflet-marker-icon').forEach(function(m){var h=m.innerHTML||'';m.style.opacity=(h.indexOf('estimado')>=0||h.indexOf('#ffd400')>=0)?'1':'0'})},300);</script></script>
 
 <style>#menu-toggles{padding:5px!important;gap:4px!important;border-radius:10px!important}#menu-toggles button{padding:3px 7px!important;font-size:10px!important}</style></style>
+<style>.leaflet-marker-icon:has(img){opacity:0!important;pointer-events:none!important}</style></style>

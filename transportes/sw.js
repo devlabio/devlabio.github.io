@@ -1,7 +1,7 @@
 /* Transit (devlabio) PWA v2 — ícone autocarro amarelo de frente */
-const VERSAO='2026.12.28-preload-origem0722';
+const VERSAO='2026.12.28-pwa15-mapa-limpo-linha-banner-5s-localizacao';
 const CACHE='devlabio-transit-'+VERSAO;
-const FICHEIROS=['./','./index.html','./manifest.webmanifest','./73607_1_hyoi.jpg','./banner.webp'];
+const FICHEIROS=['./','./index.html','./manifest.webmanifest','./73607_1_hyoi.jpg','./banner.webp','./transit-banner.jpg','./transit-app.js','./transit-pro.js'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FICHEIROS)}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(chaves){return Promise.all(chaves.filter(function(k){return k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('message',function(e){if(e.data&&e.data.tipo==='VERSAO'&&e.ports[0])e.ports[0].postMessage({versao:VERSAO})});

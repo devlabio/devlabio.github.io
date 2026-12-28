@@ -1,0 +1,31 @@
+name: Atrasos testes recolha
+"on":
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: atrasos-recolha
+  cancel-in-progress: false
+jobs:
+  recolher:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter branch publicada
+        uses: actions/checkout@v4
+        with:
+          ref: backup-transit-20261228-0022-repor-caixa-antiga
+      - name: Recolher atrasos oficiais
+        run: python3 atrasos/recolher.py
+      - name: Guardar so dados.json
+        run: |
+          git config user.name "devlabio-atrasos"
+          git config user.email "actions@users.noreply.github.com"
+          git add atrasos/dados.json
+          if git diff --cached --quiet; then
+            echo "Sem alteracoes"
+          else
+            git commit -m "Atrasos testes: recolha automatica"
+            git push origin HEAD:backup-transit-20261228-0022-repor-caixa-antiga
+          fi

@@ -183,3 +183,25 @@ setInterval(function(){
  if(seguir){var c=T.mapa.getCenter(),m=v.marker.getLatLng();if(Math.abs(m.lat-c.lat)>0.00002||Math.abs(m.lng-c.lng)>0.00002)T.mapa.panTo(m,{animate:false});}
 },500);
 })();
+
+(function(){
+'use strict';
+var old=document.getElementById('planear');if(!old)return;
+var btn=old.cloneNode(true);old.parentNode.replaceChild(btn,old);
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function dist(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(s));}
+btn.addEventListener('click',function(){
+ var o=$('origem').value.trim(),d=$('destino').value.trim(),res=$('planoRes');
+ if(!o||!d){res.textContent='Indique origem e destino.';return;}
+ res.textContent='A comparar…';
+ fetch('https://api.carrismetropolitana.pt/stops').then(function(r){return r.json();}).then(function(l){
+  function find(q){var n=norm(q);return l.filter(function(p){return norm(p.name).indexOf(n)>-1;})[0];}
+  var A=find(o),B=find(d);
+  if(!A||!B){res.innerHTML='Origem ou destino não encontrado — sem dados. <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(o+', Lisboa')+'&destination='+encodeURIComponent(d+', Lisboa')+'">Itinerário externo</a>';return;}
+  var comuns=(A.lines||[]).filter(function(x){return (B.lines||[]).indexOf(x)>-1;});
+  res.innerHTML='<div class="cartao"><strong>'+esc(A.name)+' → '+esc(B.name)+'</strong> · '+(dist(+A.lat,+A.lon,+B.lat,+B.lon)/1000).toFixed(1)+' km em linha reta<br>'+(comuns.length?'✅ Linha(s) direta(s): <strong>'+esc(comuns.join(', '))+'</strong>':'⚠ Sem linha direta comum; transbordo não calculado aqui — sem dados de itinerário completo.')+'<br>Linhas origem: '+esc((A.lines||[]).join(', ')||'sem dados')+'<br>Linhas destino: '+esc((B.lines||[]).join(', ')||'sem dados')+'</div><p><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=transit&origin='+encodeURIComponent(o+', Lisboa')+'&destination='+encodeURIComponent(d+', Lisboa')+'">Itinerário completo (Google Maps, externo)</a> · <a href="atrasos/">Atrasos</a></p>';
+ }).catch(function(){res.textContent='Planeador: sem dados (fonte não respondeu).';});
+});
+})();

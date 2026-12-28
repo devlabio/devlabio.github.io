@@ -94,7 +94,7 @@ var fal=Object.keys(erros).filter(function(k){return erros[k];}).map(function(k)
 var txt='<b>'+total+' veículos ao vivo</b> · '+partes.join(' · ')+(ultima?' · atualizado às '+ultima:'')+(fal.length?' · ⚠ '+fal.join('; '):'');
 if(estado.innerHTML!==txt)estado.innerHTML=txt;}
 function sincronizar(op,lista){var vistos=new Set();
-lista.forEach(function(novo){if(!isFinite(novo.lat)||!isFinite(novo.lon))return;novo.key=op+':'+novo.id;vistos.add(novo.key);
+lista.forEach(function(novo){if(!isFinite(novo.lat)||!isFinite(novo.lon)||novo.lat<38.3||novo.lat>39.2||novo.lon<-9.7||novo.lon>-8.6)return;if(novo.ts&&Date.now()/1000-novo.ts>900)return;novo.key=op+':'+novo.id;vistos.add(novo.key);
 var v=veiculos.get(novo.key);
 if(!v){novo.marker=L.marker([novo.lat,novo.lon],{icon:icone(novo),title:OPS[op].nome+' '+novo.linha});novo.assinatura=novo.linha+'|'+Math.round((novo.bearing||0)/30);
 veiculos.set(novo.key,novo);v=novo;}
@@ -115,9 +115,9 @@ function txt(x){return x?new TextDecoder().decode(x):'';}
 var ELETRICOS={'12':1,'15':1,'18':1,'24':1,'25':1,'28':1};
 function buscarCarris(){return fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/realtime/vehiclepositions').then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(function(buf){
 var feed=campos(new Uint8Array(buf)),lista=[];
-(feed[2]||[]).forEach(function(ent){var e=campos(ent);if(!e[2])return;var veh=campos(e[2][0]);
+(feed[2]||[]).forEach(function(ent){var e=campos(ent);if(!e[4])return;var veh=campos(e[4][0]);
 var trip=veh[1]?campos(veh[1][0]):{},pos=veh[2]?campos(veh[2][0]):{},desc=veh[8]?campos(veh[8][0]):{};
-var linha=txt(trip[5]&&trip[5][0])||'—',base=linha.replace(/[^0-9]/g,'');
+var linha=(txt(trip[5]&&trip[5][0]).split('_')[0])||txt(e[1]&&e[1][0]).split('_').pop()||'—',base=linha.replace(/[^0-9]/g,'');
 lista.push({op:ELETRICOS[base]?'eletricos':'carris',id:txt(desc[1]&&desc[1][0])||txt(e[1]&&e[1][0])||linha+'-'+lista.length,linha:linha,
 lat:pos[1]&&pos[1][0],lon:pos[2]&&pos[2][0],bearing:pos[3]?pos[3][0]:null,vel:pos[5]!=null?pos[5][0]*3.6:null,
 ts:veh[5]?Number(veh[5][0]):null,stopId:txt(veh[7]&&veh[7][0])||null,destino:null,paragem:null});});
@@ -140,7 +140,7 @@ erros.metropolitana=null;sincronizar('metropolitana',lista);ultima=hora();mostra
 }).catch(function(){erros.metropolitana='Metropolitana sem ligação agora';mostrarEstado();});}
 var aBuscar=false;
 function atualizar(){if(aBuscar||document.hidden)return;aBuscar=true;Promise.allSettled([buscarCarris(),buscarMetropolitana()]).then(function(){aBuscar=false;});}
-mapa.on('zoomend',function(){document.getElementById('mapa').classList.toggle('z-baixo',mapa.getZoom()<12);});
+function zoomMarcadores(){document.getElementById('mapa').classList.toggle('z-baixo',mapa.getZoom()<13);}zoomMarcadores();mapa.on('zoomend',zoomMarcadores);
 document.querySelectorAll('.chip[data-op]').forEach(function(btn){btn.addEventListener('click',function(){var op=btn.dataset.op;ativos[op]=!ativos[op];btn.setAttribute('aria-pressed',ativos[op]);aplicar();});});
 document.querySelector('[data-op="favoritos"]').addEventListener('click',function(){soFav=!soFav;this.setAttribute('aria-pressed',soFav);
 nota.textContent=soFav?(favs.length?'A mostrar só linhas favoritas: '+favs.map(function(f){return f.split(':')[1];}).join(', '):'Ainda não tem favoritos. Toque num veículo e guarde a linha.'):'';aplicar();});

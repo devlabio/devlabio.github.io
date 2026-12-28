@@ -40,7 +40,7 @@ a{color:#7dd3fc}button{font:inherit;cursor:pointer}
 .acao{background:#f5c518;color:#111827;border:0;border-radius:999px;padding:11px 16px;font-weight:900;margin:6px 6px 0 0}
 .acao.sec{background:#173650;color:#fff;border:1px solid #4b7596}
 footer{padding:22px 16px 34px;text-align:center;color:#8fa6ba;font-size:13px;line-height:1.6;border-top:1px solid #173650}
-@media(max-width:560px){.topo{height:78px}.marca strong{font-size:30px}.marca span{display:none}.atrasos{padding:10px 12px}#mapa{height:calc(100dvh - 240px);min-height:400px}}
+@media(max-width:560px){.topo{height:auto}.marca strong{font-size:30px}.marca span{display:none}.atrasos{padding:10px 12px}#mapa{height:calc(100dvh - 240px);min-height:400px}}
 </style></head><body>
 <header class="topo"><img src="transit-banner.jpg" onerror="this.onerror=null;this.src='73607_1_hyoi.jpg'" alt="devlabio Transit"><div class="marca"><small>devlabio</small><strong>Transit</strong><span>Autocarros e elétricos ao vivo · Lisboa</span></div><a class="atrasos" href="atrasos/">⏱ Atrasos</a></header>
 <div class="barra">
@@ -77,7 +77,7 @@ function fmtDist(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace
 var svgBus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16M8 21v-4M16 21v-4"/></svg>';
 var svgTram='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v4M6 6h12l-1 11H7L6 6z"/><path d="M6 11h12M8 21l2-4M16 21l-2-4"/></svg>';
 function icone(v){var b=v.bearing==null?'':'<span class="seta" style="transform:rotate('+Math.round(v.bearing)+'deg)">▲</span>';
-return L.divIcon({className:'',iconSize:[52,24],iconAnchor:[26,12],html:'<div class="veh '+v.op+'">'+(v.op==='eletricos'?svgTram:svgBus)+esc(v.linha)+b+'</div>'});}
+return L.divIcon({className:'',iconSize:[56,44],iconAnchor:[28,22],html:'<div class="veh '+v.op+'">'+(v.op==='eletricos'?svgTram:svgBus)+esc(v.linha)+b+'</div>'});}
 function chaveFav(v){return v.op+':'+v.linha;}
 function popupHtml(v){var fav=favs.indexOf(chaveFav(v))>=0;
 return '<div class="pop"><h3><span class="linha" style="background:'+OPS[v.op].cor+';color:'+OPS[v.op].texto+'">'+esc(v.linha)+'</span>'+esc(OPS[v.op].nome)+'</h3>'
@@ -187,4 +187,4 @@ if('requestIdleCallback' in window)requestIdleCallback(function(){carregarParage
 })();
 </script><script src="transit-pro.js" defer></script>
 </body></html>
-<script src="transit-app.js?v=202612281417" defer></script>
+<script src="transit-app.js?v=20261228-1512-mapa-limpo-linha" defer></script>

@@ -1,13 +1,16 @@
 name: Atrasos e Greves recolha automatica
 "on":
   schedule:
-    - cron: '9,19,29,39,49,59 * * * *'
+    - cron: '2,12,22,32,42,52 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
   push:
     branches: [main]
     paths:
       - 'transportes/**'
       - '.github/workflows/atrasos-recolha.yml'
   workflow_dispatch:
+  repository_dispatch:
+    types: [atrasos-recolha]
 permissions:
   contents: write
 concurrency:
@@ -22,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: backup-transit-20261228-0022-repor-caixa-antiga
-          fetch-depth: 1
+          fetch-depth: 0
       - name: Recolher atrasos oficiais
         run: python3 transportes/atrasos/recolher.py
       - name: Guardar so dados.json
@@ -34,5 +37,6 @@ jobs:
             echo "Sem alteracoes"
           else
             git commit -m "Atrasos e Greves: recolha automatica"
+            git pull --rebase origin backup-transit-20261228-0022-repor-caixa-antiga
             git push origin HEAD:backup-transit-20261228-0022-repor-caixa-antiga
           fi

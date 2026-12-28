@@ -101,7 +101,7 @@ veiculos.set(novo.key,novo);v=novo;}
 else{var lat=v.lat,lon=v.lon;Object.assign(v,novo,{marker:v.marker,assinatura:v.assinatura});
 if(Math.abs(lat-v.lat)>0.00001||Math.abs(lon-v.lon)>0.00001)animarMarcador(v.marker,[v.lat,v.lon]);
 var ass=v.linha+'|'+Math.round((v.bearing||0)/30);if(ass!==v.assinatura){v.assinatura=ass;v.marker.setIcon(icone(v));}}
-v.marker.unbindPopup();v.marker.bindPopup(function(){return popupHtml(v);},{maxWidth:300});});
+v.marker.unbindPopup();});
 veiculos.forEach(function(v,k){if(v.op===op&&!vistos.has(k)){camadas[op].removeLayer(v.marker);veiculos.delete(k);}});
 contagens[op]=vistos.size;aplicar();}
 /* Carris GTFS-RT (protobuf, leitura mínima) */
@@ -159,7 +159,7 @@ nota.scrollIntoView({behavior:'smooth',block:'center'});});});
 var q=document.getElementById('q'),temporizador=null;
 function mostrarResultados(html){res.innerHTML=html;res.querySelectorAll('[data-lat]').forEach(function(b){b.addEventListener('click',function(){
 mapa.flyTo([Number(b.dataset.lat),Number(b.dataset.lon)],16);res.innerHTML='';
-if(b.dataset.key){var v=veiculos.get(b.dataset.key);if(v)setTimeout(function(){v.marker.openPopup();},700);}
+if(b.dataset.key){var v=veiculos.get(b.dataset.key);if(v)setTimeout(function(){v.marker.fire('click');},700);}
 else L.circleMarker([Number(b.dataset.lat),Number(b.dataset.lon)],{radius:10,color:'#111827',weight:3,fillColor:'#f5c518',fillOpacity:1}).addTo(mapa).bindPopup('<b>'+esc(b.dataset.nome)+'</b>').openPopup();});});}
 q.addEventListener('input',function(){clearTimeout(temporizador);var termo=q.value.trim();
 if(termo.length<2){res.innerHTML='';nota.textContent='';return;}

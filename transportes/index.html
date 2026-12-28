@@ -56,3 +56,5 @@ document.getElementById('ir').onclick=async function(){var nome=document.getElem
 
 <style>#menu-toggles{padding:5px!important;gap:4px!important;border-radius:10px!important}#menu-toggles button{padding:3px 7px!important;font-size:10px!important}</style></style>
 <style>.leaflet-marker-icon:has(img){opacity:0!important;pointer-events:none!important}</style></style>
+
+<script>setTimeout(function(){if(typeof mapa!=='undefined'){mapa.invalidateSize();if(mapa.getZoom()<14)mapa.setView([38.7223,-9.1393],14)}},2500);setTimeout(function(){if(typeof mapa!=='undefined')mapa.invalidateSize()},5000);</script></script>

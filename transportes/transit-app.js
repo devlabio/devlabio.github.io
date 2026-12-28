@@ -6,7 +6,7 @@ function dist(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=M
 function limparId(id){return String(id||'').replace(/^(\[[^\]]+\])+/,'');}
 var caixa=document.createElement('section');caixa.id='veiculoCaixa';
 caixa.innerHTML='<style>#veiculoCaixa{display:none;background:#0b2a4a;color:#fff;border-bottom:3px solid #1e90ff;padding:10px 12px;position:relative;font-size:14px}#veiculoCaixa.aberta{display:block}#veiculoCaixa .linha{font-size:26px;font-weight:800}#veiculoCaixa button{background:#123;color:#fff;border:1px solid #69b;border-radius:999px;padding:7px 12px;cursor:pointer}#fecharVeiculo{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%!important}#appTransit{background:#101820;color:#fff;padding:10px 12px;font-size:14px;line-height:1.45}#appTransit h2{font-size:17px;margin:12px 0 6px}#appTransit input{background:#000;color:#fff;border:1px solid #666;border-radius:8px;padding:8px;margin:2px;max-width:44%}#appTransit .cartao{background:#16222e;border:1px solid #2c4256;border-radius:10px;padding:8px 10px;margin:6px 0}#appTransit a{color:#7cc4ff}#appTransit table{border-collapse:collapse;width:100%}#appTransit td,#appTransit th{border:1px solid #334;padding:6px;text-align:left;vertical-align:top}#goAlerta{display:none;background:#7a1f1f;color:#fff;font-weight:800;padding:12px;border-radius:10px;margin:8px 0}</style>'
-+'<button id="fecharVeiculo" aria-label="Fechar veículo selecionado">×</button><div><span class="linha" id="vcLinha">—</span> <strong id="vcDestino"></strong></div><div id="vcDetalhes"></div><div id="vcRota"></div><p><button id="vcSeguir">⏸ Parar de seguir</button></p><div id="vcParagem"></div>';
++'<button id="fecharVeiculo" aria-label="Fechar veículo selecionado">×</button><div><span class="linha" id="vcLinha">—</span> <strong id="vcDestino"></strong></div><div id="vcDetalhes"></div><div id="vcRota"></div><p><button id="vcSeguir">⏸ Parar</button></p><div id="vcParagem"></div>';
 var mapaWrap=document.createElement('div');mapaWrap.id='mapaWrap';mapaWrap.style.position='relative';mapaEl.parentNode.insertBefore(mapaWrap,mapaEl);mapaWrap.appendChild(mapaEl);mapaWrap.appendChild(caixa);if(window.L&&L.DomEvent){L.DomEvent.disableClickPropagation(caixa);L.DomEvent.disableScrollPropagation(caixa);}if(window.__transit&&__transit.mapa)setTimeout(function(){__transit.mapa.invalidateSize();},0);var stChip=document.createElement('style');stChip.textContent='#veiculoCaixa{position:absolute!important;left:8px;right:8px;bottom:28px;z-index:1000;width:auto;max-width:none;height:auto!important;min-height:0;max-height:none;overflow:visible;flex-wrap:wrap;padding:7px 9px!important;border:0!important;border-radius:18px;box-sizing:border-box;background:rgba(8,25,45,.92)!important;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(6px)}#veiculoCaixa .linha{font-size:15px!important;white-space:normal;overflow:visible;max-width:none;display:inline-block;vertical-align:middle}#vcInfo,#vcRota,#vcParagens,#vcChegadas{display:none!important}#veiculoCaixa.aberta{display:flex!important;align-items:center;gap:6px}#vcDetalhes{font-size:11px;line-height:1.3;white-space:normal;overflow:visible;max-width:none}#veiculoCaixa>div{min-width:0;flex:1;overflow:visible;max-height:none;line-height:1.3}#vcDestino{font-size:12px;opacity:.9}#vcSeguir{border:0;border-radius:999px;background:#f5c400;color:#111;font-weight:800;font-size:13px;padding:7px 10px;margin-left:6px;min-height:36px;white-space:nowrap}#veiculoCaixa>div{display:inline-block;vertical-align:middle}#fecharVeiculo{border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;margin-left:6px}';document.head.appendChild(stChip);
 var sec=document.createElement('section');sec.id='appTransit';
 sec.innerHTML='<h2>🚏 Partidas perto de mim</h2><p>Paragens Metropolitana mais próximas com chegadas em tempo real (API oficial). Outros operadores: sem chegadas por paragem integradas — ver tabela abaixo.</p><button class="btn" id="pertoBtn">◎ Usar a minha localização</button> <input id="pertoQ" placeholder="ou pesquise uma paragem" aria-label="Pesquisar paragem"> <button class="btn" id="pertoPesq">Pesquisar paragem</button><div id="pertoRes" aria-live="polite"></div>'
@@ -52,13 +52,13 @@ function fechar(){
  caixa.classList.remove('aberta');$('vcParagem').innerHTML='';
 }
 $('fecharVeiculo').addEventListener('click',fechar);
-$('vcSeguir').addEventListener('click',function(){seguir=!seguir;$('vcSeguir').textContent=seguir?'⏸ Parar de seguir':'▶ Seguir (centrado)';});
+$('vcSeguir').addEventListener('click',function(){seguir=!seguir;$('vcSeguir').textContent=seguir?'⏸ Parar':'▶ Seguir';});
 function atualizarCaixa(){
  if(!sel||!T||!T.veiculos.has(sel))return;
  var reg=T.veiculos.get(sel),v=reg.v;
  $('vcLinha').textContent='Linha '+(v.linha||'sem dados');
  var destino=(padrao&&padrao.headsign)||v.destino||'';
- $('vcDestino').textContent=destino?'→ '+destino:'→ destino: sem dados na fonte';
+ $('vcDestino').textContent=destino?'→ '+destino:'→ —';
  var prox='sem dados';
  if(padrao&&padrao.paragens.length){
   var alvo=v.paragem?padrao.paragens.filter(function(p){return limparId(p.id)===limparId(v.paragem);})[0]:null;
@@ -90,7 +90,7 @@ function carregarRota(reg){
 }
 function selecionar(chave){
  if(!T||!T.veiculos.has(chave))return;
- sel=chave;seguir=true;$('vcSeguir').textContent='⏸ Parar de seguir';
+ sel=chave;seguir=true;$('vcSeguir').textContent='⏸ Parar';
  caixa.classList.add('aberta');try{T.mapa.closePopup();}catch(e){}$('vcParagem').innerHTML='';
  var reg=T.veiculos.get(chave);
  T.mapa.setView(reg.marker.getLatLng(),Math.max(T.mapa.getZoom(),15));
@@ -106,7 +106,7 @@ function ligarCliques(){
  atualizarCaixa();
 }
 if(T&&T.mapa){
- T.mapa.on('zoomend moveend',function(){if(sel)$('veiculoCaixa').classList.add('aberta');});T.mapa.on('dragstart',function(){if(seguir){seguir=false;$('vcSeguir').textContent='▶ Seguir (centrado)';atualizarCaixa();}});
+ T.mapa.on('zoomend moveend',function(){if(sel)$('veiculoCaixa').classList.add('aberta');});T.mapa.on('dragstart',function(){if(seguir){seguir=false;$('vcSeguir').textContent='▶ Seguir';atualizarCaixa();}});
  setInterval(ligarCliques,1000);ligarCliques();
  setInterval(function(){
   if(!sel||!T.veiculos.has(sel))return;
@@ -129,13 +129,13 @@ function limparId(id){return String(id||'').replace(/^(\[[^\]]+\])+/,'');}
 var sel=null,seguir=false,rota=L.layerGroup().addTo(T.mapa),padrao=null,padraoId=null,cache={};
 function fechar(){sel=null;seguir=false;padrao=null;padraoId=null;rota.clearLayers();$('veiculoCaixa').classList.remove('aberta');}
 $('fecharVeiculo').addEventListener('click',fechar);
-$('vcSeguir').addEventListener('click',function(){seguir=!seguir;$('vcSeguir').textContent=seguir?'⏸ Parar de seguir':'▶ Seguir (centrado)';atualizar();});
+$('vcSeguir').addEventListener('click',function(){seguir=!seguir;$('vcSeguir').textContent=seguir?'⏸ Parar':'▶ Seguir';atualizar();});
 function atualizar(){if(sel)$('veiculoCaixa').classList.add('aberta');
  if(!sel||!T.veiculos.has(sel))return;
  var v=T.veiculos.get(sel);
  $('vcLinha').textContent='Linha '+(v.linha||'sem dados');
  var destino=(padrao&&padrao.headsign)||v.destino||'';
- $('vcDestino').textContent=destino?'→ '+destino:'→ destino: sem dados na fonte';
+ $('vcDestino').textContent=destino?'→ '+destino:'→ —';
  var prox=v.paragem||'sem dados';
  if(padrao&&padrao.paragens.length&&!v.paragem){var md=1e18,m=null;padrao.paragens.forEach(function(p){var d=dist(v.lat,v.lon,p.lat,p.lon);if(d<md){md=d;m=p;}});if(m)prox=m.nome;}
  var vel=v.vel!=null?v.vel:v.velocidade;
@@ -161,7 +161,7 @@ function carregarRotaCarris(v,rota){var linha=String(v.linha||'').trim();var el=
 }
 function selecionar(chave){
  if(!T.veiculos.has(chave))return;
- sel=chave;seguir=true;$('vcSeguir').textContent='⏸ Parar de seguir';
+ sel=chave;seguir=true;$('vcSeguir').textContent='⏸ Parar';
  $('veiculoCaixa').classList.add('aberta');$('vcParagem').innerHTML='';
  var v=T.veiculos.get(chave);
  if(v.marker)T.mapa.setView(v.marker.getLatLng(),Math.max(T.mapa.getZoom(),15));
@@ -172,7 +172,7 @@ function ligar(){
  if(sel&&!T.veiculos.has(sel))$('veiculoCaixa').classList.add('aberta');
  atualizar();
 }
-T.mapa.on('zoomend moveend',function(){if(sel)$('veiculoCaixa').classList.add('aberta');});T.mapa.on('dragstart',function(){if(seguir){seguir=false;$('vcSeguir').textContent='▶ Seguir (centrado)';atualizar();}});
+T.mapa.on('zoomend moveend',function(){if(sel)$('veiculoCaixa').classList.add('aberta');});T.mapa.on('dragstart',function(){if(seguir){seguir=false;$('vcSeguir').textContent='▶ Seguir';atualizar();}});
 setInterval(ligar,1000);ligar();
 setInterval(function(){
  if(!sel||!T.veiculos.has(sel))return;

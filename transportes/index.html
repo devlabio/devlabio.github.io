@@ -99,7 +99,7 @@ var v=veiculos.get(novo.key);
 if(!v){novo.marker=L.marker([novo.lat,novo.lon],{icon:icone(novo),title:OPS[op].nome+' '+novo.linha});novo.assinatura=novo.linha+'|'+Math.round((novo.bearing||0)/30);
 veiculos.set(novo.key,novo);v=novo;}
 else{var lat=v.lat,lon=v.lon;Object.assign(v,novo,{marker:v.marker,assinatura:v.assinatura});
-if(Math.abs(lat-v.lat)>0.00001||Math.abs(lon-v.lon)>0.00001)v.marker.setLatLng([v.lat,v.lon]);
+if(Math.abs(lat-v.lat)>0.00001||Math.abs(lon-v.lon)>0.00001)animarMarcador(v.marker,[v.lat,v.lon]);
 var ass=v.linha+'|'+Math.round((v.bearing||0)/30);if(ass!==v.assinatura){v.assinatura=ass;v.marker.setIcon(icone(v));}}
 v.marker.unbindPopup();v.marker.bindPopup(function(){return popupHtml(v);},{maxWidth:300});});
 veiculos.forEach(function(v,k){if(v.op===op&&!vistos.has(k)){camadas[op].removeLayer(v.marker);veiculos.delete(k);}});

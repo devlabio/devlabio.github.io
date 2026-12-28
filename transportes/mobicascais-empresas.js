@@ -46,3 +46,8 @@
 
 /* Estilo bonito antigo em baixo */
 (function(){var s=document.createElement('style');s.textContent='#proxima-paragem{bottom:48px!important;background:rgba(5,15,25,.92)!important;border:2px solid #00c853!important;border-radius:14px!important;padding:8px 12px!important;font-size:14px!important;font-weight:600!important;height:38px!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important}';document.head.appendChild(s)})();
+
+/* Caixa live volta cima como antes, expansivel fixa estavel */
+(function(){var s=document.createElement('style');s.textContent='#proxima-paragem{top:10px!important;bottom:auto!important}';document.head.appendChild(s)})();
+
+

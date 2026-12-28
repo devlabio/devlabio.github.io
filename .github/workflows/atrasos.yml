@@ -1,7 +1,7 @@
-name: Atrasos testes recolha
+name: Atrasos e Greves recolha
 "on":
   schedule:
-    - cron: '3,10,17,24,31,38,45,52,59 * * * *'
+    - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,11 +11,13 @@ concurrency:
 jobs:
   recolher:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Obter branch publicada
         uses: actions/checkout@v4
         with:
           ref: backup-transit-20261228-0022-repor-caixa-antiga
+          fetch-depth: 1
       - name: Recolher atrasos oficiais
         run: python3 transportes/atrasos/recolher.py
       - name: Guardar so dados.json
@@ -26,6 +28,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sem alteracoes"
           else
-            git commit -m "Atrasos testes: recolha automatica"
+            git commit -m "Atrasos e Greves: recolha automatica"
             git push origin HEAD:backup-transit-20261228-0022-repor-caixa-antiga
           fi

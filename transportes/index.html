@@ -18,14 +18,14 @@ html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-syste
 .nota:not(:empty){padding-bottom:6px}
 #resultados{background:#151515}
 #resultados button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid #333;color:#fff;padding:9px 12px;font-size:14px;cursor:pointer}
-#caixa{display:none;background:rgba(11,42,74,.97);border:2px solid #1e90ff;border-radius:14px;padding:8px 46px 8px 10px;position:fixed;left:8px;right:8px;bottom:8px;z-index:2000;max-height:36vh;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.55)}
-#caixa.aberta{display:block}
-#caixa .linha{font-size:20px;line-height:1.1;font-weight:800}
-#caixa .destino{font-size:15px;font-weight:600}
-#caixa .detalhes{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:3px;font-size:13px;color:#dceeff}
-#caixa .acoes{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}#caixa .btn{padding:5px 10px;font-size:13px}#paragemInfo{margin-top:4px}
-#fechar{position:absolute;top:8px;right:8px;background:#123;color:#fff;border:1px solid #69b;border-radius:50%;width:34px;height:34px;font-size:17px;cursor:pointer}
-#paragemInfo{margin-top:8px;font-size:14px;color:#eaf4ff}
+#mapaWrap{position:relative}#caixa{display:none;background:rgba(11,42,74,.97);border:2px solid #1e90ff;border-radius:14px;padding:7px 9px;position:absolute;left:8px;right:8px;bottom:28px;z-index:1000;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#caixa.aberta{display:flex}#caixa .cabeca{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}#caixa #paragemInfo{flex:1 1 100%;font-size:12px}#caixa #paragemInfo:empty{display:none}#cRota{display:none}#seguirBtn{padding:4px 8px;font-size:12.5px;white-space:nowrap}
+#caixa .linha{font-size:16px;line-height:1.1;font-weight:800}
+#caixa .destino{font-size:13px;font-weight:600}
+#caixa .detalhes{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12.5px;color:#dceeff;flex:1 1 170px;min-width:0;overflow-wrap:anywhere}
+#caixa .acoes{display:flex;gap:6px;flex:0 0 auto}#caixa .btn{padding:4px 8px;font-size:12.5px}#paragemInfo{margin-top:4px}
+#fechar{position:static;flex:0 0 auto;background:#123;color:#fff;border:1px solid #69b;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer}
+#paragemInfo{margin-top:0;font-size:12px;color:#eaf4ff}
 #painel{display:none;background:#141414;padding:10px 14px;font-size:14px;line-height:1.45}
 #painel.aberto{display:block}
 #painel h2{font-size:16px;margin:12px 0 4px}
@@ -51,14 +51,6 @@ html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-syste
 </div>
 <div class="estado" id="estado">A carregar posições ao vivo…</div><div class="nota" id="nota" role="status"></div>
 <div id="resultados" aria-live="polite"></div>
-<section id="caixa" aria-live="polite">
-<button id="fechar" aria-label="Fechar veículo selecionado">×</button>
-<div><span class="linha" id="cLinha">—</span> <span class="destino" id="cDestino"></span></div>
-<div class="detalhes"><span id="cProxima"></span><span id="cVelocidade"></span><span id="cVeiculo"></span><span id="cFonte"></span><span id="cAtualizado"></span></div>
-<div class="detalhes" id="cRota"></div>
-<div class="acoes"><button class="btn" id="seguirBtn">⏸ Parar de seguir</button></div>
-<div id="paragemInfo"></div>
-</section>
 <section id="painel">
 <h2>Fontes ao vivo e última atualização</h2><div id="fontesEstado">Ainda sem dados.</div>
 <p>Posições: Carris e Elétricos via GTFS-RT oficial da Carris; Carris Metropolitana via API oficial. Atualização automática a cada 20 segundos. O movimento entre atualizações é interpolado (suavizado) no mapa; a posição real é a da última atualização indicada.</p>
@@ -77,7 +69,7 @@ html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-syste
 <h2>Acessibilidade</h2><ul><li>Informação de acessibilidade (estações, veículos, mobilidade reduzida) nos sites oficiais da Carris, Metro, CP e Carris Metropolitana acima. Sem dados de acessibilidade em tempo real nesta página.</li></ul>
 <h2>Aeroporto de Lisboa</h2><ul><li><a href="https://www.lisbonairport.pt/" target="_blank" rel="noopener">Aeroporto de Lisboa (ANA)</a> — voos, acessos e transportes públicos (Metro, Carris e táxis). Sem dados de voos nesta página.</li></ul>
 </section>
-<div id="mapa" aria-label="Mapa de transportes da área de Lisboa"></div>
+<div id="mapaWrap"><div id="mapa" aria-label="Mapa de transportes da área de Lisboa"></div><section id="caixa" aria-live="polite"><div class="cabeca"><span class="linha" id="cLinha">—</span><span class="destino" id="cDestino"></span></div><div class="detalhes"><span id="cProxima"></span><span id="cVelocidade"></span></div><div class="rota" id="cRota"></div><div class="acoes"><button class="btn" id="seguirBtn">⏸ Parar</button></div><button id="fechar" aria-label="Fechar veículo selecionado">×</button><div id="paragemInfo"></div></section></div>
 <main class="tecnico" id="fallback" hidden><h1>🚍 Transit — mensagem técnica</h1><p>O mapa não carregou. Verifique a ligação à internet e recarregue a página.</p></main>
 <div class="pe">Posições ao vivo: Carris (GTFS-RT) e Carris Metropolitana (API oficial). Linha azul e paragens: padrão oficial da Metropolitana quando disponível (linha entre paragens do padrão, se a fonte não der o traçado da estrada). Carris/Elétricos: a fonte ao vivo não inclui traçado nem destino — sem dados nesses campos, sem linha inventada. CP, Metro e Barcos: sem dados ao vivo.</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -90,7 +82,7 @@ var estadoEl=$('estado'),notaEl=$('nota');
 if(!window.L){$('fallback').hidden=false;$('mapa').hidden=true;estadoEl.textContent='Sem dados: biblioteca do mapa não carregou.';return;}
 var mapa=L.map('mapa',{renderer:L.canvas({padding:.5,tolerance:20}),zoomControl:true}).setView([38.76,-9.16],11);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(mapa);
-var camadas={},info=new Map(),contagens={carris:0,metropolitana:0,eletricos:0},erros={},ativos={carris:true,metropolitana:true,eletricos:true},ultima={};
+L.DomEvent.disableClickPropagation($('caixa'));L.DomEvent.disableScrollPropagation($('caixa')); var camadas={},info=new Map(),contagens={carris:0,metropolitana:0,eletricos:0},erros={},ativos={carris:true,metropolitana:true,eletricos:true},ultima={};
 Object.keys(OPS).forEach(function(op){camadas[op]=L.layerGroup().addTo(mapa);});
 var camadaRota=L.layerGroup().addTo(mapa);
 var selecionado=null,seguir=false,padraoAtual=null,padroesCache=new Map(),proximaAtualizacao=Date.now()+5000;
@@ -151,7 +143,7 @@ function animar(agora){
 }
 requestAnimationFrame(animar);
 mapa.on('zoomend moveend',function(){if(selecionado)$('caixa').classList.add('aberta');});mapa.on('dragstart',function(){if(seguir){seguir=false;atualizarBotaoSeguir();notaEl.textContent='Seguimento em pausa porque moveu o mapa. Use «Seguir veículo» para retomar.';}});
-function atualizarBotaoSeguir(){$('seguirBtn').textContent=seguir?'⏸ Parar de seguir':'▶ Seguir veículo (centrado)';}
+function atualizarBotaoSeguir(){$('seguirBtn').textContent=seguir?'⏸ Parar':'▶ Seguir';}
 function limparSelecao(){
  if(selecionado&&info.has(selecionado)){var r=info.get(selecionado);r.marker.setStyle(estilo(r.v.op,false));}
  selecionado=null;seguir=false;padraoAtual=null;camadaRota.clearLayers();$('caixa').classList.remove('aberta');$('paragemInfo').innerHTML='';
@@ -167,9 +159,9 @@ function selecionar(chave,centrar){
 }
 function velocidadeTexto(reg){
  var v=reg.v;
- if(v.velFonte!=null&&isFinite(v.velFonte))return Math.round(v.velFonte)+' km/h (fonte)';
- if(reg.velCalc!=null&&isFinite(reg.velCalc))return Math.round(reg.velCalc)+' km/h (calculada entre atualizações)';
- return 'sem dados até à próxima atualização';
+ if(v.velFonte!=null&&isFinite(v.velFonte))return Math.round(v.velFonte)+' km/h';
+ if(reg.velCalc!=null&&isFinite(reg.velCalc))return Math.round(reg.velCalc)+' km/h';
+ return '—';
 }
 function proximaTexto(reg){
  var v=reg.v;
@@ -179,23 +171,20 @@ function proximaTexto(reg){
   if(alvo)return 'Próxima paragem: '+alvo.nome;
   var melhor=null,md=1e18;
   padraoAtual.paragens.forEach(function(p){var d=distM(v.lat,v.lon,p.lat,p.lon);if(d<md){md=d;melhor=p;}});
-  if(melhor)return 'Paragem do padrão mais próxima: '+melhor.nome+' ('+Math.round(md)+' m)';
+  if(melhor)return 'Próxima paragem: '+melhor.nome;
  }
- if(v.stopId)return 'Paragem (código da fonte): '+limparId(v.stopId)+' — nome sem dados';
- return 'sem dados';
+ if(v.stopId)return 'Próxima paragem: '+limparId(v.stopId);
+ return 'Próxima paragem: —';
 }
 function atualizarCaixa(){if(selecionado)$('caixa').classList.add('aberta');
  if(!selecionado||!info.has(selecionado))return;
  var reg=info.get(selecionado),v=reg.v;
  $('cLinha').textContent=(v.op==='eletricos'?'Elétrico ':'Linha ')+(v.linha||'sem dados');
  var destino=(padraoAtual&&padraoAtual.headsign)||v.destino||'';
- $('cDestino').textContent=destino?'→ '+destino:'→ destino: sem dados na fonte';
+ $('cDestino').textContent=destino?'→ '+destino:'→ —';
  $('cProxima').textContent='🚏 '+proximaTexto(reg);
  $('cVelocidade').textContent='Velocidade: '+velocidadeTexto(reg);
- $('cVeiculo').textContent='Veículo '+v.id;
- $('cFonte').textContent='Fonte: '+(v.op==='metropolitana'?'API Carris Metropolitana':'GTFS-RT Carris');
- $('cAtualizado').textContent='Posição das '+hora(v.ts);
-}
+   }
 var carrisRotaCache={};function carregarRotaCarris(reg){var v=reg.v,linha=String(v.linha||'').trim();if(!linha){$('cRota').textContent='Traçado: sem dados (linha desconhecida).';return;}$('cRota').textContent='A carregar traçado da linha '+linha+'…';function desenhar(rels){if(!selecionado||!info.has(selecionado)||info.get(selecionado)!==reg)return;var melhor=null,md=1e18;rels.forEach(function(r){(r.members||[]).forEach(function(m){(m.geometry||[]).forEach(function(g){var d=distM(v.lat,v.lon,g.lat,g.lon);if(d<md){md=d;melhor=r;}});});});if(!melhor||md>3000){$('cRota').textContent='Traçado: sem dados para a linha '+linha+' perto deste veículo.';return;}camadaRota.clearLayers();(melhor.members||[]).forEach(function(m){if(m.type==='way'&&m.geometry&&m.geometry.length>1){var pts=m.geometry.map(function(g){return[g.lat,g.lon];});L.polyline(pts,{color:'#ffffff',weight:14,opacity:.95,interactive:false}).addTo(camadaRota);L.polyline(pts,{color:'#0066ff',weight:8,opacity:1,interactive:false}).addTo(camadaRota);}});padraoAtual={headsign:(melhor.tags&&(melhor.tags.to||melhor.tags.name))||'',paragens:[]};atualizarCaixa();$('cRota').textContent='Linha azul: traçado da linha '+linha+' (OpenStreetMap; a fonte ao vivo Carris/GTFS-RT não inclui shape). A seguir o veículo.';}if(carrisRotaCache[linha]){desenhar(carrisRotaCache[linha]);return;}var q='[out:json][timeout:25];relation["type"="route"]["route"~"bus|tram"]["ref"="'+linha.replace(/[^A-Za-z0-9]/g,'')+'"](38.60,-9.40,38.90,-9.00);out geom;';fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)}).then(function(r){return r.json();}).then(function(d){var rels=(d.elements||[]).filter(function(e){return e.type==='relation';});carrisRotaCache[linha]=rels;desenhar(rels);}).catch(function(){$('cRota').textContent='Traçado Carris: sem dados agora (fonte de traçado não respondeu).';});}function carregarPadrao(reg){
  var v=reg.v;
  if(v.op!=='metropolitana'||!v.pattern){carregarRotaCarris(reg);return;}if(false){

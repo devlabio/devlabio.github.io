@@ -93,7 +93,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribu
 var camadas={},info=new Map(),contagens={carris:0,metropolitana:0,eletricos:0},erros={},ativos={carris:true,metropolitana:true,eletricos:true},ultima={};
 Object.keys(OPS).forEach(function(op){camadas[op]=L.layerGroup().addTo(mapa);});
 var camadaRota=L.layerGroup().addTo(mapa);
-var selecionado=null,seguir=false,padraoAtual=null,padroesCache=new Map(),proximaAtualizacao=Date.now()+20000;
+var selecionado=null,seguir=false,padraoAtual=null,padroesCache=new Map(),proximaAtualizacao=Date.now()+5000;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function hora(ts){return new Date(ts).toLocaleTimeString('pt-PT');}
 function limparId(id){return String(id||'').replace(/^(\[[^\]]+\])+/,'');}
@@ -276,7 +276,7 @@ function feedCarris(buf){
  return saida;
 }
 function carregar(){
- proximaAtualizacao=Date.now()+20000;
+ proximaAtualizacao=Date.now()+5000;
  var p1=fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/realtime/vehiclepositions').then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(function(buf){
   var todos=feedCarris(buf);
   aplicar('carris',todos.filter(function(v){return v.op==='carris';}));
@@ -334,4 +334,4 @@ setInterval(mostrarEstado,1000);
 })();
 </script></body></html>
 
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a4a"><script src="transit-app.js" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a4a"><script src="transit-app.js?v=20261228-1455-mapa-limpo" defer></script>

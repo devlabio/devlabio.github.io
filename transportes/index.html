@@ -5,7 +5,7 @@
 <section><h2>🧭 Para onde vai?</h2><div class="row"><input id="destino" type="search" placeholder="Morada, empresa ou local" aria-label="Destino: morada, empresa ou local"><button id="ir" type="button" style="flex:0 0 96px">🚌 Ir</button></div><div id="estado">Trajeto desenhado aqui no mapa, desde a sua localização GPS. Sem sair da página.</div></section>
 <div class="row" role="group" aria-label="Tipo de mapa"><button type="button" data-camada="normal">🗺️ Normal</button><button type="button" data-camada="satelite">🛰️ Satélite</button><button type="button" id="btn-transito" onclick="var m=document.getElementById('mapa'),f=document.getElementById('transito-waze');if(!f){f=document.createElement('iframe');f.id='transito-waze';f.title='Trânsito em tempo real (Waze)';f.src='https://embed.waze.com/iframe?zoom=11&lat=38.76&lon=-9.15';f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;z-index:600';m.appendChild(f)}f.style.display='block';document.querySelectorAll('[data-camada]').forEach(function(b){b.classList.remove('ativo')});this.classList.add('ativo')">🚦 Trânsito</button></div>
 <div id="mapa" aria-label="Mapa com autocarros em tempo real"></div>
-<footer>© 2026 devlabio · Transit v1.1</footer></main>
+<footer>© 2026 devlabio · Transit v1.1 · <a href="../atrasos/" style="color:inherit">🧪 Testes de atrasos</a></footer></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 var CENTRO=[38.7223,-9.1393];var posicao=null;

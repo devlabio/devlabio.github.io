@@ -52,3 +52,6 @@
 
 /* Um so cartao: remover duplicados por baixo */
 (function(){functiondedupe(){varcs=document.querySelectorAll('#proxima-paragem');for(vari=1;i<cs.length;i++)cs[i].remove();varc=cs[0];if(c&&c.innerHTML.indexOf('próxima paragem')>=0)c.innerHTML=c.innerHTML.replace(/A chegar\s*·\s*próxima paragem:/g,'A chegar:');}setInterval(dedupe,50);try{newMutationObserver(dedupe).observe(document.body,{childList:true,subtree:true});}catch(e){}})();
+
+/* Horarios foco estavel + tooltips sem duplicados */
+(function(){varativo=null,tocouFora=0;document.addEventListener('pointerdown',function(e){if(ativo&&e.target!==ativo)tocouFora=Date.now();},true);document.addEventListener('focusin',function(e){if(e.target&&e.target.matches&&e.target.matches('input[placeholder="Linha"]'))ativo=e.target;});document.addEventListener('focusout',function(e){if(e.target===ativo&&!e.relatedTarget){setTimeout(function(){if(Date.now()-tocouFora>400&&document.activeElement===document.body&&ativo&&document.contains(ativo))ativo.focus({preventScroll:true});},60);}});setInterval(function(){varvistos={};document.querySelectorAll('.leaflet-tooltip').forEach(function(t){vark=(t.textContent||'').trim();if(vistos[k])t.style.display='none';else{vistos[k]=1;if(t.style.display==='none')t.style.display='';}});},300);})();

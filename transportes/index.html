@@ -85,7 +85,7 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribu
 L.DomEvent.disableClickPropagation($('caixa'));L.DomEvent.disableScrollPropagation($('caixa')); var camadas={},info=new Map(),contagens={carris:0,metropolitana:0,eletricos:0},erros={},ativos={carris:true,metropolitana:true,eletricos:true},ultima={};
 Object.keys(OPS).forEach(function(op){camadas[op]=L.layerGroup().addTo(mapa);});
 var camadaRota=L.layerGroup().addTo(mapa);
-var selecionado=null,seguir=false,padraoAtual=null,padroesCache=new Map(),proximaAtualizacao=Date.now()+5000;
+var selecionado=null,seguir=false,centrarAte=0;function alvoCentrado(ll,zoom){var caixa=$('caixa'),ocupada=caixa&&caixa.classList.contains('aberta')?caixa.offsetHeight+28:0;var p=mapa.project(ll,zoom||mapa.getZoom());p.y+=ocupada/2;return mapa.unproject(p,zoom||mapa.getZoom());}function centrarSuave(ll,zoom){zoom=zoom||mapa.getZoom();centrarAte=performance.now()+700;if(zoom!==mapa.getZoom())mapa.flyTo(alvoCentrado(ll,zoom),zoom,{duration:.6});else mapa.panTo(alvoCentrado(ll,zoom),{animate:true,duration:.6});}var padraoAtual=null,padroesCache=new Map(),proximaAtualizacao=Date.now()+5000;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function hora(ts){return new Date(ts).toLocaleTimeString('pt-PT');}
 function limparId(id){return String(id||'').replace(/^(\[[^\]]+\])+/,'');}
@@ -136,8 +136,8 @@ function animar(agora){
   }
  });
  if(selecionado&&seguir&&info.has(selecionado)){
-  var ll=info.get(selecionado).marker.getLatLng(),c=mapa.getCenter();
-  if(Math.abs(ll.lat-c.lat)>0.00002||Math.abs(ll.lng-c.lng)>0.00002)mapa.panTo(ll,{animate:false});
+  var ll=info.get(selecionado).marker.getLatLng();if(agora>=centrarAte){var alvo=alvoCentrado(ll),d=mapa.project(alvo,mapa.getZoom()).distanceTo(mapa.project(mapa.getCenter(),mapa.getZoom()));if(d>40)centrarSuave(ll);else if(d>0.5)mapa.panTo(alvo,{animate:false});}
+  /* centrado na área visível acima da caixa */
  }
  requestAnimationFrame(animar);
 }
@@ -154,8 +154,8 @@ function selecionar(chave,centrar){
  selecionado=chave;seguir=true;padraoAtual=null;camadaRota.clearLayers();$('paragemInfo').innerHTML='';notaEl.textContent='';
  reg.marker.setStyle(estilo(reg.v.op,true));reg.marker.bringToFront();
  if(!ativos[reg.v.op])ativarOp(reg.v.op,true);
- if(centrar)mapa.setView(reg.marker.getLatLng(),Math.max(mapa.getZoom(),15));
- $('caixa').classList.add('aberta');atualizarBotaoSeguir();atualizarCaixa();carregarPadrao(reg);
+ $('caixa').classList.add('aberta');atualizarBotaoSeguir();atualizarCaixa();if(centrar)centrarSuave(reg.marker.getLatLng(),Math.max(mapa.getZoom(),15));
+ carregarPadrao(reg);
 }
 function velocidadeTexto(reg){
  var v=reg.v;

@@ -93,7 +93,7 @@ function mostrarEstado(){var total=0,partes=[];Object.keys(OPS).forEach(function
 var fal=Object.keys(erros).filter(function(k){return erros[k];}).map(function(k){return erros[k];});
 var txt='<b>'+total+' veículos ao vivo</b> · '+partes.join(' · ')+(ultima?' · atualizado às '+ultima:'')+(fal.length?' · ⚠ '+fal.join('; '):'');
 if(estado.innerHTML!==txt)estado.innerHTML=txt;}
-function sincronizar(op,lista){var vistos=new Set();
+function animarMarcador(m,ll){var de=m.getLatLng(),t0=performance.now();if(m.__anim)cancelAnimationFrame(m.__anim);function passo(t){var k=Math.min(1,(t-t0)/4500);m.setLatLng([de.lat+(ll[0]-de.lat)*k,de.lng+(ll[1]-de.lng)*k]);if(k<1)m.__anim=requestAnimationFrame(passo);}m.__anim=requestAnimationFrame(passo);}function sincronizar(op,lista){var vistos=new Set();
 lista.forEach(function(novo){if(!isFinite(novo.lat)||!isFinite(novo.lon)||novo.lat<38.3||novo.lat>39.2||novo.lon<-9.7||novo.lon>-8.6)return;if(novo.ts&&Date.now()/1000-novo.ts>900)return;novo.key=op+':'+novo.id;vistos.add(novo.key);
 var v=veiculos.get(novo.key);
 if(!v){novo.marker=L.marker([novo.lat,novo.lon],{icon:icone(novo),title:OPS[op].nome+' '+novo.linha});novo.assinatura=novo.linha+'|'+Math.round((novo.bearing||0)/30);
@@ -185,6 +185,6 @@ window.Transit={mapa:mapa,carregarParagens:carregarParagens,nota:nota,veiculos:v
 function mostrarEu(ll,zoom,rotulo){L.circleMarker(ll,{radius:9,color:'#ffffff',weight:3,fillColor:'#0066ff',fillOpacity:1}).addTo(mapa);mapa.setView(ll,zoom);var n=document.getElementById('nota');if(n)n.textContent=rotulo;}function localizarIP(){fetch('https://ipapi.co/json/').then(function(r){return r.json();}).then(function(d){if(d&&d.latitude&&d.longitude)mostrarEu([+d.latitude,+d.longitude],12,'Localização aproximada (internet/IP'+(d.city?', '+d.city:'')+') — GPS indisponível/negado. Só uma vez, sem seguir.');else throw new Error('sem ip');}).catch(function(){fetch('https://ipwho.is/').then(function(r){return r.json();}).then(function(d){if(d&&d.success&&d.latitude)mostrarEu([+d.latitude,+d.longitude],12,'Localização aproximada (internet/IP'+(d.city?', '+d.city:'')+') — GPS indisponível/negado. Só uma vez, sem seguir.');}).catch(function(){});});}function localizarUmaVez(){if(!navigator.geolocation){localizarIP();return;}navigator.geolocation.getCurrentPosition(function(p){mostrarEu([p.coords.latitude,p.coords.longitude],15,'Localização GPS (uma vez, sem seguir). Toque num veículo para ver a linha azul e seguir.');},function(){localizarIP();},{timeout:8000,maximumAge:60000});}atualizar();setInterval(function(){if(!document.hidden)atualizar();},5000);setTimeout(localizarUmaVez,700);
 if('requestIdleCallback' in window)requestIdleCallback(function(){carregarParagens();},{timeout:8000});
 })();
-</script><script src="transit-pro.js" defer></script>
+</script><script src="transit-pro.js?v=20261228-1514-mapa-limpo" defer></script>
 </body></html>
 <script src="transit-app.js?v=20261228-1512-mapa-limpo-linha" defer></script>

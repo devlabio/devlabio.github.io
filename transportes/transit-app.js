@@ -118,3 +118,68 @@ if(T&&T.mapa){
  },500);
 }
 })();
+
+(function(){
+'use strict';
+var T=window.Transit;if(!T||!T.mapa||!T.veiculos)return;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function dist(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(s));}
+function limparId(id){return String(id||'').replace(/^(\[[^\]]+\])+/,'');}
+var sel=null,seguir=false,rota=L.layerGroup().addTo(T.mapa),padrao=null,padraoId=null,cache={};
+function fechar(){sel=null;seguir=false;padrao=null;padraoId=null;rota.clearLayers();$('veiculoCaixa').classList.remove('aberta');}
+$('fecharVeiculo').addEventListener('click',fechar);
+$('vcSeguir').addEventListener('click',function(){seguir=!seguir;$('vcSeguir').textContent=seguir?'⏸ Parar de seguir':'▶ Seguir veículo (centrado)';atualizar();});
+function atualizar(){
+ if(!sel||!T.veiculos.has(sel))return;
+ var v=T.veiculos.get(sel);
+ $('vcLinha').textContent='Linha '+(v.linha||'sem dados');
+ var destino=(padrao&&padrao.headsign)||v.destino||'';
+ $('vcDestino').textContent=destino?'→ '+destino:'→ destino: sem dados na fonte';
+ var prox=v.paragem||'sem dados';
+ if(padrao&&padrao.paragens.length&&!v.paragem){var md=1e18,m=null;padrao.paragens.forEach(function(p){var d=dist(v.lat,v.lon,p.lat,p.lon);if(d<md){md=d;m=p;}});if(m)prox=m.nome+' (mais próxima, '+Math.round(md)+' m)';}
+ var vel=v.vel!=null?v.vel:v.velocidade;
+ $('vcDetalhes').innerHTML='🚏 Próxima paragem: '+esc(prox)+'<br>Velocidade: '+(vel!=null&&isFinite(vel)?Math.round(vel)+' km/h':'sem dados')+' · Veículo '+esc(v.id)+' · '+esc(v.op==='metropolitana'?'Carris Metropolitana':(v.op==='eletricos'?'Elétricos Carris':'Carris'))+'<br>Fonte: '+(v.op==='metropolitana'?'API Carris Metropolitana':'GTFS-RT Carris')+' · posição das '+(v.ts?new Date(v.ts*1000).toLocaleTimeString('pt-PT'):new Date().toLocaleTimeString('pt-PT'))+(seguir?' · a seguir centrado':' · seguimento em pausa');
+}
+function carregarRota(v){
+ rota.clearLayers();padrao=null;
+ var pid=limparId(v.patternId||v.pattern||'');
+ if(v.op!=='metropolitana'||!pid){$('vcRota').textContent='Traçado/paragens: sem dados na fonte ao vivo da Carris — sem linha inventada.';atualizar();return;}
+ padraoId=pid;$('vcRota').textContent='A carregar rota azul e paragens do padrão '+pid+'…';
+ var prom=cache[pid]||(cache[pid]=fetch('https://api.carrismetropolitana.pt/patterns/'+encodeURIComponent(pid)).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}));
+ prom.then(function(dados){
+  if(!sel||padraoId!==pid)return;
+  var p=Array.isArray(dados)?dados[0]:dados;if(!p)throw new Error('vazio');
+  var paragens=(p.path||[]).map(function(e){var s=e.stop||e;return{id:s.id||s.stop_id||e.stop_id,nome:s.name||s.stop_name||e.stop_name||'Paragem',lat:+(s.lat!=null?s.lat:s.stop_lat),lon:+(s.lon!=null?s.lon:s.stop_lon)};}).filter(function(s){return isFinite(s.lat)&&isFinite(s.lon);});
+  padrao={headsign:p.headsign||'',paragens:paragens};
+  var pontos=paragens.map(function(s){return[s.lat,s.lon];});rota.clearLayers();
+  if(pontos.length>1){L.polyline(pontos,{color:'#ffffff',weight:9,opacity:.85}).addTo(rota);L.polyline(pontos,{color:'#1e90ff',weight:5,opacity:.95}).addTo(rota);}
+  paragens.forEach(function(s){var m=L.circleMarker([s.lat,s.lon],{radius:4,color:'#1e90ff',weight:2,fillColor:'#fff',fillOpacity:1});m.bindTooltip(s.nome);m.on('click',function(){$('vcParagem').textContent='🚏 '+s.nome+' — a carregar chegadas…';fetch('https://api.carrismetropolitana.pt/stops/'+encodeURIComponent(limparId(s.id))+'/realtime').then(function(r){return r.json();}).then(function(d){var l=Array.isArray(d)?d:[];$('vcParagem').innerHTML='🚏 <strong>'+esc(s.nome)+'</strong><br>'+(l.length?l.slice(0,6).map(function(a){return 'Linha '+esc(a.line_id||'')+(a.headsign?' → '+esc(a.headsign):'')+' · '+esc(String(a.estimated_arrival||a.scheduled_arrival||'').slice(0,19));}).join('<br>'):'Chegadas: sem dados agora.');}).catch(function(){$('vcParagem').textContent='Chegadas: sem dados.';});});m.addTo(rota);});
+  $('vcRota').textContent=pontos.length>1?'Linha azul entre as '+paragens.length+' paragens do padrão oficial (fonte sem shape da estrada). Toque numa paragem para chegadas.':'Rota: sem dados no padrão.';
+  atualizar();
+ }).catch(function(){delete cache[pid];if(padraoId===pid)$('vcRota').textContent='Rota/paragens: sem dados (padrão não respondeu). Seguimento continua.';});
+}
+function selecionar(chave){
+ if(!T.veiculos.has(chave))return;
+ sel=chave;seguir=true;$('vcSeguir').textContent='⏸ Parar de seguir';
+ $('veiculoCaixa').classList.add('aberta');$('vcParagem').innerHTML='';
+ var v=T.veiculos.get(chave);
+ if(v.marker)T.mapa.setView(v.marker.getLatLng(),Math.max(T.mapa.getZoom(),15));
+ atualizar();carregarRota(v);
+}
+function ligar(){
+ T.veiculos.forEach(function(v,chave){if(v.marker&&!v.marker._transitApp2){v.marker._transitApp2=true;v.marker.on('click',function(){selecionar(chave);});}});
+ if(sel&&!T.veiculos.has(sel))fechar();
+ atualizar();
+}
+T.mapa.on('dragstart',function(){if(seguir){seguir=false;$('vcSeguir').textContent='▶ Seguir veículo (centrado)';atualizar();}});
+setInterval(ligar,1000);ligar();
+setInterval(function(){
+ if(!sel||!T.veiculos.has(sel))return;
+ var v=T.veiculos.get(sel);if(!v.marker)return;
+ var ll=v.marker.getLatLng(),d=dist(ll.lat,ll.lng,v.lat,v.lon);
+ if(d>3&&d<4000){var t=Math.min(1,150/Math.max(d,1));v.marker.setLatLng([ll.lat+(v.lat-ll.lat)*t,ll.lng+(v.lon-ll.lng)*t]);}
+ else if(d>=4000)v.marker.setLatLng([v.lat,v.lon]);
+ if(seguir){var c=T.mapa.getCenter(),m=v.marker.getLatLng();if(Math.abs(m.lat-c.lat)>0.00002||Math.abs(m.lng-c.lng)>0.00002)T.mapa.panTo(m,{animate:false});}
+},500);
+})();

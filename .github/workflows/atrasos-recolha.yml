@@ -1,0 +1,33 @@
+name: Atrasos e Greves recolha automatica
+"on":
+  schedule:
+    - cron: '9,19,29,39,49,59 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: atrasos-recolha
+  cancel-in-progress: false
+jobs:
+  recolher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obter branch publicada
+        uses: actions/checkout@v4
+        with:
+          ref: backup-transit-20261228-0022-repor-caixa-antiga
+          fetch-depth: 1
+      - name: Recolher atrasos oficiais
+        run: python3 transportes/atrasos/recolher.py
+      - name: Guardar so dados.json
+        run: |
+          git config user.name "devlabio-atrasos"
+          git config user.email "actions@users.noreply.github.com"
+          git add transportes/atrasos/dados.json
+          if git diff --cached --quiet; then
+            echo "Sem alteracoes"
+          else
+            git commit -m "Atrasos e Greves: recolha automatica"
+            git push origin HEAD:backup-transit-20261228-0022-repor-caixa-antiga
+          fi

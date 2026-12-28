@@ -48,6 +48,6 @@
 (function(){var s=document.createElement('style');s.textContent='#proxima-paragem{bottom:48px!important;background:rgba(5,15,25,.92)!important;border:2px solid #00c853!important;border-radius:14px!important;padding:8px 12px!important;font-size:14px!important;font-weight:600!important;height:38px!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important}';document.head.appendChild(s)})();
 
 /* Caixa live volta cima como antes, expansivel fixa estavel */
-(function(){var s=document.createElement('style');s.textContent='#proxima-paragem{top:10px!important;bottom:auto!important}';document.head.appendChild(s)})();
+(function(){var s=document.createElement('style');s.textContent='#proxima-paragem{top:10px!important;bottom:auto!important;display:block!important;white-space:pre-line!important;height:auto!important;min-height:0!important;line-height:1.35!important;text-align:center!important;max-width:calc(100% - 16px)!important;box-sizing:border-box!important;overflow:hidden!important;text-overflow:clip!important;padding:7px 12px!important}';document.head.appendChild(s)})();
 
 

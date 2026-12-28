@@ -76,7 +76,7 @@
       nome(v, function (n) { if (n && card.isConnected) { ultimoNome = n; escrever(card, n); } });
       if (typeof mapa !== 'undefined' && typeof L !== 'undefined') {
         var ll = [+v.lat, +v.lon];
-        if (!ponto) ponto = L.circleMarker(ll, { radius: 11, color: '#111', weight: 2, fillColor: '#ffeb00', fillOpacity: 1 }).addTo(mapa);
+        if (!ponto) ponto = L.circleMarker(ll, { radius: 14, color: '#111', weight: 2, fillColor: '#ffeb00', fillOpacity: 1 }).addTo(mapa);
         else ponto.setLatLng(ll);
         if (Date.now() - desde > 2500) mapa.setView(ll, 17, { animate: true });
       }
@@ -120,6 +120,6 @@
       if (!manter && el.id === 'proxima-paragem') manter = el;
     });
     if (!manter) manter = els[0];
-    els.forEach(function (el) { if (el !== manter && !manter.contains(el) && !el.contains(manter)) el.style.display = 'none'; });
+    els.forEach(function (el) { if (el !== manter && !manter.contains(el) && !el.contains(manter)) el.remove(); });
   }, 500);
 })();

@@ -1,0 +1,12 @@
+{
+  "atualizado": "2026-12-28",
+  "nota": "Atualização manual a partir de fontes oficiais/fiáveis; sem fonte automática fiável ligada. Greves desconvocadas/canceladas saem das próximas e da contagem realizada.",
+  "greves": [
+    {"empresa": "Metro Lisboa", "icone": "🚇", "inicio": "2026-12-31", "fim": "2026-12-31", "estado": "anunciada", "titulo": "Greve Metro Lisboa", "texto": "Aviso oficial do Metro para 31 de dezembro; confirmar serviços mínimos/encerramento no site oficial.", "fonte": "Metro Lisboa (oficial)", "url": "https://www.metrolisboa.pt/"},
+    {"empresa": "Metro Lisboa", "icone": "🚇", "inicio": "2027-01-04", "fim": "2027-01-04", "estado": "anunciada", "titulo": "Greve Metro Lisboa", "texto": "Data indicada em notícia ECO sobre greves de fim de ano; confirmar no Metro antes de viajar.", "fonte": "ECO", "url": "https://eco.sapo.pt/2026/12/18/natal-e-passagem-de-ano-marcados-por-greves-nos-transportes-veja-as-datas-das-paralisacoes/"},
+    {"empresa": "CP", "icone": "🚆", "inicio": "2026-12-31", "fim": "2027-01-01", "estado": "anunciada", "titulo": "Perturbações CP passagem de ano", "texto": "CP prevê perturbações na circulação entre 31 de dezembro e 1 de janeiro; ECO indica greve a 1 de janeiro. Confirmar comboio nos avisos CP.", "fonte": "CP (oficial) / ECO", "url": "https://www.cp.pt/passageiros/pt/consultar-horarios/avisos"},
+    {"empresa": "Metro Transportes do Sul", "icone": "🚈", "inicio": "2026-12-22", "fim": "2026-12-23", "estado": "realizada", "titulo": "Greve MTS 22 e 23 dezembro", "texto": "Maquinistas da Metro Transportes do Sul em greve a 22 e 23 de dezembro.", "fonte": "Público / DGERT", "url": "https://www.dgert.gov.pt/"},
+    {"empresa": "Metro Transportes do Sul", "icone": "🚈", "inicio": "2026-12-31", "fim": "2027-01-01", "estado": "anunciada", "titulo": "Greve MTS passagem de ano", "texto": "Paralisação prevista das 20h00 de 31 de dezembro às 08h00 de 1 de janeiro.", "fonte": "Público / DGERT", "url": "https://www.dgert.gov.pt/"}
+  ],
+  "sem_greve_conhecida": ["Carris Metropolitana", "Carris Lisboa", "MobiCascais", "Fertagus", "TTSL", "TST"]
+}

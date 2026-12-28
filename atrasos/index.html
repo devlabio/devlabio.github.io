@@ -11,17 +11,24 @@ h1{font-size:24px;margin:6px 0 4px}.sub{color:#9fb0c0;margin:0 0 14px;line-heigh
 .card{background:#131a22;border:1px solid #243140;border-radius:14px;padding:14px;margin:12px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .num{font-size:26px;font-weight:700}.lab{color:#9fb0c0;font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #243140}
-th{color:#9fb0c0;font-weight:600}td.n,th.n{text-align:right}.bad{color:#ffb454;font-weight:700}.ok{color:#7ee2a0}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #243140;vertical-align:top}
+th{color:#9fb0c0;font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}.bad{color:#ffb454;font-weight:700}.ok{color:#7ee2a0}
 a{color:#7cc4ff}footer{color:#9fb0c0;text-align:center;padding:18px 0 4px;font-size:14px}
-.small{font-size:13px;color:#9fb0c0;line-height:1.5}
+.small{font-size:13px;color:#9fb0c0;line-height:1.5}.destino{color:#c7d5e2}
+.zonas{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.zonas button{background:#131a22;color:#e8eef4;border:1px solid #2b3b4d;border-radius:999px;padding:9px 14px;font-size:15px;cursor:pointer}
+.zonas button.ativo{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700}
+.zonas button.destaque{border-color:#ffb454;color:#ffb454;font-weight:700}
+.zonas button.destaque.ativo{background:#b45309;border-color:#b45309;color:#fff}
 </style>
 </head>
 <body><main>
 <h1>🧪 Testes de atrasos</h1>
-<p class="sub">Área só de testes. Recolha automática de 5 em 5 minutos, sem precisar de página aberta. Fonte oficial: Carris Metropolitana (veículos e chegadas). Atraso = hora estimada oficial menos hora programada oficial na próxima paragem, só quando há correspondência fiável; sem dados nunca é inventado.</p>
+<p class="sub">Área só de testes. Recolha automática de 5 em 5 minutos, sem precisar de página aberta. Fonte oficial: Carris Metropolitana (veículos e chegadas). Atraso = hora estimada oficial menos hora programada oficial na próxima paragem, só quando há correspondência fiável; sem dados nunca é inventado. Destino é o oficial das chegadas; sem destino oficial, não se inventa. Valores negativos = adiantado face ao programado.</p>
 <div class="card" id="estado">A carregar dados…</div>
 <div class="grid" id="resumo"></div>
+<div class="zonas" id="zonas" aria-label="Filtrar por zona do destino"></div>
+<p class="small" style="margin:6px 0 0">Zona classificada pelo destino oficial; destino sem correspondência conhecida fica em Outras.</p>
 <div class="card"><h2 style="margin:0 0 8px;font-size:19px">Ranking últimas 24 h — maior atraso médio</h2><div id="ranking">—</div></div>
 <div class="card"><h2 style="margin:0 0 8px;font-size:19px">Última recolha</h2><div id="ultima">—</div></div>
 <p class="small">Notas: nesta fase só Carris Metropolitana. Em horas de ponta a recolha pode amostrar até 300 paragens de cada vez, rodando entre recolhas. O GitHub Actions pode atrasar alguns minutos o agendamento. Linhas/autocarros sem correspondência estimada/programada contam como “sem dados”, não como atraso.</p>
@@ -29,18 +36,38 @@ a{color:#7cc4ff}footer{color:#9fb0c0;text-align:center;padding:18px 0 4px;font-s
 <footer>© 2026 devlabio</footer>
 </main>
 <script>
-function fmtMin(s){if(s==null||!isFinite(s))return 'sem dados';var m=s/60;return (m>0?'+':'')+m.toFixed(1).replace('.',',')+' min'}
+var ZONAS=['Loures','Lisboa','Odivelas','Amadora/Sintra','Margem Sul','Outras','Todas'];
+var filtro='Todas';var dadosGlobais=null;
+var PALAVRAS={
+'Loures':['loures','sacavém','sacavem','moscavide','portela','prior velho','camarate','unhos','apelação','apelacao','bobadela','são joão da talha','sao joao da talha','santa iria','póvoa de santa iria','povoa de santa iria','frielas','bucelas','lousa','fanhões','fanhoes','santo antão do tojal','são julião do tojal','zambujal','montemor','murteira','cabeço de montachique','ponte de lousa','infantado','mealhada','barro','a-dos-cunhados'],
+'Lisboa':['lisboa','sete rios','oriente','campo grande','rossio','cais do sodré','cais do sodre','alcântara','alcantara','belém','belem','benfica','lumiar','olivais','chelas','marvila','areeiro','entrecampos','cidade universitária','colégio militar','carnide','telheiras','alvalade','campo de ourique','prazeres','ajuda','restelo','expo','parque das nações','parque das nacoes','santa apolónia','santa apolonia','intendente','martim moniz','graça','graca','alfama','baixa','chiado','príncipe real','rato','saldanha','picoas','marquês de pombal','marques de pombal','amoreiras','campolide','são sebastião','sao sebastiao','praça de espanha','praca de espanha','jardim zoológico','jardim zoologico','palhavã','palhava','são domingos de benfica','buraca lisboa'],
+'Odivelas':['odivelas','pontinha','famões','famoes','caneças','canecas','ramada','olival basto','póvoa de santo adrião','povoa de santo adriao','senhor roubado','arroja','colinas do cruzeiro','quinta nova','vale do forno','casal novo','paiã','paia'],
+'Amadora/Sintra':['amadora','sintra','queluz','massamá','massama','cacém','cacem','agualva','mira sintra','rio de mouro','mem martins','algueirão','algueirao','portela de sintra','colares','praia das maçãs','praia das macas','azenhas','belas','casal de cambra','damaia','buraca','alfragide','reboleira','falagueira','venda nova','brandoa','moinhos da funcheira','mina','são brás','sao bras','monte abraão','monte abraao','tercena','barcarena','carnaxide','linda-a-velha','queijas','oeiras','paço de arcos','paco de arcos','algés','alges','cruz quebrada','dafundo','miraflores','cascais','estoril','carcavelos','parede','são domingos de rana','alcabideche','birre','tires','manique','trajouce'],
+'Margem Sul':['almada','charneca da caparica','costa da caparica','trafaria','monte de caparica','pragal','cacilhas','cova da piedade','laranjeiro','feijó','feijo','corroios','seixal','amora','paio pires','arrentela','fogueteiro','fernão ferro','fernao ferro','sesimbra','quinta do conde','azeitão','azeitao','setúbal','setubal','palmela','pinhal novo','barreiro','moita','montijo','alcochete','samouco','sarilhos','baixa da banheira','alhos vedros','lavradio','miratejo','pinhal de frades','vale de milhaços','vale de milhacos','cruz de pau','torre da marinha','verdizela','fonte da telha','aroeira','sobreda','palhais','coina','penalva','quinta do anjo','brejos','arrábida','arrabida','praias do sado','santo andré','santo andre','vale da amoreira','rosário','rosario','gaio','jardia','afonsoeiro','atalaia','canha','pegões','pegoes','vendas novas']
+};
+function zonaDe(destino){if(!destino)return'Outras';var d=destino.toLowerCase();var ordem=['Loures','Odivelas','Amadora/Sintra','Margem Sul','Lisboa'];for(var i=0;i<ordem.length;i++){var lista=PALAVRAS[ordem[i]];for(var j=0;j<lista.length;j++){if(d.indexOf(lista[j])>=0)return ordem[i]}}return'Outras'}
+function fmtMin(s){if(s==null||!isFinite(s))return'sem dados';var m=s/60;return(m>0?'+':'')+m.toFixed(1).replace('.',',')+' min'}
 function hora(t){return new Date(t*1000).toLocaleString('pt-PT',{timeZone:'Europe/Lisbon',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
-function tabela(linhas){if(!linhas.length)return '<p class="small">Ainda sem amostras com dados oficiais suficientes.</p>';var h='<table><tr><th>Linha</th><th class="n">Atraso médio</th><th class="n">Máximo</th><th class="n">Amostras</th><th class="n">Sem dados</th></tr>';linhas.slice(0,30).forEach(function(l){h+='<tr><td><strong>'+l.linha+'</strong></td><td class="n '+(l.media>180?'bad':'')+'">'+fmtMin(l.media)+'</td><td class="n">'+fmtMin(l.max)+'</td><td class="n">'+l.n+'</td><td class="n">'+l.sem+'</td></tr>'});return h+'</table>'}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function tabela(linhas){if(!linhas.length)return'<p class="small">Sem amostras nesta zona com dados oficiais suficientes.</p>';var h='<table><tr><th>Autocarro → destino</th><th class="n">Atraso médio</th><th class="n">Máximo</th><th class="n">Amostras</th><th class="n">Sem dados</th></tr>';linhas.slice(0,30).forEach(function(l){h+='<tr><td>🚌 <strong>'+esc(l.numero)+'</strong>'+(l.destino?' <span class="destino">→ '+esc(l.destino)+'</span>':'')+'</td><td class="n '+(l.media>180?'bad':'')+'">'+fmtMin(l.media)+'</td><td class="n">'+fmtMin(l.max)+'</td><td class="n">'+l.n+'</td><td class="n">'+l.sem+'</td></tr>'});return h+'</table>'}
+function filtrar(linhas){return filtro==='Todas'?linhas:linhas.filter(function(l){return zonaDe(l.destino)===filtro})}
+function desenhar(){
+var d=dadosGlobais;if(!d)return;var am=d.amostras||[];var ult=am[am.length-1];if(!ult)return;
+var agg={};am.forEach(function(r){Object.keys(r.linhas||{}).forEach(function(k){var v=r.linhas[k];var a=agg[k]||(agg[k]={chave:k,n:0,soma:0,max:-1e9,sem:0});a.n+=v[0];a.soma+=v[1];if(v[0]&&v[2]>a.max)a.max=v[2];a.sem+=v[3]})});
+function partes(a){var p=a.chave.split('|');a.numero=p[0];a.destino=p.slice(1).join('|');return a}
+var ranking=Object.values(agg).filter(function(a){return a.n>0}).map(function(a){a.media=a.soma/a.n;return partes(a)}).sort(function(a,b){return b.media-a.media});
+document.getElementById('ranking').innerHTML=tabela(filtrar(ranking));
+var ultLinhas=Object.keys(ult.linhas||{}).map(function(k){var v=ult.linhas[k];return partes({chave:k,n:v[0],media:v[0]?v[1]/v[0]:null,max:v[0]?v[2]:null,sem:v[3]})}).sort(function(a,b){return(b.media==null?-1e9:b.media)-(a.media==null?-1e9:a.media)});
+document.getElementById('ultima').innerHTML=tabela(filtrar(ultLinhas));
+var botoes=document.querySelectorAll('#zonas button');botoes.forEach(function(b){b.classList.toggle('ativo',b.dataset.zona===filtro)});
+}
+var caixaZonas=document.getElementById('zonas');
+ZONAS.forEach(function(z){var b=document.createElement('button');b.type='button';b.textContent=z;b.dataset.zona=z;if(z==='Loures')b.className='destaque';b.onclick=function(){filtro=z;desenhar()};caixaZonas.appendChild(b)});
 fetch('dados.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
-var am=d.amostras||[];var ult=am[am.length-1];
+dadosGlobais=d;var am=d.amostras||[];var ult=am[am.length-1];
 document.getElementById('estado').innerHTML=ult?('<strong>Última atualização:</strong> '+hora(ult.t)+' (Lisboa)<br><span class="small">Estado: '+(d.estado||'ok')+' · recolhas guardadas (24 h): '+am.length+'</span>'):'Ainda sem recolhas. A primeira recolha automática/manual vai preencher esta página.';
 if(!ult)return;
 document.getElementById('resumo').innerHTML='<div class="card"><div class="num">'+ult.veiculos+'</div><div class="lab">autocarros no feed</div></div><div class="card"><div class="num ok">'+ult.com+'</div><div class="lab">com atraso calculável</div></div><div class="card"><div class="num">'+ult.sem+'</div><div class="lab">sem dados na amostra</div></div>';
-var agg={};am.forEach(function(r){Object.keys(r.linhas||{}).forEach(function(k){var v=r.linhas[k];var a=agg[k]||(agg[k]={linha:k,n:0,soma:0,max:-1e9,sem:0});a.n+=v[0];a.soma+=v[1];if(v[0]&&v[2]>a.max)a.max=v[2];a.sem+=v[3]})});
-var ranking=Object.values(agg).filter(function(a){return a.n>0}).map(function(a){a.media=a.soma/a.n;return a}).sort(function(a,b){return b.media-a.media});
-document.getElementById('ranking').innerHTML=tabela(ranking);
-var ultLinhas=Object.keys(ult.linhas||{}).map(function(k){var v=ult.linhas[k];return{linha:k,n:v[0],media:v[0]?v[1]/v[0]:null,max:v[0]?v[2]:null,sem:v[3]}}).sort(function(a,b){return (b.media==null?-1e9:b.media)-(a.media==null?-1e9:a.media)});
-document.getElementById('ultima').innerHTML=tabela(ultLinhas);
+desenhar();
 }).catch(function(e){document.getElementById('estado').textContent='Não foi possível carregar dados.json nesta visita.'});
 </script></body></html>

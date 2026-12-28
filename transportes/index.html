@@ -9,7 +9,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 var CENTRO=[38.7223,-9.1393];var posicao=null;
-const mapa=L.map('mapa',{maxZoom:20}).setView(CENTRO,13);
+const mapa=L.map('mapa',{maxZoom:20}).setView(CENTRO,14);
 var camadas={normal:L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,attribution:'© OpenStreetMap'}),satelite:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20}),escuro:L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,attribution:'© OpenStreetMap © CARTO'})};
 camadas.normal.addTo(mapa);
 document.querySelectorAll('[data-camada]').forEach(function(b){b.onclick=function(){var f=document.getElementById('transito-waze');if(f)f.style.display='none';var bt=document.getElementById('btn-transito');if(bt)bt.classList.remove('ativo');Object.values(camadas).forEach(function(c){mapa.removeLayer(c)});camadas[b.dataset.camada].addTo(mapa);};});

@@ -83,7 +83,7 @@ function popupHtml(v){var fav=favs.indexOf(chaveFav(v))>=0;
 return '<div class="pop"><h3><span class="linha" style="background:'+OPS[v.op].cor+';color:'+OPS[v.op].texto+'">'+esc(v.linha)+'</span>'+esc(OPS[v.op].nome)+'</h3>'
 +'<div><b>Destino:</b> <span data-dest>'+esc(v.destino||'sem dados na fonte')+'</span></div>'
 +'<div><b>Próxima paragem:</b> <span data-par>'+esc(v.paragem||(v.stopId?'código '+v.stopId:'sem dados na fonte'))+'</span></div>'
-+'<div><b>Velocidade:</b> '+(((v.vel==null?'sem dados':Math.round(Math.max(0,Math.min(80,v.vel<1.5?0:v.vel)))+' km/h'))+(v.bearing==null?'':' · rumo '+rumo(v.bearing))+'</div>'
++'<div><b>Velocidade:</b> '+((v.vel==null?'sem dados':Math.round(Math.max(0,Math.min(80,v.vel<1.5?0:v.vel)))+' km/h'))+(v.bearing==null?'':' · rumo '+rumo(v.bearing))+'</div>'
 +'<div><b>Veículo:</b> '+esc(v.id)+' · atualizado às '+hora(v.ts)+'</div>'
 +'<button type="button" data-fav="'+esc(chaveFav(v))+'">'+(fav?'★ Favorito':'☆ Guardar linha')+'</button>'
 +'<button type="button" data-onde="'+esc(v.key)+'">Para onde vai?</button></div>';}

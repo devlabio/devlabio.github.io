@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Transit (devlabio)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}body{display:flex;flex-direction:column;min-height:100dvh}.banner{display:block;width:100%;height:86px;object-fit:cover}.atrasos{display:block;margin:10px 12px 0;padding:13px;text-align:center;background:#f5c518;color:#000;font-weight:800;border-radius:14px;text-decoration:none;font-size:17px}.filtros{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px}.chip{border:1px solid #3a3f4d;background:#17191f;color:#cfd3dc;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}.chip[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.estado{padding:6px 12px 8px;font-size:13px;color:#cfd3dc}.nota{padding:0 12px 8px;font-size:12px;color:#9aa1af}.nota:empty{display:none}#mapa{flex:1;min-height:430px;background:#0b0d12}.leaflet-container{background:#0b0d12;font:inherit}.tecnico{margin:14px;background:#17191f;border:1px solid #2b2f3a;border-radius:16px;padding:16px;line-height:1.45}.pe{color:#8b919e;font-size:12px;text-align:center;padding:8px 12px}</style></head>
+<style>html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}body{display:flex;flex-direction:column;min-height:100dvh}.banner{display:block;width:100%;height:86px;object-fit:cover}.atrasos{display:block;margin:10px 12px 0;padding:13px;text-align:center;background:#f5c518;color:#000;font-weight:800;border-radius:14px;text-decoration:none;font-size:17px}.filtros{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px}.chip{border:1px solid #3a3f4d;background:#17191f;color:#cfd3dc;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}.chip[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.estado{padding:6px 12px 8px;font-size:13px;color:#cfd3dc}.nota{padding:0 12px 8px;font-size:12px;color:#9aa1af}.nota:empty{display:none}#mapa{flex:1;min-height:430px;background:#0b0d12}.leaflet-container{background:#0b0d12;font:inherit}.leaflet-tile-pane{filter:invert(92%) hue-rotate(185deg) saturate(.35) brightness(.95) contrast(.95)}.tecnico{margin:14px;background:#17191f;border:1px solid #2b2f3a;border-radius:16px;padding:16px;line-height:1.45}.pe{color:#8b919e;font-size:12px;text-align:center;padding:8px 12px}</style></head>
 <body>
-<img class="banner" src="https://raw.githubusercontent.com/devlabio/devlabio.github.io/main/img/banner-devlabio.jpg" alt="devlabio">
+<img class="banner" src="73607_1_hyoi.jpg" alt="devlabio">
 <a class="atrasos" href="atrasos/">⏱ Atrasos</a>
 <div class="filtros" role="group" aria-label="Operadores no mapa">
 <button class="chip" data-op="carris" aria-pressed="true"><i style="background:#f5c518"></i>Carris</button>
@@ -26,7 +26,7 @@ var SEM={cp:'CP',metro:'Metro',barcos:'Barcos'};
 var estadoEl=document.getElementById('estado'),notaEl=document.getElementById('nota');
 if(!window.L){document.getElementById('fallback').hidden=false;document.getElementById('mapa').hidden=true;estadoEl.textContent='Mapa indisponível neste momento.';return;}
 var mapa=L.map('mapa',{renderer:L.canvas({padding:.5}),zoomControl:true}).setView([38.76,-9.16],11);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(mapa);
 var camadas={},marcadores=new Map(),contagens={carris:0,metropolitana:0,eletricos:0},erros={},ativos={carris:true,metropolitana:true,eletricos:true};
 Object.keys(OPS).forEach(function(op){camadas[op]=L.layerGroup().addTo(mapa);});
 function hora(){return new Date().toLocaleTimeString('pt-PT');}
@@ -56,7 +56,7 @@ function decodificar(buf){var b=new Uint8Array(buf),p=0;
  function sub(bytes){var guarda=p;p=0;var bb=b;b=bytes;var r=campos(bytes.length);b=bb;p=guarda;return r;}
  function txt(bytes){return new TextDecoder().decode(bytes);}
  var feed=campos(b.length),saida=[];
- (feed[2]||[]).forEach(function(entBytes){try{var e=sub(entBytes);if(!e[4])return;var v=sub(e[4][0]);var pos=v[2]?sub(v[2][0]):null;if(!pos)return;var trip=v[1]?sub(v[1][0]):{};var rota=trip[5]?txt(trip[5][0]).split('_')[0]:'';var desc=v[8]?sub(v[8][0]):{};var vid=desc[1]?txt(desc[1][0]):(e[1]?txt(e[1][0]):'');var ts=v[5]?Number(v[5][0]):0;saida.push({id:vid||rota+'-'+pos[1][0],veiculo:vid,linha:rota,lat:pos[1][0],lon:pos[2][0],ts:ts});}catch(_){}});
+ (feed[2]||[]).forEach(function(entBytes){try{var e=sub(entBytes);if(!e[4])return;var v=sub(e[4][0]);var pos=v[2]?sub(v[2][0]):null;if(!pos)return;var trip=v[1]?sub(v[1][0]):{};var rota=trip[5]?txt(trip[5][0]).split('_')[0]:'';var eid=e[1]?txt(e[1][0]):'';var sufixo=eid.indexOf('_')>-1?eid.split('_').pop():'';var linha=sufixo||rota;var desc=v[8]?sub(v[8][0]):{};var vid=desc[1]?txt(desc[1][0]):eid;var ts=v[5]?Number(v[5][0]):0;saida.push({id:vid||linha+'-'+pos[1][0],veiculo:vid,linha:linha,lat:pos[1][0],lon:pos[2][0],ts:ts});}catch(_){}});
  return saida;
 }
 async function carregarCarris(){
@@ -64,7 +64,7 @@ async function carregarCarris(){
  if(!r.ok)throw new Error('Carris indisponível');
  var todos=decodificar(await r.arrayBuffer()),agora=Date.now()/1000;
  todos=todos.filter(function(v){return !v.ts||agora-v.ts<900;});
- var tram=/^(12E|15E|18E|24E|25E|28E)$/;
+ var tram=/^(12E|15E|18E|24E|25E|28E|012|015|018|024|025|028)$/;
  aplicar('eletricos',todos.filter(function(v){return tram.test(v.linha);}));
  aplicar('carris',todos.filter(function(v){return !tram.test(v.linha);}));
 }

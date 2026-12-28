@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧪 Testes de atrasos · devlabio</title>
+<style>
+body{margin:0;background:#0b0f14;color:#e8eef4;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:18px 14px 28px}
+h1{font-size:24px;margin:6px 0 4px}.sub{color:#9fb0c0;margin:0 0 14px;line-height:1.45}
+.card{background:#131a22;border:1px solid #243140;border-radius:14px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.num{font-size:26px;font-weight:700}.lab{color:#9fb0c0;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #243140}
+th{color:#9fb0c0;font-weight:600}td.n,th.n{text-align:right}.bad{color:#ffb454;font-weight:700}.ok{color:#7ee2a0}
+a{color:#7cc4ff}footer{color:#9fb0c0;text-align:center;padding:18px 0 4px;font-size:14px}
+.small{font-size:13px;color:#9fb0c0;line-height:1.5}
+</style>
+</head>
+<body><main>
+<h1>🧪 Testes de atrasos</h1>
+<p class="sub">Área só de testes. Recolha automática de 5 em 5 minutos, sem precisar de página aberta. Fonte oficial: Carris Metropolitana (veículos e chegadas). Atraso = hora estimada oficial menos hora programada oficial na próxima paragem, só quando há correspondência fiável; sem dados nunca é inventado.</p>
+<div class="card" id="estado">A carregar dados…</div>
+<div class="grid" id="resumo"></div>
+<div class="card"><h2 style="margin:0 0 8px;font-size:19px">Ranking últimas 24 h — maior atraso médio</h2><div id="ranking">—</div></div>
+<div class="card"><h2 style="margin:0 0 8px;font-size:19px">Última recolha</h2><div id="ultima">—</div></div>
+<p class="small">Notas: nesta fase só Carris Metropolitana. Em horas de ponta a recolha pode amostrar até 300 paragens de cada vez, rodando entre recolhas. O GitHub Actions pode atrasar alguns minutos o agendamento. Linhas/autocarros sem correspondência estimada/programada contam como “sem dados”, não como atraso.</p>
+<p><a href="../transportes/">← Voltar ao Transit</a></p>
+<footer>© 2026 devlabio</footer>
+</main>
+<script>
+function fmtMin(s){if(s==null||!isFinite(s))return 'sem dados';var m=s/60;return (m>0?'+':'')+m.toFixed(1).replace('.',',')+' min'}
+function hora(t){return new Date(t*1000).toLocaleString('pt-PT',{timeZone:'Europe/Lisbon',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function tabela(linhas){if(!linhas.length)return '<p class="small">Ainda sem amostras com dados oficiais suficientes.</p>';var h='<table><tr><th>Linha</th><th class="n">Atraso médio</th><th class="n">Máximo</th><th class="n">Amostras</th><th class="n">Sem dados</th></tr>';linhas.slice(0,30).forEach(function(l){h+='<tr><td><strong>'+l.linha+'</strong></td><td class="n '+(l.media>180?'bad':'')+'">'+fmtMin(l.media)+'</td><td class="n">'+fmtMin(l.max)+'</td><td class="n">'+l.n+'</td><td class="n">'+l.sem+'</td></tr>'});return h+'</table>'}
+fetch('dados.json?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+var am=d.amostras||[];var ult=am[am.length-1];
+document.getElementById('estado').innerHTML=ult?('<strong>Última atualização:</strong> '+hora(ult.t)+' (Lisboa)<br><span class="small">Estado: '+(d.estado||'ok')+' · recolhas guardadas (24 h): '+am.length+'</span>'):'Ainda sem recolhas. A primeira recolha automática/manual vai preencher esta página.';
+if(!ult)return;
+document.getElementById('resumo').innerHTML='<div class="card"><div class="num">'+ult.veiculos+'</div><div class="lab">autocarros no feed</div></div><div class="card"><div class="num ok">'+ult.com+'</div><div class="lab">com atraso calculável</div></div><div class="card"><div class="num">'+ult.sem+'</div><div class="lab">sem dados na amostra</div></div>';
+var agg={};am.forEach(function(r){Object.keys(r.linhas||{}).forEach(function(k){var v=r.linhas[k];var a=agg[k]||(agg[k]={linha:k,n:0,soma:0,max:-1e9,sem:0});a.n+=v[0];a.soma+=v[1];if(v[0]&&v[2]>a.max)a.max=v[2];a.sem+=v[3]})});
+var ranking=Object.values(agg).filter(function(a){return a.n>0}).map(function(a){a.media=a.soma/a.n;return a}).sort(function(a,b){return b.media-a.media});
+document.getElementById('ranking').innerHTML=tabela(ranking);
+var ultLinhas=Object.keys(ult.linhas||{}).map(function(k){var v=ult.linhas[k];return{linha:k,n:v[0],media:v[0]?v[1]/v[0]:null,max:v[0]?v[2]:null,sem:v[3]}}).sort(function(a,b){return (b.media==null?-1e9:b.media)-(a.media==null?-1e9:a.media)});
+document.getElementById('ultima').innerHTML=tabela(ultLinhas);
+}).catch(function(e){document.getElementById('estado').textContent='Não foi possível carregar dados.json nesta visita.'});
+</script></body></html>

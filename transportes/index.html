@@ -83,7 +83,7 @@ function popupHtml(v){var fav=favs.indexOf(chaveFav(v))>=0;
 return '<div class="pop"><h3><span class="linha" style="background:'+OPS[v.op].cor+';color:'+OPS[v.op].texto+'">'+esc(v.linha)+'</span>'+esc(OPS[v.op].nome)+'</h3>'
 +'<div><b>Destino:</b> <span data-dest>'+esc(v.destino||'sem dados na fonte')+'</span></div>'
 +'<div><b>Próxima paragem:</b> <span data-par>'+esc(v.paragem||(v.stopId?'código '+v.stopId:'sem dados na fonte'))+'</span></div>'
-+'<div><b>Velocidade:</b> '+(v.vel==null?'sem dados':Math.round(v.vel)+' km/h')+(v.bearing==null?'':' · rumo '+rumo(v.bearing))+'</div>'
++'<div><b>Velocidade:</b> '+((v.ts&&Date.now()/1000-(v.ts>1e12?v.ts/1000:v.ts)>45)?'0 km/h':(v.vel==null?'sem dados':Math.round(Math.max(0,Math.min(80,v.vel<2?0:v.vel)))+' km/h'))+(v.bearing==null?'':' · rumo '+rumo(v.bearing))+'</div>'
 +'<div><b>Veículo:</b> '+esc(v.id)+' · atualizado às '+hora(v.ts)+'</div>'
 +'<button type="button" data-fav="'+esc(chaveFav(v))+'">'+(fav?'★ Favorito':'☆ Guardar linha')+'</button>'
 +'<button type="button" data-onde="'+esc(v.key)+'">Para onde vai?</button></div>';}
@@ -98,8 +98,8 @@ lista.forEach(function(novo){if(!isFinite(novo.lat)||!isFinite(novo.lon)||novo.l
 var v=veiculos.get(novo.key);
 if(!v){novo.marker=L.marker([novo.lat,novo.lon],{icon:icone(novo),title:OPS[op].nome+' '+novo.linha});novo.assinatura=novo.linha+'|'+Math.round((novo.bearing||0)/30);
 veiculos.set(novo.key,novo);v=novo;}
-else{var lat=v.lat,lon=v.lon;Object.assign(v,novo,{marker:v.marker,assinatura:v.assinatura});
-if(Math.abs(lat-v.lat)>0.00001||Math.abs(lon-v.lon)>0.00001)animarMarcador(v.marker,[v.lat,v.lon]);
+else{novo.ts=novo.ts>1e12?novo.ts/1000:novo.ts;var lat=v.lat,lon=v.lon,tsAnt=v.ts>1e12?v.ts/1000:v.ts;var dt=(novo.ts&&tsAnt)?novo.ts-tsAnt:0;var dLat=(novo.lat-lat)*111320,dLon=(novo.lon-lon)*111320*Math.cos(lat*Math.PI/180),d=Math.hypot(dLat,dLon);var rumoMov=(Math.atan2(dLon,dLat)*180/Math.PI+360)%360;var rumo=novo.bearing!=null?novo.bearing:v.bearing;var dif=rumo==null?0:Math.abs(((rumoMov-rumo+540)%360)-180);var fonte=novo.vel!=null&&isFinite(novo.vel)?Math.max(0,Math.min(80,novo.vel)):null;if((novo.ts&&Math.abs(Date.now()/1000-novo.ts)>120)||(novo.ts&&tsAnt&&dt<=0)){novo.lat=lat;novo.lon=lon;novo.ts=tsAnt;novo.vel=0;}else if(d<15||(fonte!=null&&fonte<2&&d<40)){novo.lat=lat;novo.lon=lon;novo.vel=0;}else if(rumo!=null&&dif>120&&d<80){novo.lat=lat;novo.lon=lon;novo.vel=0;}else if(fonte!=null)novo.vel=fonte<2?0:fonte;else if(dt>=3&&dt<=120&&d/dt*3.6<=80)novo.vel=d/dt*3.6;else novo.vel=null;Object.assign(v,novo,{marker:v.marker,assinatura:v.assinatura});
+if(Math.abs(lat-v.lat)>0.00001||Math.abs(lon-v.lon)>0.00001){if(Math.hypot((v.lat-lat)*111320,(v.lon-lon)*111320*Math.cos(lat*Math.PI/180))>1500)v.marker.setLatLng([v.lat,v.lon]);else animarMarcador(v.marker,[v.lat,v.lon]);}
 var ass=v.linha+'|'+Math.round((v.bearing||0)/30);if(ass!==v.assinatura){v.assinatura=ass;v.marker.setIcon(icone(v));}}
 /* manter popup/caixa abertos nas atualizações */});
 veiculos.forEach(function(v,k){if(v.op===op&&!vistos.has(k)){camadas[op].removeLayer(v.marker);veiculos.delete(k);}});

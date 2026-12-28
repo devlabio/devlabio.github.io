@@ -1,6 +1,99 @@
 <!doctype html>
 <html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Transit (devlabio)</title>
-<style>html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}iframe{display:block;width:100%;border:0}.banner{height:86px}.tecnico{margin:14px;background:#17191f;border:1px solid #2b2f3a;border-radius:16px;padding:16px;line-height:1.45}.tecnico h1{font-size:20px;margin:0 0 8px}.tecnico p{color:#cfd3dc;margin:8px 0}.atrasos{display:block;margin:14px;padding:16px;text-align:center;background:#f5c518;color:#000;font-weight:800;border-radius:14px;text-decoration:none;font-size:18px}.pe{color:#8b919e;font-size:13px;text-align:center;padding:4px 14px 22px}</style></head>
-<body><iframe class="banner" src="../banner.html" title="devlabio"></iframe><a class="atrasos" href="atrasos/">⏱ Atrasos</a>
-<main class="tecnico"><h1>🚍 Transit — mensagem técnica</h1><p>Estamos a reconstruir esta página. O mapa, as paragens perto de si e os horários em tempo real voltam em breve, numa versão mais leve e rápida.</p><p>Entretanto, o botão <strong>Atrasos</strong> continua disponível para consultar perturbações na rede.</p><p>Obrigado pela paciência.</p></main>
-<div class="pe">devlabio · Transit</div></body></html>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}body{display:flex;flex-direction:column;min-height:100dvh}.banner{display:block;width:100%;height:86px;object-fit:cover}.atrasos{display:block;margin:10px 12px 0;padding:13px;text-align:center;background:#f5c518;color:#000;font-weight:800;border-radius:14px;text-decoration:none;font-size:17px}.filtros{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 4px}.chip{border:1px solid #3a3f4d;background:#17191f;color:#cfd3dc;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;cursor:pointer}.chip[aria-pressed="true"]{background:#fff;color:#000;border-color:#fff}.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.estado{padding:6px 12px 8px;font-size:13px;color:#cfd3dc}.nota{padding:0 12px 8px;font-size:12px;color:#9aa1af}.nota:empty{display:none}#mapa{flex:1;min-height:430px;background:#0b0d12}.leaflet-container{background:#0b0d12;font:inherit}.tecnico{margin:14px;background:#17191f;border:1px solid #2b2f3a;border-radius:16px;padding:16px;line-height:1.45}.pe{color:#8b919e;font-size:12px;text-align:center;padding:8px 12px}</style></head>
+<body>
+<img class="banner" src="https://raw.githubusercontent.com/devlabio/devlabio.github.io/main/img/banner-devlabio.jpg" alt="devlabio">
+<a class="atrasos" href="atrasos/">⏱ Atrasos</a>
+<div class="filtros" role="group" aria-label="Operadores no mapa">
+<button class="chip" data-op="carris" aria-pressed="true"><i style="background:#f5c518"></i>Carris</button>
+<button class="chip" data-op="metropolitana" aria-pressed="true"><i style="background:#ff8a00"></i>Metropolitana</button>
+<button class="chip" data-op="eletricos" aria-pressed="true"><i style="background:#2ee6a8"></i>Elétricos</button>
+<button class="chip" data-op="cp" aria-pressed="false">CP · sem dados</button>
+<button class="chip" data-op="metro" aria-pressed="false">Metro · sem dados</button>
+<button class="chip" data-op="barcos" aria-pressed="false">Barcos · sem dados</button>
+</div>
+<div class="estado" id="estado">A carregar posições ao vivo…</div><div class="nota" id="nota"></div>
+<div id="mapa" aria-label="Mapa de transportes de Lisboa e Loures"></div>
+<main class="tecnico" id="fallback" hidden><h1>🚍 Transit — mensagem técnica</h1><p>O mapa não carregou. O botão <strong>Atrasos</strong> continua disponível.</p></main>
+<div class="pe">Posições ao vivo: Carris (GTFS-RT) e Carris Metropolitana (API). CP, Metro e Barcos: sem fonte ao vivo conhecida — sem marcadores. · devlabio</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+'use strict';
+var OPS={carris:{nome:'Carris',cor:'#f5c518'},metropolitana:{nome:'Metropolitana',cor:'#ff8a00'},eletricos:{nome:'Elétricos',cor:'#2ee6a8'}};
+var SEM={cp:'CP',metro:'Metro',barcos:'Barcos'};
+var estadoEl=document.getElementById('estado'),notaEl=document.getElementById('nota');
+if(!window.L){document.getElementById('fallback').hidden=false;document.getElementById('mapa').hidden=true;estadoEl.textContent='Mapa indisponível neste momento.';return;}
+var mapa=L.map('mapa',{renderer:L.canvas({padding:.5}),zoomControl:true}).setView([38.76,-9.16],11);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,attribution:'© OpenStreetMap © CARTO'}).addTo(mapa);
+var camadas={},marcadores=new Map(),contagens={carris:0,metropolitana:0,eletricos:0},erros={},ativos={carris:true,metropolitana:true,eletricos:true};
+Object.keys(OPS).forEach(function(op){camadas[op]=L.layerGroup().addTo(mapa);});
+function hora(){return new Date().toLocaleTimeString('pt-PT');}
+function mostrarEstado(){
+ var total=0,partes=[];
+ Object.keys(OPS).forEach(function(op){if(ativos[op]){total+=contagens[op];partes.push(OPS[op].nome+' '+contagens[op]);}});
+ var fal=[];Object.keys(erros).forEach(function(k){if(erros[k])fal.push(erros[k]);});
+ estadoEl.textContent='● Ao vivo: '+total+' veículos ('+partes.join(' · ')+') · atualizado '+hora()+(fal.length?' · '+fal.join(' · '):'');
+}
+function valido(lat,lon){return isFinite(lat)&&isFinite(lon)&&lat>38.3&&lat<39.3&&lon>-9.7&&lon<-8.6;}
+function aplicar(op,lista){
+ var vistos=new Set();
+ lista.forEach(function(v){
+  if(!valido(v.lat,v.lon))return;
+  var chave=op+':'+v.id;vistos.add(chave);
+  var m=marcadores.get(chave);
+  if(!m){m=L.circleMarker([v.lat,v.lon],{radius:6,color:'#000',weight:1,fillColor:OPS[op].cor,fillOpacity:.95});m.addTo(camadas[op]);marcadores.set(chave,m);}
+  else m.setLatLng([v.lat,v.lon]);
+  if(m._linha!==v.linha){m._linha=v.linha;m.bindPopup('<strong>'+OPS[op].nome+'</strong> · linha '+(v.linha||'—')+'<br>Veículo '+(v.veiculo||v.id)+'<br>Posição ao vivo');}
+ });
+ Array.from(marcadores.keys()).forEach(function(chave){if(chave.indexOf(op+':')===0&&!vistos.has(chave)){camadas[op].removeLayer(marcadores.get(chave));marcadores.delete(chave);}});
+ contagens[op]=vistos.size;
+}
+function decodificar(buf){var b=new Uint8Array(buf),p=0;
+ function varint(){var r=0n,s=0n;while(p<b.length){var x=b[p++];r|=BigInt(x&127)<<s;if(!(x&128))break;s+=7n;}return r;}
+ function campos(fim){var o={};while(p<fim){var tag=Number(varint()),n=tag>>3,w=tag&7,v;if(w===0)v=varint();else if(w===2){var len=Number(varint());v=b.slice(p,p+len);p+=len;}else if(w===5){v=new DataView(b.buffer,b.byteOffset+p,4).getFloat32(0,true);p+=4;}else if(w===1){p+=8;v=0;}else break;(o[n]=o[n]||[]).push(v);}return o;}
+ function sub(bytes){var guarda=p;p=0;var bb=b;b=bytes;var r=campos(bytes.length);b=bb;p=guarda;return r;}
+ function txt(bytes){return new TextDecoder().decode(bytes);}
+ var feed=campos(b.length),saida=[];
+ (feed[2]||[]).forEach(function(entBytes){try{var e=sub(entBytes);if(!e[4])return;var v=sub(e[4][0]);var pos=v[2]?sub(v[2][0]):null;if(!pos)return;var trip=v[1]?sub(v[1][0]):{};var rota=trip[5]?txt(trip[5][0]).split('_')[0]:'';var desc=v[8]?sub(v[8][0]):{};var vid=desc[1]?txt(desc[1][0]):(e[1]?txt(e[1][0]):'');var ts=v[5]?Number(v[5][0]):0;saida.push({id:vid||rota+'-'+pos[1][0],veiculo:vid,linha:rota,lat:pos[1][0],lon:pos[2][0],ts:ts});}catch(_){}});
+ return saida;
+}
+async function carregarCarris(){
+ var r=await fetch('https://gateway.carris.pt/gateway/gtfs/api/v2.11/GTFS/realtime/vehiclepositions',{cache:'no-store'});
+ if(!r.ok)throw new Error('Carris indisponível');
+ var todos=decodificar(await r.arrayBuffer()),agora=Date.now()/1000;
+ todos=todos.filter(function(v){return !v.ts||agora-v.ts<900;});
+ var tram=/^(12E|15E|18E|24E|25E|28E)$/;
+ aplicar('eletricos',todos.filter(function(v){return tram.test(v.linha);}));
+ aplicar('carris',todos.filter(function(v){return !tram.test(v.linha);}));
+}
+async function carregarMetropolitana(){
+ var r=await fetch('https://api.carrismetropolitana.pt/vehicles',{cache:'no-store'});
+ if(!r.ok)throw new Error('Metropolitana indisponível');
+ var dados=await r.json(),agora=Date.now();
+ var lista=(Array.isArray(dados)?dados:[]).filter(function(v){var t=Number(v.timestamp);return !t||agora-t<900000;}).map(function(v){return{id:String(v.id),veiculo:String(v.id),linha:String(v.line_id||''),lat:parseFloat(v.lat),lon:parseFloat(v.lon)};});
+ aplicar('metropolitana',lista);
+}
+var aAtualizar=false;
+async function atualizar(){
+ if(aAtualizar||document.hidden)return;aAtualizar=true;
+ var res=await Promise.allSettled([carregarCarris(),carregarMetropolitana()]);
+ erros.carris=res[0].status==='rejected'?'Carris/Elétricos: fonte indisponível agora':'';
+ erros.metropolitana=res[1].status==='rejected'?'Metropolitana: fonte indisponível agora':'';
+ aAtualizar=false;mostrarEstado();
+}
+document.querySelectorAll('.chip').forEach(function(btn){
+ btn.addEventListener('click',function(){
+  var op=btn.dataset.op,on=btn.getAttribute('aria-pressed')!=='true';
+  btn.setAttribute('aria-pressed',String(on));
+  if(SEM[op]){notaEl.textContent=on?SEM[op]+': sem dados ao vivo (sem fonte pública conhecida) — nenhum marcador mostrado.':'';return;}
+  ativos[op]=on;
+  if(on)camadas[op].addTo(mapa);else mapa.removeLayer(camadas[op]);
+  mostrarEstado();
+ });
+});
+atualizar();setInterval(atualizar,20000);
+})();
+</script>
+</body></html>

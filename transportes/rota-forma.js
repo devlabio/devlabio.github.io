@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   if (!window.L || !L.polyline || window.__rotaForma) return;
-  var AZUL = '#1450c8';
+  var AZUIS = { '#0066ff': 1, '#1450c8': 1 };
   var fetchOriginal = window.fetch.bind(window);
   var formas = {};   // shape_id -> Promise<linhas>
   var padroes = {};  // assinatura das paragens -> {shape_id,linhas} | {erro:true}
@@ -103,16 +103,16 @@
   var polylineOriginal = L.polyline.bind(L);
   L.polyline = function (pts, opcoes) {
     opcoes = Object.assign({}, opcoes || {});
-    var azul = opcoes.color === AZUL && Array.isArray(pts) && pts.length > 1 &&
+    var azul = !!AZUIS[opcoes.color]; var halo = opcoes.color === '#ffffff' && opcoes.weight >= 10; var rota = (azul || halo) && Array.isArray(pts) && pts.length > 1 &&
       Array.isArray(pts[0]) && !Array.isArray(pts[0][0]);
-    if (!azul) return polylineOriginal(pts, opcoes);
+    if (!rota) return polylineOriginal(pts, opcoes);
     opcoes.lineJoin = 'round';
     opcoes.lineCap = 'round';
     opcoes.smoothFactor = 1.2;
     var forma = padroes[assinatura(pts)];
     if (forma && forma.linhas) {
       var suaves = forma.linhas.map(suavizar);
-      ultimo = {
+      if (azul) ultimo = {
         fonte: 'Carris Metropolitana: shape oficial',
         shape_id: forma.shape_id,
         paragens: pts.length,
@@ -127,13 +127,13 @@
     // de rota OSM; suavizar e juntar aos segmentos recentes.
     var suave = suavizar(pts);
     var agora = Date.now();
-    if (ultimo && ultimo.fonte.indexOf('OSM') === 0 && agora - ultimo._t < 3000) {
+    if (azul && ultimo && ultimo.fonte.indexOf('OSM') === 0 && agora - ultimo._t < 3000) {
       ultimo.segmentos += 1;
       ultimo.pontos += suave.length;
       ultimo._t = agora;
       ultimo.em = new Date(agora).toISOString();
     } else {
-      ultimo = {
+      if (azul) ultimo = {
         fonte: 'OSM: geometria da relacao de rota (Carris/eletrico)',
         shape_id: null, paragens: null, segmentos: 1,
         pontos: suave.length, _t: agora, em: new Date(agora).toISOString()

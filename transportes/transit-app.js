@@ -13,7 +13,7 @@ sec.innerHTML='<style>#appTransit{background:#101820;padding:10px 12px;font-size
 +'<h2>👥 Lotação</h2><p>Lotação dos veículos: <strong>sem dados</strong> — as fontes ao vivo usadas não fornecem ocupação. Não mostramos estimativas inventadas.</p>'
 +'<h2>📴 Offline</h2><p id="offlineEstado">A preparar cache offline (PWA)… Sem rede, a página pode abrir da cache, mas posições/chegadas ficam sem dados até voltar a ligação.</p>';
 sec.id='appTransit';
-mapaEl.parentNode.insertBefore(sec,mapaEl);
+mapaEl.after(sec);/* mapa limpo inicial: banner, botoes, mapa; modulos compactos abaixo */
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function dist(a,b,c,d){var R=6371000,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(s));}

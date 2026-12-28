@@ -82,7 +82,7 @@ function carregarRota(reg){
   padrao={headsign:p.headsign||'',paragens:paragens};
   var pontos=paragens.map(function(s){return[s.lat,s.lon];});
   rotaLayer.clearLayers();
-  if(pontos.length>1){L.polyline(pontos,{color:'#ffffff',weight:9,opacity:.85}).addTo(rotaLayer);L.polyline(pontos,{color:'#1e90ff',weight:5,opacity:.95}).addTo(rotaLayer);}
+  if(pontos.length>1){L.polyline(pontos,{color:'#ffffff',weight:14,opacity:.95,interactive:false}).addTo(rotaLayer);L.polyline(pontos,{color:'#1e90ff',weight:8,opacity:1,interactive:false}).addTo(rotaLayer);}
   paragens.forEach(function(s){var m=L.circleMarker([s.lat,s.lon],{radius:4,color:'#1e90ff',weight:2,fillColor:'#fff',fillOpacity:1});m.bindTooltip(s.nome);m.on('click',function(){chegadas({id:limparId(s.id),name:s.nome},$('vcParagem'));});m.addTo(rotaLayer);});
   $('vcRota').textContent=pontos.length>1?'Linha azul entre as '+paragens.length+' paragens do padrão oficial (fonte sem shape da estrada). Toque numa paragem para chegadas.':'Rota: sem dados no padrão.';
   atualizarCaixa();
@@ -95,7 +95,7 @@ function selecionar(chave){
  var reg=T.veiculos.get(chave);
  T.mapa.setView(reg.marker.getLatLng(),Math.max(T.mapa.getZoom(),15));
  atualizarCaixa();carregarRota(reg);
- caixa.scrollIntoView({block:'nearest'});
+ /* manter mapa e linha visiveis */
 }
 function ligarCliques(){
  if(!T||!T.veiculos)return;
@@ -141,10 +141,10 @@ function atualizar(){
  var vel=v.vel!=null?v.vel:v.velocidade;
  $('vcDetalhes').innerHTML='🚏 Próxima paragem: '+esc(prox)+'<br>Velocidade: '+(vel!=null&&isFinite(vel)?Math.round(vel)+' km/h':'sem dados')+' · Veículo '+esc(v.id)+' · '+esc(v.op==='metropolitana'?'Carris Metropolitana':(v.op==='eletricos'?'Elétricos Carris':'Carris'))+'<br>Fonte: '+(v.op==='metropolitana'?'API Carris Metropolitana':'GTFS-RT Carris')+' · posição das '+(v.ts?new Date(v.ts*1000).toLocaleTimeString('pt-PT'):new Date().toLocaleTimeString('pt-PT'))+(seguir?' · a seguir centrado':' · seguimento em pausa');
 }
-function carregarRota(v){
+function carregarRotaCarris(v,rota){var linha=String(v.linha||'').trim();var el=document.getElementById('vcRota');if(el)el.textContent='A carregar traçado da linha '+linha+'…';var q='[out:json][timeout:25];relation["type"="route"]["route"~"bus|tram"]["ref"="'+linha.replace(/[^A-Za-z0-9]/g,'')+'"](38.60,-9.40,38.90,-9.00);out geom;';fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)}).then(function(r){return r.json();}).then(function(d){var rels=(d.elements||[]).filter(function(e){return e.type==='relation';});var melhor=null,md=1e18;rels.forEach(function(r){(r.members||[]).forEach(function(m){(m.geometry||[]).forEach(function(g){var dd=Math.hypot(v.lat-g.lat,v.lon-g.lon);if(dd<md){md=dd;melhor=r;}});});});if(!melhor||md>0.03){if(el)el.textContent='Traçado: sem dados para a linha '+linha+' perto deste veículo.';return;}rota.clearLayers();(melhor.members||[]).forEach(function(m){if(m.type==='way'&&m.geometry&&m.geometry.length>1){var pts=m.geometry.map(function(g){return[g.lat,g.lon];});L.polyline(pts,{color:'#ffffff',weight:14,opacity:.95,interactive:false}).addTo(rota);L.polyline(pts,{color:'#0066ff',weight:8,opacity:1,interactive:false}).addTo(rota);}});if(el)el.textContent='Linha azul: traçado da linha '+linha+' (OpenStreetMap; GTFS-RT Carris não inclui shape). A seguir o veículo.';}).catch(function(){if(el)el.textContent='Traçado Carris: sem dados agora.';});}function carregarRota(v){
  rota.clearLayers();padrao=null;
  var pid=limparId(v.patternId||v.pattern||'');
- if(v.op!=='metropolitana'||!pid){$('vcRota').textContent='Traçado/paragens: sem dados na fonte ao vivo da Carris — sem linha inventada.';atualizar();return;}
+ if(v.op!=='metropolitana'||!pid){carregarRotaCarris(v,rota);return;}if(false){$('vcRota').textContent='Traçado/paragens: sem dados na fonte ao vivo da Carris — sem linha inventada.';atualizar();return;}
  padraoId=pid;$('vcRota').textContent='A carregar rota azul e paragens do padrão '+pid+'…';
  var prom=cache[pid]||(cache[pid]=fetch('https://api.carrismetropolitana.pt/patterns/'+encodeURIComponent(pid)).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}));
  prom.then(function(dados){
@@ -153,7 +153,7 @@ function carregarRota(v){
   var paragens=(p.path||[]).map(function(e){var s=e.stop||e;return{id:s.id||s.stop_id||e.stop_id,nome:s.name||s.stop_name||e.stop_name||'Paragem',lat:+(s.lat!=null?s.lat:s.stop_lat),lon:+(s.lon!=null?s.lon:s.stop_lon)};}).filter(function(s){return isFinite(s.lat)&&isFinite(s.lon);});
   padrao={headsign:p.headsign||'',paragens:paragens};
   var pontos=paragens.map(function(s){return[s.lat,s.lon];});rota.clearLayers();
-  if(pontos.length>1){L.polyline(pontos,{color:'#ffffff',weight:9,opacity:.85}).addTo(rota);L.polyline(pontos,{color:'#1e90ff',weight:5,opacity:.95}).addTo(rota);}
+  if(pontos.length>1){L.polyline(pontos,{color:'#ffffff',weight:14,opacity:.95,interactive:false}).addTo(rota);L.polyline(pontos,{color:'#1e90ff',weight:8,opacity:1,interactive:false}).addTo(rota);}
   paragens.forEach(function(s){var m=L.circleMarker([s.lat,s.lon],{radius:4,color:'#1e90ff',weight:2,fillColor:'#fff',fillOpacity:1});m.bindTooltip(s.nome);m.on('click',function(){$('vcParagem').textContent='🚏 '+s.nome+' — a carregar chegadas…';fetch('https://api.carrismetropolitana.pt/stops/'+encodeURIComponent(limparId(s.id))+'/realtime').then(function(r){return r.json();}).then(function(d){var l=Array.isArray(d)?d:[];$('vcParagem').innerHTML='🚏 <strong>'+esc(s.nome)+'</strong><br>'+(l.length?l.slice(0,6).map(function(a){return 'Linha '+esc(a.line_id||'')+(a.headsign?' → '+esc(a.headsign):'')+' · '+esc(String(a.estimated_arrival||a.scheduled_arrival||'').slice(0,19));}).join('<br>'):'Chegadas: sem dados agora.');}).catch(function(){$('vcParagem').textContent='Chegadas: sem dados.';});});m.addTo(rota);});
   $('vcRota').textContent=pontos.length>1?'Linha azul entre as '+paragens.length+' paragens do padrão oficial (fonte sem shape da estrada). Toque numa paragem para chegadas.':'Rota: sem dados no padrão.';
   atualizar();

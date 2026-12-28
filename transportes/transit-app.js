@@ -28,7 +28,7 @@ sec.innerHTML='<h2>🚏 Partidas perto de mim</h2><p>Paragens Metropolitana mais
 +'<tr><td><a href="https://www.lisbonairport.pt/" target="_blank" rel="noopener">Aeroporto de Lisboa</a></td><td>Site oficial ANA</td><td>Sem dados de voos aqui</td><td>Acessos: Metro, Carris, táxis.</td></tr></table>'
 +'<p><a href="atrasos/">⏱ Atrasos e perturbações (devlabio)</a> · Acessibilidade: informação oficial nos sites de cada operador; paragens Metropolitana mostram wheelchair_boarding da fonte quando existe.</p>'
 +'<h2>📴 Offline (PWA)</h2><p id="offlineEstado">Cache offline existente do Transit; sem rede, posições/chegadas ficam sem dados até voltar a ligação.</p>';
-mapaEl.parentNode.insertBefore(sec,mapaEl);
+mapaEl.after(sec);/* mapa limpo: banner, botoes, mapa; modulos abaixo */
 function $(id){return document.getElementById(id);}
 var paragensP=null;
 function paragens(){if(!paragensP)paragensP=fetch('https://api.carrismetropolitana.pt/stops').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});return paragensP;}

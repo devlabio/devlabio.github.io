@@ -71,7 +71,7 @@
     fetch('https://api.carrismetropolitana.pt/v2/vehicles').then(function (r) { return r.json(); }).then(function (d) {
       var vs = d.filter(function (v) { return String(v.line_id) === linha && +v.speed > 0; });
       if (!vs.length) return;
-      var v = vs[0];
+      if (typeof mapa !== 'undefined') { var centro = mapa.getCenter(); vs.sort(function (a, b) { return Math.abs(+a.lat - centro.lat) + Math.abs(+a.lon - centro.lng) - Math.abs(+b.lat - centro.lat) - Math.abs(+b.lon - centro.lng); }); } var v = vs[0];
       window.__transitSelecionado = v;
       nome(v, function (n) { if (n && card.isConnected) { ultimoNome = n; escrever(card, n); } });
       if (typeof mapa !== 'undefined' && typeof L !== 'undefined') {

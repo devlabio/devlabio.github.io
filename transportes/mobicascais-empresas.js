@@ -46,8 +46,9 @@
 /* Paragem observer imediato */
 (function(){var ultimo='';function fix(){var c=document.getElementById('proxima-paragem');if(!c){ultimo='';return}var m=(c.textContent||'').match(/próxima paragem:\s*([^\n]+)/);if(!m)return;var n=m[1].trim();if(n&&n!=='sem dados oficiais')ultimo=n;else if(ultimo&&c.innerHTML.indexOf('sem dados oficiais')>=0)c.innerHTML=c.innerHTML.replace(/sem dados oficiais/g,ultimo)}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(fix,50)})();
 /* Texto A chegar nome */
-(function(){setInterval(function(){var c=document.getElementById('proxima-paragem');if(c)c.innerHTML=c.innerHTML.replace(/A chegar\s*·\s*próxima paragem:/g,'A chegar:')},100)})();
-
 
 /* Paragem observer A chegar */
 (function(){var ultimo='';function fix(){var c=document.getElementById('proxima-paragem');if(!c){ultimo='';return}var m=(c.textContent||'').match(/A chegar:\s*([^\n]+)/);if(!m)return;var n=m[1].trim();if(n&&n!=='sem dados oficiais')ultimo=n;else if(ultimo&&c.innerHTML.indexOf('sem dados oficiais')>=0)c.innerHTML=c.innerHTML.replace(/sem dados oficiais/g,ultimo)}new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});setInterval(fix,50)})();
+
+/* Um so cartao: remover duplicados por baixo */
+(function(){functiondedupe(){varcs=document.querySelectorAll('#proxima-paragem');for(vari=1;i<cs.length;i++)cs[i].remove();varc=cs[0];if(c&&c.innerHTML.indexOf('próxima paragem')>=0)c.innerHTML=c.innerHTML.replace(/A chegar\s*·\s*próxima paragem:/g,'A chegar:');}setInterval(dedupe,50);try{newMutationObserver(dedupe).observe(document.body,{childList:true,subtree:true});}catch(e){}})();

@@ -25,7 +25,7 @@ a{color:#7dd3fc}button{font:inherit;cursor:pointer}
 #mapa{height:calc(100dvh - 252px);min-height:430px;background:#dbe7ef;z-index:0}
 .legenda{display:flex;gap:14px;flex-wrap:wrap;padding:9px 14px;font-size:12.5px;color:#cbd5e1;background:#0b1c2c}
 .legenda i{display:inline-block;width:22px;height:14px;vertical-align:-2px;margin-right:6px;border:2px solid #fff}
-.veh{margin-top:10px;min-height:24px;display:flex;align-items:center;gap:3px;justify-content:center;font-weight:900;font-size:11px;line-height:1;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.45);padding:3px 5px;min-width:34px;height:22px;white-space:nowrap}
+.veh{width:52px;height:24px;margin:2px;box-sizing:border-box;display:flex;align-items:center;gap:3px;justify-content:center;font-weight:900;font-size:11px;line-height:1;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.45);padding:3px 5px;min-width:34px;height:22px;white-space:nowrap}
 .veh svg{width:13px;height:13px;flex:none}.veh .seta{font-size:8px;transition:transform .4s}
 .veh.carris{background:#f5c518;color:#111827;border-radius:6px}
 .veh.metropolitana{background:#ff8a00;color:#1c1005;border-radius:999px}
@@ -77,7 +77,7 @@ function fmtDist(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace
 var svgBus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 10h16M8 21v-4M16 21v-4"/></svg>';
 var svgTram='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v4M6 6h12l-1 11H7L6 6z"/><path d="M6 11h12M8 21l2-4M16 21l-2-4"/></svg>';
 function icone(v){var b=v.bearing==null?'':'<span class="seta" style="transform:rotate('+Math.round(v.bearing)+'deg)">▲</span>';
-return L.divIcon({className:'',iconSize:[56,44],iconAnchor:[28,22],html:'<div class="veh '+v.op+'">'+(v.op==='eletricos'?svgTram:svgBus)+esc(v.linha)+b+'</div>'});}
+return L.divIcon({className:'',iconSize:[56,28],iconAnchor:[28,14],html:'<div class="veh '+v.op+'">'+(v.op==='eletricos'?svgTram:svgBus)+esc(v.linha)+b+'</div>'});}
 function chaveFav(v){return v.op+':'+v.linha;}
 function popupHtml(v){var fav=favs.indexOf(chaveFav(v))>=0;
 return '<div class="pop"><h3><span class="linha" style="background:'+OPS[v.op].cor+';color:'+OPS[v.op].texto+'">'+esc(v.linha)+'</span>'+esc(OPS[v.op].nome)+'</h3>'
@@ -187,4 +187,4 @@ if('requestIdleCallback' in window)requestIdleCallback(function(){carregarParage
 })();
 </script><script src="transit-pro.js?v=20261228-1514-mapa-limpo" defer></script>
 </body></html>
-<script src="transit-app.js?v=20261228-1512-mapa-limpo-linha" defer></script>
+<script src="transit-app.js?v=20261228-1531-so-seguir" defer></script>

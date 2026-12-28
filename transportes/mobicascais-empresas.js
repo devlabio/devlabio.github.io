@@ -37,3 +37,6 @@
 
 /* Trajeto ativo forcar + pilula estavel */
 (function(){var s=document.createElement('style');s.textContent='#proxima-paragem{bottom:48px!important;max-width:calc(100% - 16px)!important;font-size:12.5px!important;transition:none!important}body.trajeto-ativo .leaflet-tooltip{visibility:visible}';document.head.appendChild(s);document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('button'):null;if(b&&/Ver no mapa/.test(b.textContent||'')){document.body.classList.add('trajeto-ativo');window.__transitRotaFixa=true}});setInterval(function(){if(!document.body.classList.contains('trajeto-ativo'))return;document.querySelectorAll('.leaflet-tooltip').forEach(function(t){if(/km\/h/.test(t.textContent||''))t.style.display='none';else t.style.display=''});document.querySelectorAll('.leaflet-marker-icon').forEach(function(m){m.style.display='none'})},300)})();
+
+/* Pilula largura fixa */
+(function(){var s=document.createElement('style');s.textContent='#proxima-paragem{width:min(92%,340px)!important;min-width:min(92%,340px)!important;box-sizing:border-box!important;height:32px!important;display:flex!important;align-items:center!important;justify-content:center!important}';document.head.appendChild(s)})();

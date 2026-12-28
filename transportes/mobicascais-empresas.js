@@ -83,3 +83,25 @@
     }).catch(function () {});
   }, 4000);
 })();
+
+/* Sem duplicados + zoom mobile nao volta a linha inteira */
+(function () {
+  var fitOriginal = null;
+  setInterval(function () {
+    var cards = document.querySelectorAll('#proxima-paragem');
+    for (var i = 0; i < cards.length - 1; i++) cards[i].remove();
+    var vistos = {};
+    document.querySelectorAll('.leaflet-tooltip').forEach(function (t) {
+      var k = (t.textContent || '').trim();
+      if (vistos[k]) t.style.display = 'none';
+      else { vistos[k] = 1; if (t.style.display === 'none') t.style.display = ''; }
+    });
+    if (typeof mapa === 'undefined') return;
+    if (cards.length && !fitOriginal) {
+      fitOriginal = mapa.fitBounds.bind(mapa);
+      mapa.fitBounds = function () { return mapa; };
+      try { mapa.invalidateSize(); } catch (e) {}
+    }
+    if (!cards.length && fitOriginal) { mapa.fitBounds = fitOriginal; fitOriginal = null; }
+  }, 500);
+})();

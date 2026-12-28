@@ -1,49 +1,79 @@
-/* Live limpo: nome oficial, zoom17, ponto amarelo */
+/* Live: A chegar nome oficial, cartao persistente, zoom17, ponto amarelo */
 (function () {
-  var linha = '';
-  var desde = 0;
-  var ponto = null;
-  var paragens = null;
-  var padroes = {};
-  var ultimoNome = '';
+  var linha = '', desde = 0, ponto = null, paragens = null, listaParagens = null, padroes = {};
+  var ultimoNome = '', ultimoHtml = '', ultimoEstilo = '', ultimoPai = null, vistoEm = 0;
   var estilo = document.createElement('style');
   estilo.textContent = 'body.trajeto-ativo .leaflet-tooltip{display:none!important}body.trajeto-ativo .leaflet-marker-icon{display:none!important}';
   document.head.appendChild(estilo);
+  function carregarParagens(cb) {
+    if (listaParagens) { cb(); return; }
+    fetch('https://api.carrismetropolitana.pt/v2/stops').then(function (r) { return r.json(); }).then(function (d) { listaParagens = d || []; paragens = {}; listaParagens.forEach(function (s) { paragens[s.id] = s; }); cb(); }).catch(function () {});
+  }
+  function maisProximaFrente(v, candidatos) {
+    var rad = (+v.bearing || 0) * Math.PI / 180;
+    var bx = Math.sin(rad), by = Math.cos(rad);
+    var melhor = null, melhorDist = 1e18;
+    candidatos.forEach(function (s) {
+      if (!s || s.lat == null) return;
+      var dx = (+s.lon - +v.lon) * 85000, dy = (+s.lat - +v.lat) * 111000;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var frente = dx * bx + dy * by;
+      if (dist > 30 && frente > 0 && dist < melhorDist) { melhorDist = dist; melhor = s; }
+    });
+    return melhor;
+  }
   function nome(v, cb) {
-    if (v.stop_id) {
-      var da = function () { var p = paragens && paragens[v.stop_id]; if (p) cb(p.long_name); };
-      if (paragens) da();
-      else fetch('https://api.carrismetropolitana.pt/v2/stops').then(function (r) { return r.json(); }).then(function (d) { paragens = {}; d.forEach(function (s) { paragens[s.id] = s; }); da(); }).catch(function () {});
-      return;
-    }
-    if (!v.pattern_id) return;
-    var da2 = function (p) { var seq = +v.current_stop_sequence || 0; var it = (p.path || [])[seq]; if (it && it.stop) cb(it.stop.long_name); };
-    if (padroes[v.pattern_id]) da2(padroes[v.pattern_id]);
-    else fetch('https://api.carrismetropolitana.pt/v2/patterns/' + v.pattern_id).then(function (r) { return r.json(); }).then(function (p) { padroes[v.pattern_id] = p; da2(p); }).catch(function () {});
+    carregarParagens(function () {
+      if (v.stop_id && paragens[v.stop_id]) { cb(paragens[v.stop_id].long_name); return; }
+      var daPattern = function (p) {
+        var seq = +v.current_stop_sequence || 0;
+        var it = (p.path || [])[seq];
+        if (it && it.stop && it.stop.long_name) { cb(it.stop.long_name); return; }
+        var cands = (p.path || []).map(function (x) { return x.stop; });
+        var s = maisProximaFrente(v, cands);
+        if (s) cb(s.long_name);
+      };
+      if (v.pattern_id) {
+        if (padroes[v.pattern_id]) daPattern(padroes[v.pattern_id]);
+        else fetch('https://api.carrismetropolitana.pt/v2/patterns/' + v.pattern_id).then(function (r) { return r.json(); }).then(function (p) { padroes[v.pattern_id] = p; daPattern(p); }).catch(function () {});
+        return;
+      }
+      var cands2 = listaParagens.filter(function (s) { return (s.line_ids || []).indexOf(linha) >= 0; });
+      var s2 = maisProximaFrente(v, cands2);
+      if (s2) cb(s2.long_name);
+    });
+  }
+  function escrever(card, n) {
+    var partes = card.innerHTML.split('A chegar');
+    if (partes.length > 1) card.innerHTML = partes[0] + 'A chegar: ' + n;
+    ultimoHtml = card.innerHTML;
   }
   setInterval(function () {
     var cards = document.querySelectorAll('#proxima-paragem');
     for (var i = 0; i < cards.length - 1; i++) cards[i].remove();
     var card = cards[cards.length - 1];
-    if (!card) { linha = ''; ultimoNome = ''; if (ponto && typeof mapa !== 'undefined') { mapa.removeLayer(ponto); ponto = null; } return; }
+    if (!card && linha && ultimoHtml && ultimoPai && Date.now() - vistoEm < 180000) {
+      card = document.createElement('div');
+      card.id = 'proxima-paragem';
+      card.setAttribute('style', ultimoEstilo);
+      card.innerHTML = ultimoHtml;
+      ultimoPai.appendChild(card);
+    }
+    if (!card) { if (ponto && typeof mapa !== 'undefined') { mapa.removeLayer(ponto); ponto = null; } return; }
+    vistoEm = Date.now();
+    ultimoPai = card.parentElement;
+    ultimoEstilo = card.getAttribute('style') || '';
+    if (card.innerHTML.indexOf('sem dados oficiais') < 0) ultimoHtml = card.innerHTML;
     var m = (card.textContent || '').match(/[0-9]{3,4}/);
     if (!m) return;
     if (m[0] !== linha) { linha = m[0]; desde = Date.now(); ultimoNome = ''; }
-    if (ultimoNome && card.textContent.indexOf('sem dados oficiais') >= 0) {
-      var partes0 = card.innerHTML.split('A chegar');
-      if (partes0.length > 1) card.innerHTML = partes0[0] + 'A chegar: ' + ultimoNome;
-    }
+    if (ultimoNome) escrever(card, ultimoNome);
     fetch('https://api.carrismetropolitana.pt/v2/vehicles').then(function (r) { return r.json(); }).then(function (d) {
       var vs = d.filter(function (v) { return String(v.line_id) === linha && +v.speed > 0; });
       if (!vs.length) return;
       var v = vs[0];
       window.__transitSelecionado = v;
-      nome(v, function (n) {
-        if (!n || !card.isConnected) return;
-        ultimoNome = n;
-        var partes = card.innerHTML.split('A chegar');
-        if (partes.length > 1) card.innerHTML = partes[0] + 'A chegar: ' + n;
-      });
+      nome(v, function (n) { if (n && card.isConnected) { ultimoNome = n; escrever(card, n); } });
       if (typeof mapa !== 'undefined' && typeof L !== 'undefined') {
         var ll = [+v.lat, +v.lon];
         if (!ponto) ponto = L.circleMarker(ll, { radius: 11, color: '#111', weight: 2, fillColor: '#ffeb00', fillOpacity: 1 }).addTo(mapa);

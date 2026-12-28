@@ -41,3 +41,5 @@
 (function(){try{if(typeof mapa==='undefined')return;var desde=0;setInterval(function(){var card=document.getElementById('proxima-paragem'),v=window.__transitSelecionado;if(!card||!v||!v.lat){desde=0;return}var m=(card.textContent||'').match(/(\d+)\s*km\/h/);if(!m||+m[1]<=0)return;if(!desde)desde=Date.now();if(Date.now()-desde>2500)mapa.setView([+v.lat,+v.lon],17,{animate:false})},700)}catch(e){}})();
 /* Bloquear fitBounds linha inteira durante tracking */
 (function(){try{if(typeof mapa==='undefined')return;var orig=mapa.fitBounds.bind(mapa),desde=0;mapa.fitBounds=function(){var card=document.getElementById('proxima-paragem');if(card){if(!desde)desde=Date.now();if(Date.now()-desde>2000)return mapa}else desde=0;return orig.apply(null,arguments)}}catch(e){}})();
+/* Proxima paragem estavel: manter ultimo nome */
+(function(){var ultimo='';setInterval(function(){var c=document.getElementById('proxima-paragem');if(!c){ultimo='';return}var m=(c.textContent||'').match(/próxima paragem:\s*([^\n]+)/);if(!m)return;var nome=m[1].trim();if(nome&&nome!=='sem dados oficiais')ultimo=nome;else if(ultimo)c.innerHTML=c.innerHTML.replace(/sem dados oficiais/,ultimo)},300)})();

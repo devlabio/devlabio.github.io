@@ -2,6 +2,11 @@ name: Atrasos e Greves recolha automatica
 "on":
   schedule:
     - cron: '9,19,29,39,49,59 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'transportes/**'
+      - '.github/workflows/atrasos-recolha.yml'
   workflow_dispatch:
 permissions:
   contents: write

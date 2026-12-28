@@ -103,14 +103,14 @@
       try { mapa.invalidateSize(); } catch (e) {}
     }
     if (!cards.length && fitOriginal) { mapa.fitBounds = fitOriginal; fitOriginal = null; }
-  }, 500);
+  }, 1500);
 })();
 
 /* So uma mensagem A chegar */
 (function () {
   setInterval(function () {
     var els = [];
-    document.querySelectorAll('div,span,p').forEach(function (el) {
+    document.querySelectorAll('#mapa div, #mapa span').forEach(function (el) {
       var t = (el.textContent || '').trim();
       if (t.indexOf('A chegar') >= 0 && t.length < 220 && !el.querySelector('#proxima-paragem')) els.push(el);
     });
@@ -121,5 +121,5 @@
     });
     if (!manter) manter = els[0];
     els.forEach(function (el) { if (el !== manter && !manter.contains(el) && !el.contains(manter)) el.remove(); });
-  }, 500);
+  }, 1500);
 })();

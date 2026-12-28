@@ -274,7 +274,7 @@ function carregar(){
  }).catch(function(){erros.carris='Carris sem resposta (mantidas últimas posições)';});
  var p2=fetch('https://api.carrismetropolitana.pt/vehicles').then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(d){
   var agora=Date.now();
-  var lista=(Array.isArray(d)?d:[]).filter(function(v){return agora-(+v.timestamp)*1000<120000;}).map(function(v){return{op:'metropolitana',id:v.id,linha:v.line_id||'sem dados',lat:+v.lat,lon:+v.lon,ts:(+v.timestamp)*1000||agora,pattern:v.pattern_id||'',stopId:v.stop_id||'',destino:v.headsign||v.destination||'',velFonte:null};});
+  var lista=(Array.isArray(d)?d:[]).filter(function(v){return Math.abs(agora-((+v.timestamp)>1e12?(+v.timestamp):(+v.timestamp)*1000))<120000;}).map(function(v){return{op:'metropolitana',id:v.id,linha:v.line_id||'sem dados',lat:+v.lat,lon:+v.lon,ts:((+v.timestamp)>1e12?(+v.timestamp):(+v.timestamp)*1000)||agora,pattern:v.pattern_id||'',stopId:v.stop_id||'',destino:v.headsign||v.destination||'',velFonte:(v.speed!=null&&isFinite(+v.speed))?+v.speed:null,rumo:(v.bearing!=null&&isFinite(+v.bearing))?+v.bearing:null};});
   aplicar('metropolitana',lista);erros.metropolitana='';ultima.metropolitana=Date.now();
  }).catch(function(){erros.metropolitana='Metropolitana sem resposta (mantidas últimas posições)';});
  return Promise.allSettled([p1,p2]).then(function(){mostrarEstado();atualizarCaixa();});

@@ -13,7 +13,7 @@ a{color:#7dd3fc}button{font:inherit;cursor:pointer}
 .marca small{display:block;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#ffd84d;font-weight:800}
 .marca strong{font-size:34px;letter-spacing:-.02em}.marca span{display:block;font-size:12.5px;color:#dbeafe;margin-top:3px}
 .atrasos{position:absolute;z-index:3;right:12px;top:50%;transform:translateY(-50%);background:#f5c518;color:#111827;font-weight:900;text-decoration:none;padding:11px 15px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.85)}
-.barra{padding:10px 12px 4px;display:grid;gap:9px;background:linear-gradient(#0b1c2c,#071018)}
+.cp-btn{position:absolute;z-index:3;right:112px;top:50%;transform:translateY(-50%);background:#d9232e;color:#fff;text-decoration:none;font-weight:900;font-size:14px;padding:9px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}.metro-btn{right:186px!important;padding:9px 11px!important;font-size:14px!important;white-space:nowrap}.atrasos{padding:9px 11px!important;font-size:14px!important;white-space:nowrap}.barra{padding:10px 12px 4px;display:grid;gap:9px;background:linear-gradient(#0b1c2c,#071018)}
 .pesquisa{display:flex;gap:8px}.pesquisa input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1px solid #29465e;background:#0e2233;color:#fff;font-size:16px}
 .pesquisa button,.chip{border:1px solid #29465e;background:#10283c;color:#e5eef7;border-radius:999px;padding:10px 13px;font-weight:750;white-space:nowrap}
 .filtros{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.filtros::-webkit-scrollbar{display:none}
@@ -42,7 +42,7 @@ a{color:#7dd3fc}button{font:inherit;cursor:pointer}
 footer{padding:22px 16px 34px;text-align:center;color:#8fa6ba;font-size:13px;line-height:1.6;border-top:1px solid #173650}
 @media(max-width:560px){.topo{height:auto}.marca strong{font-size:30px}.marca span{display:none}.atrasos{padding:10px 12px}#mapa{height:calc(100dvh - 240px);min-height:400px}}
 </style></head><body>
-<header class="topo"><img src="transit-banner.jpg" onerror="this.onerror=null;this.src='73607_1_hyoi.jpg'" alt="devlabio Transit"><div class="marca"><small>devlabio</small><strong>Transit</strong><span>Autocarros e elétricos ao vivo · Lisboa</span></div><a class="atrasos" style="right:116px;background:#0f6cbd;color:#fff" href="metro/">🚇 Metro</a><a class="atrasos" href="atrasos/">⏱ Atrasos</a></header>
+<header class="topo"><img src="transit-banner.jpg" onerror="this.onerror=null;this.src='73607_1_hyoi.jpg'" alt="devlabio Transit"><div class="marca"><small>devlabio</small><strong>Transit</strong><span>Autocarros e elétricos ao vivo · Lisboa</span></div><a class="atrasos" style="right:116px;background:#0f6cbd;color:#fff" href="metro/">🚇 Metro</a><a class="cp-btn" href="cp/" aria-label="Abrir comboios CP estimados">🚆 CP</a><a class="atrasos" href="atrasos/">⏱ Atrasos</a></header>
 <div class="barra">
 <div class="pesquisa"><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Pesquisar linha ou paragem…" aria-label="Pesquisar linha ou paragem"><button id="perto" type="button">◎ Perto de si</button></div>
 <div id="resultados" aria-live="polite"></div>

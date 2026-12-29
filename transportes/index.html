@@ -49,7 +49,7 @@ html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-syste
 <button class="btn" id="localizar">◎ Localizar-me</button>
 <button class="btn" id="infoBtn" aria-expanded="false">ℹ Fontes, horários e bilhetes</button>
 </div>
-<div class="estado" id="estado">A carregar posições ao vivo…</div><div class="nota" id="nota" role="status"></div>
+<div id="faixaAviso" class="faixa-aviso" role="region" aria-label="Atrasos e greves"><span data-faixa-metro-oficial>⚠ Atrasos e greves — Loures: sem aviso oficial para hoje/amanhã.</span></div><div class="estado" id="estado">A carregar posições ao vivo…</div><div class="nota" id="nota" role="status"></div>
 <div id="resultados" aria-live="polite"></div>
 <section id="painel">
 <h2>Fontes ao vivo e última atualização</h2><div id="fontesEstado">Ainda sem dados.</div>
@@ -69,7 +69,7 @@ html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-syste
 <h2>Acessibilidade</h2><ul><li>Informação de acessibilidade (estações, veículos, mobilidade reduzida) nos sites oficiais da Carris, Metro, CP e Carris Metropolitana acima. Sem dados de acessibilidade em tempo real nesta página.</li></ul>
 <h2>Aeroporto de Lisboa</h2><ul><li><a href="https://www.lisbonairport.pt/" target="_blank" rel="noopener">Aeroporto de Lisboa (ANA)</a> — voos, acessos e transportes públicos (Metro, Carris e táxis). Sem dados de voos nesta página.</li></ul>
 </section>
-<div id="faixaAviso" class="faixa-aviso" role="region" aria-label="Atrasos e greves"><span data-faixa-metro-oficial>⚠ Atrasos e greves — Loures: sem aviso oficial para hoje/amanhã.</span></div><div id="mapaWrap"><div id="mapa" aria-label="Mapa de transportes da área de Lisboa"></div><section id="caixa" aria-live="polite"><div class="cabeca"><span class="linha" id="cLinha">—</span><span class="destino" id="cDestino"></span></div><div class="detalhes"><span id="cProxima"></span><span id="cVelocidade"></span></div><div class="rota" id="cRota"></div><div class="acoes"><button class="btn" id="seguirBtn">⏸ Parar</button></div><button id="fechar" aria-label="Fechar veículo selecionado">×</button><div id="paragemInfo"></div></section></div>
+<div id="mapaWrap"><div id="mapa" aria-label="Mapa de transportes da área de Lisboa"></div><section id="caixa" aria-live="polite"><div class="cabeca"><span class="linha" id="cLinha">—</span><span class="destino" id="cDestino"></span></div><div class="detalhes"><span id="cProxima"></span><span id="cVelocidade"></span></div><div class="rota" id="cRota"></div><div class="acoes"><button class="btn" id="seguirBtn">⏸ Parar</button></div><button id="fechar" aria-label="Fechar veículo selecionado">×</button><div id="paragemInfo"></div></section></div>
 <main class="tecnico" id="fallback" hidden><h1>🚍 Transit — mensagem técnica</h1><p>O mapa não carregou. Verifique a ligação à internet e recarregue a página.</p></main>
 <div class="pe">Posições ao vivo: Carris (GTFS-RT) e Carris Metropolitana (API oficial). Linha azul e paragens: padrão oficial da Metropolitana quando disponível (forma oficial da estrada na Metropolitana; geometria das relações de rota do OpenStreetMap na Carris e nos elétricos da estrada). Carris/Elétricos: a fonte ao vivo não inclui traçado nem destino — sem dados nesses campos, sem linha inventada. CP, Metro e Barcos: sem dados ao vivo.</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script> <script src="rota-forma.js?v=20261228b"></script>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Barcos Transtejo/Soflusa 3D — Transit (devlabio)</title>
+<meta name="description" content="Barcos do Tejo estimados por horário típico. Posição estimada, não é GPS.">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1e3a;color:#10233f}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{background:#0b1e3a;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
+header a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);padding:8px 11px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}
+h1{font-size:19px;margin:0;line-height:1.15}header small{display:block;font-weight:400;opacity:.85;font-size:12px;margin-top:2px}
+.aviso{background:#fff3cd;color:#664d03;text-align:center;font-weight:800;font-size:13px;padding:7px 8px}
+#mapa{flex:1;min-height:0;position:relative}
+#contadores{position:absolute;z-index:5;top:8px;left:8px;right:56px;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#contadores::-webkit-scrollbar{display:none}
+.chip{background:rgba(255,255,255,.94);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.acoes{position:absolute;z-index:5;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.acoes button,.acoes a{border:0;background:#fff;color:#0b1e3a;border-radius:999px;padding:10px 13px;font-weight:800;font-size:13px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.3);text-align:center}
+.barco{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#fff;border:3px solid #0b6fa4;box-shadow:0 3px 9px rgba(0,0,0,.4);cursor:pointer}
+.terminal{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:#0b1e3a;color:#fff;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.4);cursor:pointer}
+.eu{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#cartao{background:#fff;border-radius:20px 20px 0 0;padding:13px 15px 10px;box-shadow:0 -4px 18px rgba(0,0,0,.18);max-height:38dvh;overflow:auto}
+#cartao h2{margin:0 0 5px;font-size:18px}#cartao p{margin:4px 0;font-size:14px;line-height:1.4}
+#cartao button{background:#0b6fa4;color:#fff;border:0;border-radius:999px;padding:9px 14px;font-weight:800;margin-top:7px}
+.partidas{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.partidas span{background:#e8f2f9;border-radius:999px;padding:6px 9px;font-size:13px;font-weight:700}
+footer{background:#fff;text-align:center;font-size:12px;color:#52657d;padding:0 8px 9px}
+.maplibregl-ctrl-attrib{font-size:10px}
+</style></head><body>
+<header><a href="../">← Transit</a><h1>⛴️ Barcos do Tejo<small>Transtejo / Soflusa · estimativa por horário típico</small></h1></header>
+<div class="aviso">⚠ Posição estimada — não é GPS</div>
+<div id="mapa"><div id="contadores"></div><div class="acoes"><button id="perto" type="button">◎ Perto de mim</button><a href="https://ttsl.pt/" target="_blank" rel="noopener">Horários oficiais ↗</a></div></div>
+<section id="cartao" aria-live="polite"></section>
+<footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+'use strict';
+const T={
+ sodre:{n:'Cais do Sodré',c:[-9.1445,38.7058]},cacilhas:{n:'Cacilhas',c:[-9.1486,38.6878]},
+ seixal:{n:'Seixal',c:[-9.1055,38.6405]},montijo:{n:'Montijo',c:[-8.9765,38.7045]},
+ terreiro:{n:'Terreiro do Paço',c:[-9.1339,38.7075]},barreiro:{n:'Barreiro',c:[-9.0735,38.6535]},
+ belem:{n:'Belém',c:[-9.2055,38.6935]},trafaria:{n:'Trafaria',c:[-9.2305,38.6745]},
+ brandao:{n:'Porto Brandão',c:[-9.2035,38.6785]}};
+const R=[
+ {id:'cac',n:'Cais do Sodré–Cacilhas',cor:'#0b6fa4',a:'sodre',b:'cacilhas',via:[[-9.146,38.698],[-9.1475,38.692]],dur:12,ini:330,fim:1500,fp:10,fo:15},
+ {id:'sei',n:'Cais do Sodré–Seixal',cor:'#7b2d8b',a:'sodre',b:'seixal',via:[[-9.135,38.695],[-9.115,38.67],[-9.108,38.652]],dur:22,ini:360,fim:1380,fp:20,fo:30},
+ {id:'mon',n:'Cais do Sodré–Montijo',cor:'#c0392b',a:'sodre',b:'montijo',via:[[-9.12,38.70],[-9.07,38.695],[-9.02,38.70]],dur:28,ini:360,fim:1380,fp:20,fo:30},
+ {id:'bar',n:'Terreiro do Paço–Barreiro',cor:'#1e8449',a:'terreiro',b:'barreiro',via:[[-9.115,38.695],[-9.09,38.67]],dur:20,ini:360,fim:1440,fp:15,fo:30},
+ {id:'bel',n:'Belém–Trafaria–Porto Brandão',cor:'#d4820a',a:'belem',b:'trafaria',via:[[-9.212,38.686],[-9.222,38.679]],dur:14,ini:360,fim:1320,fp:30,fo:45}];
+const $=s=>document.querySelector(s),cartao=$('#cartao');
+let seguir=null,selecionado=null,marcadores=new Map(),eu=null;
+function agoraMin(){const d=new Date();let m=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;if(m<240)m+=1440;return m}
+function freq(r,m){const h=(m%1440)/60;if(h>=22||h<6)return r.fo+15;if((h>=7&&h<9.5)||(h>=17&&h<19.5))return r.fp;return r.fo}
+function partidas(r){const out=[];let t=r.ini;while(t<=r.fim){out.push(t);t+=freq(r,t)}return out}
+function proximas(r){const m=agoraMin();return partidas(r).filter(t=>t>=m-0.01).slice(0,3)}
+function hora(m){m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function dist(a,b){const Rr=6371,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[1]*Math.PI/180)*Math.cos(b[1]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*Rr*Math.asin(Math.sqrt(x))}
+function caminho(r,dir){const p=[T[r.a].c,...r.via,T[r.b].c];return dir?p.reverse():p}
+function pontoEm(pts,f){let tot=0;const seg=[];for(let i=1;i<pts.length;i++){const d=dist(pts[i-1],pts[i]);seg.push(d);tot+=d}let alvo=f*tot;for(let i=0;i<seg.length;i++){if(alvo<=seg[i]||i===seg.length-1){const k=seg[i]?alvo/seg[i]:0;return{pos:[pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k],restante:tot*(1-f),total:tot}}alvo-=seg[i]}}
+function barcosAgora(){const m=agoraMin(),out=[];for(const r of R)for(const dir of[0,1])for(const dep of partidas(r))if(dep<=m&&m<dep+r.dur){const f=(m-dep)/r.dur,pts=caminho(r,dir),p=pontoEm(pts,f);out.push({chave:r.id+'-'+dir+'-'+dep,r,dir,dep,f,pos:p.pos,restante:p.restante,de:dir?r.b:r.a,para:dir?r.a:r.b,chega:dep+r.dur})}return out}
+const mapa=new maplibregl.Map({container:'mapa',style:'https://tiles.openfreemap.org/styles/liberty',center:[-9.13,38.662],zoom:11.2,pitch:50,bearing:-8,attributionControl:{compact:true}});
+mapa.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+function cartaoPadrao(total){cartao.innerHTML='<h2>⛴️ '+(total?total+' barco(s) estimado(s) a navegar':'Sem serviço estimado agora')+'</h2><p>'+(total?'Toque num barco ou num terminal ⚓ para ver detalhes e próximas partidas estimadas.':'Fora do horário típico modelado. Consulte os horários oficiais da Transtejo/Soflusa.')+'</p><p>Estimativa por frequência típica por período do dia — sem GPS, sem atrasos nem supressões inventados.</p>'}
+function mostrarTerminal(id){seguir=null;selecionado=null;let h='<h2>⚓ '+T[id].n+'</h2>';let algum=false;for(const r of R){let destino=null;if(r.a===id)destino=r.b;else if(r.b===id)destino=r.a;else continue;const px=proximas(r);h+='<p><b>'+r.n+'</b> → '+T[destino].n+'</p>';if(px.length){algum=true;h+='<div class="partidas">'+px.map(t=>'<span>'+hora(t)+' · em '+Math.max(0,Math.round(t-agoraMin()))+' min (est.)</span>').join('')+'</div>'}else h+='<p>Sem partidas estimadas restantes hoje.</p>'}if(id==='brandao')h+='<p>Paragem intermédia da ligação de Belém (modelo simplificado: partidas estimadas a partir dos terminais).</p>';cartao.innerHTML=h}
+function mostrarBarco(b){selecionado=b.chave;const seguindo=seguir===b.chave;cartao.innerHTML='<h2>⛴️ '+b.r.n+'</h2><p>Destino: <b>'+T[b.para].n+'</b> · próximo terminal: <b>'+T[b.para].n+'</b></p><p>Distância aproximada restante: <b>'+b.restante.toFixed(1).replace('.',',')+' km</b> · chegada estimada: <b>'+hora(b.chega)+'</b></p><p>⚠ Posição estimada por horário típico — não é GPS.</p><button id="seguir" type="button">'+(seguindo?'Parar de seguir':'Seguir barco')+'</button>';$('#seguir').onclick=()=>{seguir=seguindo?null:b.chave;atualizar()}}
+function atualizar(){const lista=barcosAgora(),vistos=new Set();const cont={};for(const b of lista){vistos.add(b.chave);cont[b.r.id]=(cont[b.r.id]||0)+1;let mk=marcadores.get(b.chave);if(!mk){const el=document.createElement('div');el.className='barco';el.textContent='⛴️';el.style.borderColor=b.r.cor;el.title=b.r.n;mk=new maplibregl.Marker({element:el}).setLngLat(b.pos).addTo(mapa);el.addEventListener('click',ev=>{ev.stopPropagation();const atual=barcosAgora().find(x=>x.chave===b.chave);if(atual)mostrarBarco(atual)});marcadores.set(b.chave,mk)}else mk.setLngLat(b.pos);if(seguir===b.chave)mapa.easeTo({center:b.pos,duration:900});if(selecionado===b.chave&&document.activeElement.id!=='seguir')mostrarBarco(b)}
+ for(const[chave,mk]of marcadores)if(!vistos.has(chave)){mk.remove();marcadores.delete(chave);if(seguir===chave)seguir=null;if(selecionado===chave){selecionado=null;cartaoPadrao(lista.length)}}
+ $('#contadores').innerHTML=R.map(r=>'<span class="chip" style="border-left:6px solid '+r.cor+'">'+r.n.split('–').pop()+': '+(cont[r.id]||0)+' ⛴️</span>').join('');
+ if(!selecionado&&!cartao.dataset.fixo)cartaoPadrao(lista.length)}
+mapa.on('load',()=>{for(const r of R){mapa.addSource('linha-'+r.id,{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:caminho(r,0)}}});mapa.addLayer({id:'linha-'+r.id,type:'line',source:'linha-'+r.id,paint:{'line-color':r.cor,'line-width':4,'line-opacity':.85,'line-dasharray':[2,1.2]}})}
+ for(const[id,t]of Object.entries(T)){const el=document.createElement('div');el.className='terminal';el.textContent='⚓';el.title=t.n;el.addEventListener('click',ev=>{ev.stopPropagation();cartao.dataset.fixo='1';mostrarTerminal(id)});new maplibregl.Marker({element:el}).setLngLat(t.c).addTo(mapa)}
+ atualizar();setInterval(atualizar,1000)});
+cartaoPadrao(barcosAgora().length);
+$('#perto').onclick=()=>{if(!navigator.geolocation){cartao.innerHTML='<h2>◎ Perto de mim</h2><p>Este telemóvel não disponibilizou localização.</p>';return}navigator.geolocation.getCurrentPosition(p=>{const pos=[p.coords.longitude,p.coords.latitude];if(eu)eu.setLngLat(pos);else{const el=document.createElement('div');el.className='eu';eu=new maplibregl.Marker({element:el}).setLngLat(pos).addTo(mapa)}mapa.flyTo({center:pos,zoom:13,pitch:55});let perto=null;for(const[id,t]of Object.entries(T)){const d=dist(pos,t.c);if(!perto||d<perto.d)perto={id,d}}cartao.dataset.fixo='1';cartao.innerHTML='<h2>◎ Perto de mim</h2><p>Terminal mais próximo: <b>'+T[perto.id].n+'</b>, a cerca de '+perto.d.toFixed(1).replace('.',',')+' km.</p>';mostrarTerminal(perto.id);cartao.insertAdjacentHTML('afterbegin','<p>◎ Terminal mais próximo: <b>'+T[perto.id].n+'</b> ('+perto.d.toFixed(1).replace('.',',')+' km)</p>')},()=>{cartao.innerHTML='<h2>◎ Perto de mim</h2><p>Localização não autorizada ou indisponível. Nada foi guardado.</p>'},{enableHighAccuracy:true,timeout:10000})};
+</script></body></html>

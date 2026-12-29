@@ -325,3 +325,4 @@ setInterval(mostrarEstado,1000);
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a4a"><script src="transit-app.js?v=20261228-1455-mapa-limpo" defer></script><script defer src="transit-abas.js?v=2"></script>
 <script defer src="favoritos-lugares.js?v=20261229-0558"></script>
+<script>/* mapa-posicao-20261229: mapa logo abaixo dos botoes, alto, modulos abaixo */(function(){function por(){var w=document.getElementById('mapaWrap'),b=document.querySelector('.barra');if(!w||!b||!b.parentNode)return;var m=document.getElementById('mapa');if(m){m.style.height='calc(100dvh - 252px)';m.style.minHeight='430px';}if(b.nextElementSibling!==w){b.parentNode.insertBefore(w,b.nextSibling);setTimeout(function(){window.dispatchEvent(new Event('resize'));},60);}}por();new MutationObserver(por).observe(document.body,{childList:true,subtree:true});setTimeout(por,350);setTimeout(por,1100);setTimeout(por,3200);})();</script>

@@ -5,7 +5,7 @@
 <style>
 html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .banner{display:block;width:100%;height:auto;max-height:210px;object-fit:contain;background:#000}
-.barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#111}
+.cp-btn{position:absolute;z-index:3;right:12px;top:50%;transform:translateY(-50%);background:#d9232e;color:#fff;text-decoration:none;font-weight:900;font-size:13px;padding:7px 9px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}.metro-btn{right:102px!important;padding:7px 9px!important;font-size:13px!important;white-space:nowrap}.barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:#111}
 .chip,.btn{background:#222;color:#fff;border:1px solid #555;border-radius:999px;padding:7px 12px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .chip[aria-pressed="false"]{opacity:.45}
@@ -43,7 +43,7 @@ html,body{margin:0;background:#000;color:#fff;font-family:system-ui,-apple-syste
 <button class="chip sem" data-sem="CP">CP · sem dados</button>
 <button class="chip sem" data-sem="Metro">Metro · sem dados</button>
 <button class="chip sem" data-sem="Barcos">Barcos · sem dados</button>
-<a class="btn" style="background:#0f6cbd;color:#fff;font-weight:700;text-decoration:none" href="metro/">🚇 Metro</a><a class="btn atrasos" href="atrasos/">⏱ Atrasos</a>
+<a class="btn" style="background:#0f6cbd;color:#fff;font-weight:700;text-decoration:none" href="metro/">🚇 Metro</a><a class="cp-btn" href="cp/" aria-label="Abrir comboios CP estimados">🚆 CP</a><a class="btn atrasos" href="atrasos/">⏱ Atrasos</a>
 <form class="pesquisa" id="formPesquisa"><input id="q" type="search" placeholder="Pesquisar linha ou veículo (ex.: 728, 1002)" aria-label="Pesquisar linha ou veículo"><button class="btn" type="submit">Pesquisar</button><button class="btn" type="button" id="limpar">Limpar</button></form>
 <button class="btn" id="atualizar">↻ Atualizar agora</button>
 <button class="btn" id="localizar">◎ Localizar-me</button>

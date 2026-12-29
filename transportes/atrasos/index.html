@@ -23,10 +23,10 @@ a{color:#7cc4ff}footer{color:#9fb0c0;text-align:center;padding:18px 0 4px;font-s
 </style>
 </head>
 <body><main>
-<img src="media-generation-transform-the-first-image-logo-0-59f6765a-f972-4fd2-846e-d68fce3679cc.webp" alt="Atrasos e Greves — Transportes de Lisboa" style="width:100%;max-height:180px;object-fit:cover;border-radius:14px;display:block;margin:0 0 12px"><h1 style="position:absolute;left:-9999px">Atrasos e Greves — Transportes de Lisboa</h1>
+<img src="media-generation-transform-the-first-image-logo-0-59f6765a-f972-4fd2-846e-d68fce3679cc.webp" alt="Atrasos e Greves — Transportes de Lisboa" style="width:100%;max-height:180px;object-fit:cover;background:#0b0f14;color:transparent;border-radius:14px;display:block;margin:0 0 12px"><h1 style="position:absolute;left:-9999px">Atrasos e Greves — Transportes de Lisboa</h1>
 <h1 style="position:absolute;left:-9999px">Atrasos e Greves — Transportes de Lisboa</h1><p class="sub">Atrasos, avarias e greves dos transportes de Lisboa, com dados oficiais.</p>
 <div class="card" id="estado">A carregar dados…</div><div class="card" id="contador" style="padding:10px 14px">🚌 — a circular</div>
-<button id="instalar" type="button" style="display:none;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;margin:4px 0 8px">📲 Instalar Atrasos e Greves</button><details class="card" id="greves"><summary style="cursor:pointer;font-size:19px;font-weight:700;list-style:none">⚠️ Briefing de greves <span id="greves-seta">▼</span></summary><div id="greves-conteudo" class="small">A carregar greves…</div></details><div class="grid" id="resumo"></div><div class="card" id="pior" style="display:none;align-items:center;gap:16px"></div>
+<button id="instalar" type="button" style="display:none;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;margin:4px 0 8px">📲 Instalar Atrasos e Greves</button><details class="card" id="greves"><summary style="cursor:pointer;font-size:19px;font-weight:700;list-style:none">⚠️ Briefing de transportes — greves <span id="greves-seta">▼</span></summary><div id="greves-conteudo" class="small">A carregar greves…</div></details><div class="grid" id="resumo"></div><div class="card" id="pior" style="display:none;align-items:center;gap:16px"></div>
 <div class="zonas" id="empresas" aria-label="Filtrar por empresa"></div><div class="zonas" id="zonas" aria-label="Filtrar por zona do destino"></div>
 <p class="small" style="margin:6px 0 0">Zona classificada pelo destino oficial; destino sem correspondência conhecida fica em Outras.</p><div class="card" style="padding:11px"><label class="lab" for="pesquisa">Pesquisar linha</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><input id="pesquisa" type="search" inputmode="search" placeholder="Ex.: 2750" style="flex:1;min-width:140px;background:#0b0f14;color:#e8eef4;border:1px solid #2b3b4d;border-radius:10px;padding:10px 12px;font-size:16px"><div class="zonas" id="periodos" style="margin:0" aria-label="Período"></div></div><p class="small" id="periodo-nota" style="margin:8px 0 0"></p></div>
 <div class="card"><h2 style="margin:0 0 8px;font-size:19px" id="ranking-titulo">Ranking hoje — maior Médio</h2><div id="ranking">—</div></div>
@@ -76,6 +76,6 @@ desenhar();
 
 <style>details.card>summary{font-size:19px!important;font-weight:800!important;list-style:none}details.card>summary::-webkit-details-marker{display:none}details.card>summary::marker{content:''}</style></style>
 
-<script>setInterval(function(){var s=document.querySelector('#briefing-lixo summary');if(s)s.textContent='🗑️ Briefing de lixo — greves ▼'},400);</script></script>
+<script>setInterval(function(){var s=document.querySelector('#briefing-lixo-inexistente summary');if(s)s.textContent='🗑️ Briefing de lixo — greves ▼'},400);</script></script>
 
-<script>setInterval(function(){var s=document.querySelector('#briefing-lixo summary');if(s)s.textContent='⚠️ Briefing de lixo — greves ▼'},400);</script></script>
+<script>setInterval(function(){var s=document.querySelector('#briefing-lixo-inexistente summary');if(s)s.textContent='⚠️ Briefing de lixo — greves ▼'},400);</script></script>

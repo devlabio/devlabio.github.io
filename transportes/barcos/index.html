@@ -12,7 +12,7 @@ header a{color:#fff;text-decoration:none;background:rgba(255,255,255,.14);paddin
 h1{font-size:19px;margin:0;line-height:1.15}header small{display:block;font-weight:400;opacity:.85;font-size:12px;margin-top:2px}
 .aviso{background:#fff3cd;color:#664d03;text-align:center;font-weight:800;font-size:13px;padding:7px 8px}
 #mapa{flex:1;min-height:0;position:relative}
-#contadores{position:absolute;z-index:5;top:8px;left:8px;right:8px;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+#contadores{position:absolute;z-index:5;top:8px;left:8px;right:56px;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 #contadores::-webkit-scrollbar{display:none}
 .chip{background:rgba(255,255,255,.94);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .acoes{position:absolute;z-index:5;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px}
@@ -58,7 +58,7 @@ function dist(a,b){const Rr=6371,dLa=(b[1]-a[1])*Math.PI/180,dLo=(b[0]-a[0])*Mat
 function caminho(r,dir){const p=[T[r.a].c,...r.via,T[r.b].c];return dir?p.reverse():p}
 function pontoEm(pts,f){let tot=0;const seg=[];for(let i=1;i<pts.length;i++){const d=dist(pts[i-1],pts[i]);seg.push(d);tot+=d}let alvo=f*tot;for(let i=0;i<seg.length;i++){if(alvo<=seg[i]||i===seg.length-1){const k=seg[i]?alvo/seg[i]:0;return{pos:[pts[i][0]+(pts[i+1][0]-pts[i][0])*k,pts[i][1]+(pts[i+1][1]-pts[i][1])*k],restante:tot*(1-f),total:tot}}alvo-=seg[i]}}
 function barcosAgora(){const m=agoraMin(),out=[];for(const r of R)for(const dir of[0,1])for(const dep of partidas(r))if(dep<=m&&m<dep+r.dur){const f=(m-dep)/r.dur,pts=caminho(r,dir),p=pontoEm(pts,f);out.push({chave:r.id+'-'+dir+'-'+dep,r,dir,dep,f,pos:p.pos,restante:p.restante,de:dir?r.b:r.a,para:dir?r.a:r.b,chega:dep+r.dur})}return out}
-const mapa=new maplibregl.Map({container:'mapa',style:'https://tiles.openfreemap.org/styles/liberty',center:[-9.135,38.685],zoom:11,pitch:55,bearing:-8,attributionControl:{compact:true}});
+const mapa=new maplibregl.Map({container:'mapa',style:'https://tiles.openfreemap.org/styles/liberty',center:[-9.13,38.662],zoom:11.2,pitch:50,bearing:-8,attributionControl:{compact:true}});
 mapa.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
 function cartaoPadrao(total){cartao.innerHTML='<h2>⛴️ '+(total?total+' barco(s) estimado(s) a navegar':'Sem serviço estimado agora')+'</h2><p>'+(total?'Toque num barco ou num terminal ⚓ para ver detalhes e próximas partidas estimadas.':'Fora do horário típico modelado. Consulte os horários oficiais da Transtejo/Soflusa.')+'</p><p>Estimativa por frequência típica por período do dia — sem GPS, sem atrasos nem supressões inventados.</p>'}
 function mostrarTerminal(id){seguir=null;selecionado=null;let h='<h2>⚓ '+T[id].n+'</h2>';let algum=false;for(const r of R){let destino=null;if(r.a===id)destino=r.b;else if(r.b===id)destino=r.a;else continue;const px=proximas(r);h+='<p><b>'+r.n+'</b> → '+T[destino].n+'</p>';if(px.length){algum=true;h+='<div class="partidas">'+px.map(t=>'<span>'+hora(t)+' · em '+Math.max(0,Math.round(t-agoraMin()))+' min (est.)</span>').join('')+'</div>'}else h+='<p>Sem partidas estimadas restantes hoje.</p>'}if(id==='brandao')h+='<p>Paragem intermédia da ligação de Belém (modelo simplificado: partidas estimadas a partir dos terminais).</p>';cartao.innerHTML=h}

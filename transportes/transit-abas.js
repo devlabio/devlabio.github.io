@@ -1,10 +1,10 @@
-/* Transit fase 1: abas abaixo do mapa. Reorganiza os modulos existentes movendo os nos do DOM (sem os recriar), por isso botoes, formularios e listeners continuam a funcionar. Nao toca no banner, no mapa, na caixa do veiculo (#linha), no GPS nem nas linhas azuis. */
+/* Transit fase 1: abas abaixo do mapa. Reorganiza os modulos existentes movendo os nos do DOM (sem os recriar), por isso botoes, formularios e listeners continuam a funcionar. Nao toca no banner, no mapa, na caixa do veiculo (#caixa), no GPS nem nas linhas azuis. */
 (function () {
   'use strict';
   if (window.__transitAbasFase1) return;
   window.__transitAbasFase1 = true;
   var ABAS = [['perto','Perto de si'],['partidas','Partidas'],['planear','Planear'],['avisos','Avisos']];
-  var PROTEGIDOS = ['mapa','linha','detalhe','veiculo','estado','lista','banner','filtros','legenda','rodape','gps','transit-abas'];
+  var PROTEGIDOS = ['mapa','mapaWrap','caixa','detalhes','info','tecnico','linha','detalhe','veiculo','estado','lista','banner','filtros','legenda','rodape','gps','transit-abas'];
   function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   function destino(titulo){
     var t = norm(titulo);
@@ -18,13 +18,14 @@
   function protegido(el){
     if (!el || el.nodeType !== 1) return true;
     if (PROTEGIDOS.indexOf(el.id) >= 0) return true;
-    if (el.closest('#mapa,.leaflet-container,header,nav,#banner,#linha,#transit-abas')) return true;
-    if (el.querySelector && el.querySelector('#mapa,#linha')) return true;
+    if (el.closest('#mapa,.leaflet-container,header,nav,#banner,#caixa,#info,#linha,#transit-abas')) return true;
+    if (el.querySelector && el.querySelector('#mapa,#caixa')) return true;
     return false;
   }
   function iniciar(){
     var mapa = document.getElementById('mapa');
     if (!mapa || document.getElementById('transit-abas')) return;
+    var ancora = document.getElementById('mapaWrap') || mapa;
     var estilo = document.createElement('style');
     estilo.id = 'transit-abas-estilo';
     estilo.textContent =
@@ -91,6 +92,7 @@
         var candidatos = document.querySelectorAll('section,article,.cartao');
         Array.prototype.forEach.call(candidatos, function(el){
           if (el.dataset.transitAba || protegido(el)) return;
+          if (!(mapa.compareDocumentPosition(el) & 4)) return;
           var titulo = el.querySelector('h1,h2,h3,h4');
           if (!titulo) return;
           var dest = destino(titulo.textContent);
@@ -105,7 +107,7 @@
         });
       } finally { recolhendo = false; }
     }
-    mapa.parentNode.insertBefore(raiz, mapa.nextSibling);
+    ancora.parentNode.insertBefore(raiz, ancora.nextSibling);
     var inicial = 'perto';
     var m = /#aba=(perto|partidas|planear|avisos)/.exec(location.hash || '');
     if (m) inicial = m[1];

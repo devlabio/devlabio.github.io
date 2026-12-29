@@ -321,7 +321,7 @@ carregar();
 setInterval(function(){if(!document.hidden)carregar();},5000);/* quase ao vivo: fonte a cada 5s */
 setInterval(mostrarEstado,1000);
 })();
-</script></body></html>
+</script><style>#mapaWrap{position:relative!important}#veiculoCaixa,#caixa{position:absolute!important;left:10px!important;right:10px!important;bottom:28px!important;z-index:1000!important;max-height:55%!important;overflow:auto!important}</style><script>(function(){function fix(){var m=document.getElementById('mapa');if(!m)return;var w=document.getElementById('mapaWrap');if(!w){w=document.createElement('div');w.id='mapaWrap';m.parentNode.insertBefore(w,m);w.appendChild(m);}else if(m.parentNode!==w){w.appendChild(m);}['veiculoCaixa','caixa'].forEach(function(id){var c=document.getElementById(id);if(c&&c.parentNode!==w)w.appendChild(c);});}fix();new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});})();</script></body></html>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b2a4a"><script src="transit-app.js?v=20261228-1455-mapa-limpo" defer></script><script defer src="transit-abas.js?v=2"></script>
 <script defer src="favoritos-lugares.js?v=20261229-0558"></script>

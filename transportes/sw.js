@@ -1,7 +1,7 @@
 /* Transit (devlabio) PWA v2 — ícone autocarro amarelo de frente */
-const VERSAO='2026.12.29-pwa32-cp';
+const VERSAO='2026.12.29-pwa33-barcos';
 const CACHE='devlabio-transit-'+VERSAO;
-const FICHEIROS=['./','./index.html','./metro/','./cp/','./manifest.webmanifest','./73607_1_hyoi.jpg','./banner.webp','./transit-banner.jpg','./transit-app.js'];
+const FICHEIROS=['./','./index.html','./metro/','./cp/','./barcos/','./manifest.webmanifest','./73607_1_hyoi.jpg','./banner.webp','./transit-banner.jpg','./transit-app.js'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(FICHEIROS)}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(chaves){return Promise.all(chaves.filter(function(k){return k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('message',function(e){if(e.data&&e.data.tipo==='VERSAO'&&e.ports[0])e.ports[0].postMessage({versao:VERSAO})});

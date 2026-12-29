@@ -25,7 +25,7 @@
   function iniciar(){
     var mapa = document.getElementById('mapa');
     if (!mapa || document.getElementById('transit-abas')) return;
-    var ancora = document.getElementById('mapaWrap') || mapa;
+    var legenda = document.querySelector('.legenda'); var ancora = (legenda && (mapa.compareDocumentPosition(legenda) & 4)) ? legenda : (document.getElementById('mapaWrap') || mapa);
     var estilo = document.createElement('style');
     estilo.id = 'transit-abas-estilo';
     estilo.textContent =
@@ -89,11 +89,11 @@
     function recolher(){
       if (recolhendo) return; recolhendo = true;
       try {
-        var candidatos = document.querySelectorAll('section,article,.cartao');
+        var candidatos = document.querySelectorAll('section,article,.cartao,.seccao');
         Array.prototype.forEach.call(candidatos, function(el){
           if (el.dataset.transitAba || protegido(el)) return;
           if (!(mapa.compareDocumentPosition(el) & 4)) return;
-          var titulo = el.querySelector('h1,h2,h3,h4');
+          var titulos = Array.prototype.filter.call(el.children, function(c){ return /^H[234]$/.test(c.tagName) && destino(c.textContent); }); if (titulos.length > 1) { var grupo = null; Array.prototype.slice.call(el.childNodes).forEach(function(no){ if (no.nodeType === 1 && /^H[234]$/.test(no.tagName) && destino(no.textContent)) { var dg = destino(no.textContent); grupo = document.createElement('section'); grupo.className = el.className || 'cartao'; grupo.dataset.transitAba = dg; paineis[dg].appendChild(grupo); } if (grupo) grupo.appendChild(no); }); el.dataset.transitAba = 'dividido'; if (!el.childNodes.length && el.parentNode) el.parentNode.removeChild(el); return; } var titulo = el.querySelector('h1,h2,h3,h4');
           if (!titulo) return;
           var dest = destino(titulo.textContent);
           if (!dest) return;
@@ -121,7 +121,7 @@
           for (var j = 0; j < nos.length; j++) {
             var n = nos[j];
             if (n.nodeType !== 1 || raiz.contains(n)) continue;
-            if (n.matches && (n.matches('section,article,.cartao') || (n.querySelector && n.querySelector('section,article,.cartao')))) { recolher(); return; }
+            if (n.matches && (n.matches('section,article,.cartao,.seccao') || (n.querySelector && n.querySelector('section,article,.cartao,.seccao')))) { recolher(); return; }
           }
         }
       });

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>devlabio Ritmos</title>
+<meta name="description" content="Escolhe o estilo, veste os bonecos com sons e cria o teu ritmo.">
+<link rel="icon" type="image/jpeg" href="/devlabio-logo2.jpg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden}
+header{text-align:center;padding:14px 10px 4px}h1{font-size:clamp(28px,7vw,46px);letter-spacing:.5px}h1 b{color:#facc15}
+header p{color:#a3a3a3;font-size:14px;margin-top:2px}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:10px}
+.styles{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+.styles button,.ctl button{background:#171717;color:#fff;border:2px solid #333;border-radius:999px;padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.styles button.on{border-color:#facc15;background:#3a2f00;color:#fde68a}
+.stage{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;background:radial-gradient(ellipse at 50% 0,#262626,#050505 70%);border:1px solid #262626;border-radius:20px;padding:16px 8px 10px}
+.char{text-align:center;cursor:pointer;border-radius:14px;padding:4px 0 2px;border:2px solid transparent;min-width:0}
+.char.sel{border-color:#facc15;background:#ffffff10}
+.char svg{width:100%;max-width:104px;height:auto;display:block;margin:auto}
+.char .nm{font-size:11px;color:#d4d4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char.muted{opacity:.35}.char .tag{font-size:10px;color:#facc15;height:13px;font-weight:800}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.playing .char.active svg{animation:bob .46s ease-in-out infinite}
+.selbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;min-height:38px;align-items:center}
+.selbar span{color:#a3a3a3;font-size:14px}.selbar button{background:#262626;color:#fff;border:1px solid #404040;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}
+.selbar button.on{background:#facc15;color:#000}
+.cat{margin:12px 0 4px;font-size:13px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.palette{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.snd{border:0;border-radius:16px;padding:11px 4px;color:#000;font-weight:800;font-size:14px;cursor:grab;touch-action:manipulation}
+.snd small{display:block;font-size:20px;line-height:1.15}.snd:active{transform:scale(.95)}.snd.picked{outline:3px solid #fff}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center;margin:16px 0 6px}
+#play{background:#facc15;color:#000;border-color:#facc15;font-size:17px;padding:11px 26px}
+.ctl label{color:#a3a3a3;font-size:14px}input[type=range]{accent-color:#facc15;width:120px}
+.hint{text-align:center;color:#737373;font-size:13px;padding:4px 10px 12px}
+footer{text-align:center;color:#737373;font-size:13px;padding:12px}footer a{color:#7dd3fc;text-decoration:none}
+@media(max-width:560px){.palette{grid-template-columns:repeat(4,1fr);gap:6px}.snd{font-size:12px;padding:9px 2px}.stage{gap:2px;padding:12px 3px 8px}.char .nm{font-size:9px}}
+</style></head><body>
+<header><h1>devlabio <b>Ritmos</b></h1><p>Escolhe o estilo, veste os bonecos com sons e cria a tua música 🎵</p></header>
+<main>
+<div class="styles" id="styles"></div>
+<div class="stage" id="stage"></div>
+<div class="selbar" id="selbar"><span>Toca num som para o pôr num boneco — ou arrasta-o.</span></div>
+<div id="palette"></div>
+<div class="ctl">
+<button id="play">▶ Tocar</button><button id="random">🎲 Aleatório</button><button id="clear">🧹 Limpar</button>
+<label>Velocidade <input type="range" id="bpm" min="70" max="150" value="105"> <b id="bpmv">105</b></label>
+</div>
+<p class="hint">Toca num boneco para o selecionar: podes removê-lo, silenciá-lo ou deixá-lo a solo. Tudo encaixa — experimenta combinações!</p>
+</main>
+<footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno · <a href="../">devlabio</a></footer>
+<script>
+const STYLES={
+ funk:{n:'Funk',bpm:105,root:110,wave:'square',hue:45,swing:.08},
+ phonk:{n:'Phonk',bpm:132,root:98,wave:'sawtooth',hue:265,swing:0},
+ lofi:{n:'Lo-fi',bpm:78,root:130.81,wave:'triangle',hue:190,swing:.14},
+ afro:{n:'Afrobeat',bpm:112,root:123.47,wave:'triangle',hue:18,swing:.05}};
+let style='funk';
+// patterns: 16 steps, numbers = scale degree / drum hit
+const CATS=[
+ {id:'ritmo',n:'🥁 Ritmo',c:'#facc15',sounds:[
+  {n:'Bumbo',i:'🥁',p:[1,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0]},
+  {n:'Caixa',i:'👏',p:[0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0]},
+  {n:'Pratos',i:'✨',p:[1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,1]},
+  {n:'Palmas',i:'🙌',p:[0,0,1,0,0,0,1,0,0,0,1,0,0,1,0,0]}]},
+ {id:'baixo',n:'🎸 Baixo',c:'#4ade80',sounds:[
+  {n:'Grave',i:'🎸',p:[1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0]},
+  {n:'Saltitante',i:'🐸',p:[1,0,3,0,1,0,3,0,1,0,3,0,4,0,3,0]},
+  {n:'Redondo',i:'🫧',p:[1,0,0,0,0,0,2,0,0,0,3,0,0,0,2,0]},
+  {n:'Apressado',i:'⚡',p:[1,1,0,1,0,1,1,0,1,1,0,1,3,0,2,0]}]},
+ {id:'melodia',n:'🎹 Melodia',c:'#38bdf8',sounds:[
+  {n:'Sol',i:'☀️',p:[5,0,0,3,0,0,4,0,0,3,0,0,2,0,0,0]},
+  {n:'Lua',i:'🌙',p:[0,0,4,0,0,5,0,0,0,0,4,0,3,0,0,0]},
+  {n:'Estrelas',i:'⭐',p:[6,0,5,0,4,0,5,0,6,0,5,0,8,0,6,0]},
+  {n:'Rio',i:'🌊',p:[3,0,4,5,0,4,3,0,2,0,3,4,0,0,0,0]}]},
+ {id:'voz',n:'🎤 Voz',c:'#f472b6',sounds:[
+  {n:'La-la',i:'🎤',p:[5,0,5,0,4,0,3,0,5,0,5,0,4,0,0,0]},
+  {n:'Oh-oh',i:'😮',p:[0,0,3,0,0,0,4,0,0,0,3,0,0,0,2,0]},
+  {n:'Coro',i:'👥',p:[3,0,0,0,4,0,0,0,5,0,0,0,4,0,0,0]},
+  {n:'Assobio',i:'🎶',p:[8,0,0,6,0,0,5,0,6,0,0,0,0,0,0,0]}]},
+ {id:'efeito',n:'🪄 Efeito',c:'#c084fc',sounds:[
+  {n:'Sino',i:'🔔',p:[0,0,0,0,8,0,0,0,0,0,0,0,6,0,0,0]},
+  {n:'Eco',i:'🌀',p:[6,0,0,6,0,0,6,0,5,0,0,5,0,0,0,0]},
+  {n:'Robô',i:'🤖',p:[1,0,1,1,0,1,0,0,1,0,1,1,0,1,0,0]},
+  {n:'Magia',i:'🪄',p:[0,0,5,0,6,0,8,0,0,0,6,0,5,0,0,0]}]}];
+const SCALE=[0,2,4,7,9,12,14,16,19];
+let chars=Array.from({length:7},()=>({snd:null,muted:false,solo:false}));
+let sel=-1,picked=null,playing=false,step=0,nextT=0,timer=null,AC=null,master;
+const $=id=>document.getElementById(id);
+function sndById(id){for(const c of CATS)for(const s of c.sounds)if(c.id+':'+s.n===id)return{...s,cat:c};return null}
+function charSVG(ch,i){
+ const s=ch.snd?sndById(ch.snd):null;
+ const col=s?s.cat.c:'#525252', dark=s?'#1c1917':'#404040';
+ const acc=!s?'':s.cat.id==='ritmo'?`<rect x="22" y="6" width="56" height="14" rx="7" fill="${col}"/><rect x="36" y="-2" width="28" height="14" rx="6" fill="${col}"/>`
+  :s.cat.id==='baixo'?`<circle cx="50" cy="10" r="12" fill="${col}"/>`
+  :s.cat.id==='melodia'?`<path d="M28 20 L50 2 L72 20 Z" fill="${col}"/>`
+  :s.cat.id==='voz'?`<rect x="70" y="34" width="7" height="26" rx="3" fill="#e5e5e5" transform="rotate(-18 73 47)"/><circle cx="79" cy="32" r="9" fill="${col}"/>`
+  :`<path d="M50 0 l4 9 10 1 -7 7 2 10 -9-5 -9 5 2-10 -7-7 10-1Z" fill="${col}"/>`;
+ const mouth=s?`<ellipse cx="50" cy="52" rx="8" ry="10" fill="#7f1d1d"/>`:`<path d="M42 54 q8 5 16 0" stroke="#d4d4d4" fill="none" stroke-width="3" stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 100 118" aria-hidden="true">${acc}
+ <circle cx="50" cy="42" r="27" fill="${s?'#fde68a':'#a3a3a3'}"/>
+ <circle cx="40" cy="38" r="4" fill="#111"/><circle cx="60" cy="38" r="4" fill="#111"/>${mouth}
+ <path d="M24 118 v-24 a26 20 0 0 1 52 0 v24Z" fill="${col}"/>
+ <path d="M24 100 q-14 4-16-10 M76 100 q14 4 16-10" stroke="${col}" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <rect x="40" y="88" width="20" height="8" rx="4" fill="${dark}"/></svg>`}
+function render(){
+ $('stage').innerHTML=chars.map((ch,i)=>{const s=ch.snd?sndById(ch.snd):null;
+  return `<div class="char ${s?'active':''} ${ch.muted?'muted':''} ${sel===i?'sel':''}" data-i="${i}" role="button" aria-label="Boneco ${i+1}">
+  <div class="tag">${ch.solo?'SOLO':ch.muted?'MUDO':''}</div>${charSVG(ch,i)}<div class="nm">${s?s.i+' '+s.n:'—'}</div></div>`}).join('');
+ document.querySelectorAll('.char').forEach(el=>{
+  el.onclick=()=>{const i=+el.dataset.i;
+   if(picked){assign(i,picked);picked=null;document.querySelectorAll('.snd').forEach(b=>b.classList.remove('picked'))}
+   else sel=sel===i?-1:i;render()};
+  el.ondragover=e=>e.preventDefault();
+  el.ondrop=e=>{e.preventDefault();assign(+el.dataset.i,e.dataTransfer.getData('text/plain'));render()}});
+ const ch=chars[sel];
+ $('selbar').innerHTML=sel<0||!ch?'<span>Toca num som para o pôr num boneco — ou arrasta-o.</span>':
+  `<span>Boneco ${sel+1}${ch.snd?' · '+sndById(ch.snd).n:' · vazio'}</span>
+   <button id="bMute" class="${ch.muted?'on':''}">🔇 Silenciar</button>
+   <button id="bSolo" class="${ch.solo?'on':''}">🎧 Solo</button>
+   <button id="bDel">🗑 Remover som</button>`;
+ if(sel>=0&&ch){$('bMute').onclick=()=>{ch.muted=!ch.muted;render()};
+  $('bSolo').onclick=()=>{ch.solo=!ch.solo;render()};
+  $('bDel').onclick=()=>{ch.snd=null;ch.muted=ch.solo=false;render()}}}
+function assign(i,id){if(!sndById(id))return;chars[i].snd=id;chars[i].muted=false;sel=i;ensureAudio()}
+$('styles').innerHTML=Object.entries(STYLES).map(([k,v])=>`<button data-k="${k}" class="${k===style?'on':''}">${v.n}</button>`).join('');
+document.querySelectorAll('#styles button').forEach(b=>b.onclick=()=>{style=b.dataset.k;
+ document.querySelectorAll('#styles button').forEach(x=>x.classList.toggle('on',x===b));
+ $('bpm').value=STYLES[style].bpm;$('bpmv').textContent=STYLES[style].bpm});
+$('palette').innerHTML=CATS.map(c=>`<div class="cat" style="color:${c.c}">${c.n}</div>
+ <div class="palette">${c.sounds.map(s=>`<button class="snd" draggable="true" data-id="${c.id}:${s.n}" style="background:${c.c}"><small>${s.i}</small>${s.n}</button>`).join('')}</div>`).join('');
+document.querySelectorAll('.snd').forEach(b=>{
+ b.onclick=()=>{const empty=chars.findIndex(c=>!c.snd);
+  if(sel>=0&&!chars[sel].snd){assign(sel,b.dataset.id)}
+  else if(empty>=0){assign(empty,b.dataset.id)}
+  else{pendingPick(b)}render()};
+ b.ondragstart=e=>e.dataTransfer.setData('text/plain',b.dataset.id)});
+function pendingPick(b){picked=b.dataset.id;document.querySelectorAll('.snd').forEach(x=>x.classList.toggle('picked',x===b));
+ $('selbar').innerHTML='<span>Agora toca no boneco que queres trocar.</span>'}
+function ensureAudio(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();
+ master=AC.createGain();master.gain.value=.8;
+ const comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination)}
+ if(AC.state==='suspended')AC.resume()}
+function env(g,t,a,peak,dur){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur)}
+function tone(freq,t,dur,type,peak,slideTo){const o=AC.createOscillator(),g=AC.createGain();
+ o.type=type;o.frequency.setValueAtTime(freq,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+ env(g,t,.008,peak,dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05)}
+function noise(t,dur,peak,hp){const len=AC.sampleRate*dur,buf=AC.createBuffer(1,len,AC.sampleRate),
+ d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+ const src=AC.createBufferSource();src.buffer=buf;
+ const f=AC.createBiquadFilter();f.type=hp?'highpass':'bandpass';f.frequency.value=hp?7000:1800;
+ const g=AC.createGain();env(g,t,.002,peak,dur);src.connect(f);f.connect(g);g.connect(master);src.start(t)}
+function playSnd(s,deg,t){const st=STYLES[style],f=st.root*Math.pow(2,SCALE[deg-1]/12);
+ if(s.cat.id==='ritmo'){if(s.n==='Bumbo')tone(130,t,.22,'sine',.9,42);
+  else if(s.n==='Caixa'){noise(t,.14,.5);tone(190,t,.08,'triangle',.25)}
+  else if(s.n==='Pratos')noise(t,.05,.16,true);else noise(t,.1,.4)}
+ else if(s.cat.id==='baixo')tone(f/2,t,.26,st.wave,.5);
+ else if(s.cat.id==='melodia'){tone(f*2,t,.34,st.wave,.22);tone(f*4,t,.18,'sine',.07)}
+ else if(s.cat.id==='voz'){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();
+  o.type='sawtooth';o.frequency.value=f*2;fl.type='bandpass';fl.frequency.value=900;fl.Q.value=2;
+  env(g,t,.04,.3,.36);o.connect(fl);fl.connect(g);g.connect(master);o.start(t);o.stop(t+.42)}
+ else{tone(f*4,t,.5,'sine',.16);tone(f*6,t+.02,.4,'sine',.08)}}
+function schedule(){const spb=60/$('bpm').value/4;
+ while(nextT<AC.currentTime+.14){const t=nextT+(step%2?spb*STYLES[style].swing:0);
+  const anySolo=chars.some(c=>c.solo);
+  chars.forEach(ch=>{if(!ch.snd||ch.muted||(anySolo&&!ch.solo))return;
+   const s=sndById(ch.snd),deg=s.p[step];if(deg)playSnd(s,deg,t)});
+  nextT+=spb;step=(step+1)%16}}
+$('play').onclick=()=>{ensureAudio();playing=!playing;
+ document.body.classList.toggle('playing',playing);
+ $('play').textContent=playing?'⏸ Parar':'▶ Tocar';
+ if(playing){step=0;nextT=AC.currentTime+.06;timer=setInterval(schedule,30)}
+ else clearInterval(timer)};
+$('bpm').oninput=e=>$('bpmv').textContent=e.target.value;
+$('clear').onclick=()=>{chars.forEach(c=>{c.snd=null;c.muted=c.solo=false});sel=-1;render()};
+$('random').onclick=()=>{ensureAudio();const all=CATS.flatMap(c=>c.sounds.map(s=>c.id+':'+s.n));
+ const picks=[...all].sort(()=>Math.random()-.5).slice(0,7);
+ chars.forEach((c,i)=>{c.snd=picks[i];c.muted=c.solo=false});sel=-1;render();
+ if(!playing)$('play').click()};
+render();
+</script></body></html>

@@ -14,7 +14,7 @@ header{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;font
 #clock{color:#fff;text-align:right}
 .bar{height:8px;background:linear-gradient(90deg,#f00 0 25%,#0f0 25% 50%,#ff0 50% 75%,#00f 75%)}
 main{flex:1;padding:14px 14px 8px;max-width:760px;width:100%;margin:0 auto}
-h1{font-size:clamp(26px,8vw,44px);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(26px,8vw,44px);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;padding:6px 10px}
 .sub{color:#0ff;font-size:clamp(14px,4vw,19px);margin-bottom:16px}
 .line{font-size:clamp(17px,4.8vw,23px);line-height:1.45;margin-bottom:14px}
 .line b{color:#ff0}.line .g{color:#0f0}.line .c{color:#0ff}.line .r{color:#f66}
@@ -37,7 +37,7 @@ footer{text-align:center;color:#888;font-size:13px;padding:10px}
 <main id="screen"></main>
 <div id="typing"></div>
 <nav class="fastext">
-<button class="f1" onclick="go(100)">100 NOTÍCIAS</button>
+<button class="f1" onclick="go(101)">101 NOTÍCIAS</button>
 <button class="f2" onclick="go(200)">200 DESPORTO</button>
 <button class="f3" onclick="go(300)">300 TEMPO</button>
 <button class="f4" onclick="go(400)">400 LOURES</button>
@@ -46,15 +46,16 @@ footer{text-align:center;color:#888;font-size:13px;padding:10px}
 <footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
 <script>
 const PAGES={
-100:{t:"Notícias",s:"As notícias do dia, como antigamente",b:[
+101:{t:"Notícias",s:"As notícias do dia, como antigamente",b:[
 "<b>METRO EM GREVE A 31 DEZ</b><br>Greve de 24 horas no Metro de Lisboa. Sem serviços mínimos até às 19h00; serviços mínimos das 19h00 às 02h00 em estações selecionadas.",
 "<b>CP: GREVE NA PASSAGEM DE ANO</b><br>Greve da CP das 20h00 de 31 de dezembro às 06h00 de 1 de janeiro. Confirme o seu comboio antes de sair.",
 "<b>AUTOCARROS EM LOURES</b><br>Carris Metropolitana para às 22h00 de 31 de dezembro e retoma às 07h30 de 1 de janeiro.",
 "<b>PASSAGEM DE ANO NO CATUJAL</b><br>Festa de Passagem de Ano no Catujal, Loures. Boa entrada em 2027!"]},
-200:{t:"Desporto",s:"Resultados e jogos",b:[
-"<span class='g'>PÁGINA EM PREPARAÇÃO</span><br>Ainda não há resultados nesta primeira versão do Teletexto devlabio.",
-"Em breve: resultados e próximos jogos, escritos à antiga, página a página.",
-"Entretanto, carregue <b>100</b> para as notícias ou <b>300</b> para o tempo."]},
+200:{t:"Desporto",s:"Liga Portugal — classificação e próximos jogos",b:[
+"<b>CLASSIFICAÇÃO</b> (16 jornadas, 30/12/2026)<br>1.º FC Porto — <span class='c'>46 pontos</span><br>2.º Benfica — <span class='c'>43 pontos</span><br>3.º Sporting — <span class='c'>33 pontos</span><br>4.º Santa Clara — <span class='c'>29 pontos</span>",
+"<b>ÚLTIMO GRANDE JOGO</b><br>Benfica <span class='g'>3-1</span> Sporting, a 29 de dezembro.",
+"<b>PRÓXIMOS JOGOS</b><br>Sporting–Santa Clara: sábado 2 jan, 20h30.<br>Arouca–Benfica: domingo 10 jan, 18h00.<br>SC Braga–FC Porto: domingo 10 jan, 20h30.",
+"Carregue <b>101</b> para as notícias ou <b>300</b> para o tempo."]},
 300:{t:"Tempo",s:"Loures — previsão",b:[
 "<b>QUINTA 31 DEZ</b><br>Parcialmente nublado. Máxima <span class='c'>14°C</span>, mínima <span class='c'>9°C</span>. Chuva pouco provável (10%). Vento de norte-noroeste.",
 "<b>SEXTA 1 JAN</b><br>Muito nublado. Máxima <span class='c'>16°C</span>, mínima <span class='c'>13°C</span>. Sem chuva prevista.",
@@ -73,14 +74,16 @@ const PAGES={
 "Autocarros ao vivo: <b>devlabio.github.io/transportes</b>"]}
 };
 const INDEX={t:"Índice",s:"Carregue o número da página, como no comando antigo",menu:true};
+PAGES[100]=INDEX;
 let buf="";
 function render(n){
-  const p=n===0?INDEX:PAGES[n];
-  document.getElementById("pnum").textContent="P"+(n===0?100:n);
-  let h="<h1>"+p.t+"</h1><div class='sub'>"+p.s+"</div>";
+  const p=PAGES[n]||INDEX;
+  document.getElementById("pnum").textContent="P"+(PAGES[n]?n:100);
+  const COL={100:"#00f",101:"#f00",200:"#0a0",300:"#06c",400:"#cc0",500:"#c0c"};let h="<h1 style='background:"+(COL[n]||"#00f")+"'>"+p.t+"</h1><div class='sub'>"+p.s+"</div>";
   if(p.menu){
     h+="<div class='menu'>"
-      +"<div onclick='go(100)'><span>100</span> NOTÍCIAS</div>"
+      +"<div onclick='go(100)'><span>100</span> ÍNDICE</div>"
+      +"<div onclick='go(101)'><span>101</span> NOTÍCIAS</div>"
       +"<div onclick='go(200)'><span>200</span> DESPORTO</div>"
       +"<div onclick='go(300)'><span>300</span> TEMPO — LOURES</div>"
       +"<div onclick='go(400)'><span>400</span> LOURES</div>"
@@ -88,13 +91,13 @@ function render(n){
       +"<div class='line' style='margin-top:16px'>Também pode tocar numa página ou usar o teclado de números em baixo.</div>";
   }else{
     h+=p.b.map(x=>"<div class='line'>"+x+"</div>").join("");
-    h+="<div class='line' onclick='go(0)' style='cursor:pointer'><span class='g'>100</span> Índice</div>";
+    h+="<div class='line' onclick='go(100)' style='cursor:pointer'><span class='g'>100</span> Índice</div>";
   }
   h+="<div class='updated'>Atualizado a 30/12/2026 · Primeira versão, por brincadeira</div>";
   document.getElementById("screen").innerHTML=h;
   window.scrollTo(0,0);
 }
-function go(n){buf="";showBuf();render(n);location.hash=n===0?"":n;}
+function go(n){buf="";showBuf();render(n);location.hash=n;}
 function showBuf(){document.getElementById("typing").textContent=buf?"P"+buf+"___".slice(buf.length):"";}
 function key(d){
   if(d==="C"){buf="";showBuf();return;}
@@ -118,7 +121,7 @@ function clock(){
 }
 clock();setInterval(clock,1000);
 const start=parseInt(location.hash.slice(1),10);
-render(PAGES[start]?start:0);
+render(PAGES[start]?start:100);
 </script>
 </body>
 </html>

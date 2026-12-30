@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>devlabio Teletexto</title>
+<meta name="description" content="Teletexto devlabio: notícias, desporto, tempo, Loures e transportes, como antigamente.">
+<link rel="icon" type="image/jpeg" href="/devlabio-logo2.jpg">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:#fff;font-family:"Courier New",ui-monospace,monospace;min-height:100dvh;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;font-weight:bold;font-size:clamp(15px,4.4vw,24px);white-space:nowrap}
+#pnum{color:#0f0}.brand{color:#ff0}.brand b{color:#0ff}
+#clock{color:#fff;text-align:right}
+.bar{height:8px;background:linear-gradient(90deg,#f00 0 25%,#0f0 25% 50%,#ff0 50% 75%,#00f 75%)}
+main{flex:1;padding:14px 14px 8px;max-width:760px;width:100%;margin:0 auto}
+h1{font-size:clamp(26px,8vw,44px);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.sub{color:#0ff;font-size:clamp(14px,4vw,19px);margin-bottom:16px}
+.line{font-size:clamp(17px,4.8vw,23px);line-height:1.45;margin-bottom:14px}
+.line b{color:#ff0}.line .g{color:#0f0}.line .c{color:#0ff}.line .r{color:#f66}
+.menu div{font-size:clamp(19px,5.4vw,27px);line-height:1.9;cursor:pointer}
+.menu span{color:#ff0;font-weight:bold}
+.updated{color:#999;font-size:14px;margin-top:18px}
+nav.fastext{display:grid;grid-template-columns:repeat(4,1fr);max-width:760px;width:100%;margin:0 auto}
+nav.fastext button{border:0;padding:12px 2px;font:inherit;font-weight:bold;font-size:clamp(13px,3.8vw,18px);cursor:pointer;color:#000}
+.f1{background:#f00;color:#fff}.f2{background:#0f0}.f3{background:#ff0}.f4{background:#00f;color:#fff}
+#keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;width:100%;margin:10px auto;padding:0 12px}
+#keypad button{background:#111;color:#fff;border:2px solid #444;border-radius:10px;padding:14px 0;font:inherit;font-size:24px;font-weight:bold;cursor:pointer}
+#keypad button:active{background:#333}
+#typing{text-align:center;color:#0f0;font-size:22px;min-height:30px;font-weight:bold}
+footer{text-align:center;color:#888;font-size:13px;padding:10px}
+</style>
+</head>
+<body>
+<header><span id="pnum">P100</span><span class="brand">devlabio <b>TELETEXTO</b></span><span id="clock"></span></header>
+<div class="bar"></div>
+<main id="screen"></main>
+<div id="typing"></div>
+<nav class="fastext">
+<button class="f1" onclick="go(100)">100 NOTÍCIAS</button>
+<button class="f2" onclick="go(200)">200 DESPORTO</button>
+<button class="f3" onclick="go(300)">300 TEMPO</button>
+<button class="f4" onclick="go(400)">400 LOURES</button>
+</nav>
+<div id="keypad"></div>
+<footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
+<script>
+const PAGES={
+100:{t:"Notícias",s:"As notícias do dia, como antigamente",b:[
+"<b>METRO EM GREVE A 31 DEZ</b><br>Greve de 24 horas no Metro de Lisboa. Sem serviços mínimos até às 19h00; serviços mínimos das 19h00 às 02h00 em estações selecionadas.",
+"<b>CP: GREVE NA PASSAGEM DE ANO</b><br>Greve da CP das 20h00 de 31 de dezembro às 06h00 de 1 de janeiro. Confirme o seu comboio antes de sair.",
+"<b>AUTOCARROS EM LOURES</b><br>Carris Metropolitana para às 22h00 de 31 de dezembro e retoma às 07h30 de 1 de janeiro.",
+"<b>PASSAGEM DE ANO NO CATUJAL</b><br>Festa de Passagem de Ano no Catujal, Loures. Boa entrada em 2027!"]},
+200:{t:"Desporto",s:"Resultados e jogos",b:[
+"<span class='g'>PÁGINA EM PREPARAÇÃO</span><br>Ainda não há resultados nesta primeira versão do Teletexto devlabio.",
+"Em breve: resultados e próximos jogos, escritos à antiga, página a página.",
+"Entretanto, carregue <b>100</b> para as notícias ou <b>300</b> para o tempo."]},
+300:{t:"Tempo",s:"Loures — previsão",b:[
+"<b>QUINTA 31 DEZ</b><br>Parcialmente nublado. Máxima <span class='c'>14°C</span>, mínima <span class='c'>9°C</span>. Chuva pouco provável (10%). Vento de norte-noroeste.",
+"<b>SEXTA 1 JAN</b><br>Muito nublado. Máxima <span class='c'>16°C</span>, mínima <span class='c'>13°C</span>. Sem chuva prevista.",
+"<b>SÁBADO 2 JAN</b><br>Chuva fraca à tarde. Máxima <span class='c'>16°C</span>. Probabilidade de chuva 60%.",
+"<span class='r'>AVISO COSTEIRO</span><br>Mar agitado na costa nos próximos dias. Tenha cuidado junto ao mar.",
+"Tempo completo: <b>devlabio.github.io/devlabio-tempo</b>"]},
+400:{t:"Loures",s:"A nossa terra",b:[
+"<b>PASSAGEM DE ANO NO CATUJAL</b><br>Festa de fim de ano no Catujal. Boa entrada em 2027!",
+"<b>CANTAR AS JANEIRAS</b><br>Janeiras a 6 de janeiro em Loures.",
+"<b>TRANSPORTES NA PASSAGEM DE ANO</b><br>Autocarros Carris Metropolitana param às 22h00 de 31 dez e voltam às 07h30 de 1 jan. Ver página <b>500</b>.",
+"<b>TEMPO EM LOURES</b><br>31 dez: 9°C a 14°C, chuva pouco provável. Ver página <b>300</b>." ]},
+500:{t:"Transportes",s:"Greves e avisos",b:[
+"<b>METRO</b><br>Greve 24h a 31 dez. Sem serviços mínimos até às 19h00; mínimos 19h00–02h00 em estações selecionadas.",
+"<b>CP — COMBOIOS</b><br>Greve das 20h00 de 31 dez às 06h00 de 1 jan.",
+"<b>CARRIS METROPOLITANA</b><br>Em Loures, para às 22h00 de 31 dez e retoma às 07h30 de 1 jan.",
+"Autocarros ao vivo: <b>devlabio.github.io/transportes</b>"]}
+};
+const INDEX={t:"Índice",s:"Carregue o número da página, como no comando antigo",menu:true};
+let buf="";
+function render(n){
+  const p=n===0?INDEX:PAGES[n];
+  document.getElementById("pnum").textContent="P"+(n===0?100:n);
+  let h="<h1>"+p.t+"</h1><div class='sub'>"+p.s+"</div>";
+  if(p.menu){
+    h+="<div class='menu'>"
+      +"<div onclick='go(100)'><span>100</span> NOTÍCIAS</div>"
+      +"<div onclick='go(200)'><span>200</span> DESPORTO</div>"
+      +"<div onclick='go(300)'><span>300</span> TEMPO — LOURES</div>"
+      +"<div onclick='go(400)'><span>400</span> LOURES</div>"
+      +"<div onclick='go(500)'><span>500</span> TRANSPORTES</div></div>"
+      +"<div class='line' style='margin-top:16px'>Também pode tocar numa página ou usar o teclado de números em baixo.</div>";
+  }else{
+    h+=p.b.map(x=>"<div class='line'>"+x+"</div>").join("");
+    h+="<div class='line' onclick='go(0)' style='cursor:pointer'><span class='g'>100</span> Índice</div>";
+  }
+  h+="<div class='updated'>Atualizado a 30/12/2026 · Primeira versão, por brincadeira</div>";
+  document.getElementById("screen").innerHTML=h;
+  window.scrollTo(0,0);
+}
+function go(n){buf="";showBuf();render(n);location.hash=n===0?"":n;}
+function showBuf(){document.getElementById("typing").textContent=buf?"P"+buf+"___".slice(buf.length):"";}
+function key(d){
+  if(d==="C"){buf="";showBuf();return;}
+  if(d==="⌫"){buf=buf.slice(0,-1);showBuf();return;}
+  if(buf.length>=3)buf="";
+  buf+=d;showBuf();
+  if(buf.length===3){
+    const n=parseInt(buf,10);
+    if(PAGES[n]){setTimeout(()=>go(n),250);}
+    else{document.getElementById("typing").textContent="P"+buf+" — página não existe";buf="";}
+  }
+}
+const kp=document.getElementById("keypad");
+[1,2,3,4,5,6,7,8,9,"C",0,"⌫"].forEach(d=>{
+  const b=document.createElement("button");b.textContent=d;b.onclick=()=>key(String(d));kp.appendChild(b);
+});
+document.addEventListener("keydown",e=>{if(/^[0-9]$/.test(e.key))key(e.key);});
+function clock(){
+  const d=new Date(),p=x=>String(x).padStart(2,"0");
+  document.getElementById("clock").textContent=p(d.getDate())+"/"+p(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+clock();setInterval(clock,1000);
+const start=parseInt(location.hash.slice(1),10);
+render(PAGES[start]?start:0);
+</script>
+</body>
+</html>

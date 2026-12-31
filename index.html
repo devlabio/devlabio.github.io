@@ -34,7 +34,7 @@ p.sec{color:#94a3b8;margin:6px 0 22px}
 footer{color:#64748b;text-align:center;margin-top:48px;font-size:14px}
 @media(max-width:560px){body{padding:20px 14px 32px}.grid{grid-template-columns:1fr 1fr;gap:12px}.band{height:72px;font-size:38px}.body{padding:14px}.body h3{font-size:17px}.body p{font-size:13px;line-height:1.5}}
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><script>let ip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();ip=e;let b=document.getElementById("instalar");if(b)b.style.display="inline-block"});function instalar(){if(ip)ip.prompt();else alert("No menu do browser escolhe Instalar aplicação / Adicionar ao ecrã principal.")}if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></head>
 <body>
 <div class="wrap">
   <div class="top"><img src="logo.jpg" alt="devlabio"><div><b>dev<span>labio</span></b><small>Ferramentas digitais</small></div></div>
@@ -60,5 +60,5 @@ footer{color:#64748b;text-align:center;margin-top:48px;font-size:14px}
   </div>
   <footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
 </div>
-</body>
+<p style="text-align:center"><button id="instalar" onclick="instalar()" style="display:none;padding:12px 22px;border-radius:999px;border:0;background:#7c3aed;color:#fff;font-weight:700">📲 Instalar devlabio</button></p></body>
 </html>

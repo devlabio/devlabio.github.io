@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>devlabio Aviões — Aviões + ISS + APRS</title><meta name="description" content="Aviões ao vivo sobre Portugal, estação espacial ISS e estações APRS no mapa.">
+<link rel="icon" href="logo.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:#e5f6ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+header{display:flex;align-items:center;gap:12px;padding:10px 14px 6px;max-width:1100px;margin:auto}
+header img{width:54px;height:54px;border-radius:14px;flex:0 0 auto}h1{font-size:24px;margin:0;line-height:1.05;background:linear-gradient(90deg,#22d3ee,#818cf8,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:13px;color:#9fb6c9;margin-top:3px}.sp{flex:1}
+#instalar{display:flex;align-items:center;gap:7px;background:#0b1220;color:#a5f3fc;border:1px solid #155e75;border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer;font-size:14px}
+#instalar img{width:22px;height:22px;border-radius:6px}
+nav{display:flex;gap:8px;padding:8px 14px;max-width:1100px;margin:auto}
+nav button{flex:1;padding:12px 4px;font-size:16px;font-weight:800;border-radius:14px;border:1px solid #1e3a5f;background:#070d18;color:#bae6fd;cursor:pointer}
+nav button.on{background:linear-gradient(90deg,#0891b2,#6d28d9);color:#fff;border-color:#22d3ee;box-shadow:0 0 16px #0e749066}
+#estado{max-width:1100px;margin:auto;padding:0 14px 8px;font-size:13px;color:#a5f3fc;min-height:20px}
+#mapa{height:calc(100dvh - 238px);min-height:340px;max-width:1100px;margin:auto;border-top:1px solid #123;border-bottom:1px solid #123;background:#05080f}
+@media(min-width:700px){#mapa{border-radius:18px;border:1px solid #164e63}}
+#info{max-width:1100px;margin:auto;padding:10px 14px 4px;font-size:14px;color:#dbeafe;min-height:42px}
+footer{max-width:1100px;margin:auto;padding:6px 14px calc(16px + env(safe-area-inset-bottom));text-align:center;color:#8aa0b5;font-size:13px;line-height:1.7}
+footer a{color:#67e8f9}.apoiar{display:inline-block;background:#111827;border:1px solid #374151;color:#fde68a!important;text-decoration:none;font-weight:800;border-radius:999px;padding:8px 16px;margin:4px}
+.aviao{color:#22d3ee;font-size:21px;text-shadow:0 0 7px #0891b2,0 1px 2px #000;text-align:center;line-height:24px;cursor:pointer}
+.iss{font-size:30px;text-align:center;line-height:34px;filter:drop-shadow(0 0 9px #a855f7)}
+.aprs{width:13px;height:13px;border-radius:50%;background:#c084fc;border:2px solid #f5d0fe;box-shadow:0 0 9px #a855f7}
+.aprs-lab{background:#0b0618cc!important;color:#e9d5ff!important;border:1px solid #7e22ce!important;border-radius:6px!important;font-size:10px!important;font-weight:700;box-shadow:none!important;padding:1px 4px!important}
+.aprs-lab:before{display:none}.leaflet-popup-content{font-size:14px}.leaflet-container{background:#05080f}
+</style></head><body>
+<header><img src="logo.svg" alt="Logo devlabio Aviões: avião, órbita da ISS e ondas APRS"><div><h1>devlabio Aviões</h1><div class="sub">Aviões + ISS + APRS · ao vivo</div></div><div class="sp"></div><button id="instalar"><img src="logo.svg" alt="">Instalar</button></header>
+<nav><button id="b-avioes" class="on">✈️ Aviões</button><button id="b-iss">🛰️ ISS</button><button id="b-aprs">📡 APRS</button></nav>
+<div id="estado">A carregar aviões sobre Portugal…</div><div id="mapa"></div>
+<div id="info">Toca num avião para ver indicativo, altitude e velocidade.</div>
+<footer><a class="apoiar" href="https://buymeacoffee.com/devlabio" target="_blank" rel="noopener">☕ Apoiar devlabio</a><br>
+Fontes: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a> · <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · <a href="https://wheretheiss.at" target="_blank" rel="noopener">wheretheiss.at</a> · APRS via aprsnet.uk · Mapa © OpenStreetMap © CARTO<br>
+© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mapa=L.map('mapa',{worldCopyJump:true}).setView([39.6,-8.6],7);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(mapa);
+let modo='avioes';const camadaAvioes=L.layerGroup().addTo(mapa),camadaISS=L.layerGroup(),camadaAPRS=L.layerGroup();
+function estado(t){$('estado').textContent=t}function info(t){$('info').innerHTML=t}
+/* ---------- AVIÕES ---------- */
+let avioes=[],baseTempo=0,fonteAvioes='',marcadores=new Map();
+function normalizar(lista){return (lista||[]).filter(a=>isFinite(+a.lat)&&isFinite(+a.lon)).map(a=>({id:a.hex||a.icao24||a.flight||Math.random(),cs:(a.flight||a.callsign||'').trim()||a.hex||'—',lat:+a.lat,lon:+a.lon,alt:(a.alt_baro==='ground'?0:a.alt_baro??a.alt??null),gs:a.gs??a.vel??null,tr:a.track??a.rumo??0,tipo:a.t||a.tipo||''}))}
+async function tentar(url,fn){const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return fn(await r.json())}
+async function buscarAvioes(){
+ const fontes=[['airplanes.live','https://api.airplanes.live/v2/point/39.6/-8.6/250',j=>normalizar(j.ac)],
+ ['adsb.lol','https://api.adsb.lol/v2/point/39.6/-8.6/250',j=>normalizar(j.ac)],
+ ['adsb.fi','https://opendata.adsb.fi/api/v3/lat/39.6/lon/-8.6/dist/250',j=>normalizar(j.ac||j.aircraft)],
+ ['OpenSky','https://opensky-network.org/api/states/all?lamin=36.5&lomin=-10.5&lamax=42.5&lomax=-6',j=>normalizar((j.states||[]).map(s=>({hex:s[0],flight:s[1],lon:s[5],lat:s[6],alt_baro:s[7]==null?null:Math.round(s[7]*3.28084),gs:s[9]==null?null:Math.round(s[9]*1.944),track:s[10]})))]];
+ for(const[nome,url,fn]of fontes){try{const l=await tentar(url,fn);if(l.length){avioes=l;baseTempo=Date.now();fonteAvioes=nome+' (direto)';desenharAvioes();return}}catch(e){}}
+ try{const j=await(await fetch('dados.json?t='+Date.now(),{cache:'no-store'})).json();
+  if(j.avioes&&j.avioes.length){avioes=normalizar(j.avioes);baseTempo=j.atualizado*1000;fonteAvioes=j.fonte||'adsb.fi';desenharAvioes();return}
+  estado('⚠️ Ainda sem dados de aviões — a recolha automática está a arrancar. Tenta daqui a uns minutos.');
+ }catch(e){estado('⚠️ Não consegui obter aviões agora (fonte indisponível). A tentar outra vez…')}
+}
+function posEstimada(a){const dt=Math.min(Math.max((Date.now()-baseTempo)/1000,0),900);if(!a.gs||!dt)return[a.lat,a.lon];
+ const d=a.gs*0.514444*dt/111320,r=(a.tr||0)*Math.PI/180;return[a.lat+d*Math.cos(r),a.lon+d*Math.sin(r)/Math.max(Math.cos(a.lat*Math.PI/180),.2)]}
+function desenharAvioes(){
+ const vistos=new Set();
+ for(const a of avioes){vistos.add(a.id);const p=posEstimada(a);let m=marcadores.get(a.id);
+  const alt=a.alt==null?'—':Math.round(a.alt).toLocaleString('pt-PT')+' ft ('+Math.round(a.alt*.3048).toLocaleString('pt-PT')+' m)';
+  const vel=a.gs==null?'—':Math.round(a.gs)+' kt ('+Math.round(a.gs*1.852)+' km/h)';
+  const html='<b>✈️ '+esc(a.cs)+'</b>'+(a.tipo?' · '+esc(a.tipo):'')+'<br>Altitude: '+alt+'<br>Velocidade: '+vel;
+  if(!m){m=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="aviao" style="transform:rotate('+((a.tr||0)-90)+'deg)">✈</div>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(camadaAvioes);marcadores.set(a.id,m);m.on('click',()=>info(html))}
+  else m.setLatLng(p);
+  m.bindPopup(html)}
+ for(const[id,m]of marcadores)if(!vistos.has(id)){camadaAvioes.removeLayer(m);marcadores.delete(id)}
+ if(modo==='avioes'){const idade=Math.round((Date.now()-baseTempo)/1000);
+  estado('✈️ '+avioes.length+' aviões sobre Portugal e arredores · fonte: '+fonteAvioes+' · dados de há '+idade+' s'+(idade>20?' (posição estimada entre atualizações)':''))}
+}
+setInterval(()=>{if(modo==='avioes'&&avioes.length)desenharAvioes()},1000);
+setInterval(()=>{if(modo==='avioes')buscarAvioes()},30000);
+/* ---------- ISS ---------- */
+let issMarcador=null,issTrilho=null,issPontos=[];
+async function buscarISS(){try{const j=await(await fetch('https://api.wheretheiss.at/v1/satellites/25544',{cache:'no-store'})).json();
+ const p=[j.latitude,j.longitude];
+ if(!issMarcador){issMarcador=L.marker(p,{icon:L.divIcon({className:'',html:'<div class="iss">🛰️</div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(camadaISS);
+  issTrilho=L.polyline([],{color:'#c084fc',weight:2,dashArray:'5 6'}).addTo(camadaISS)}
+ issMarcador.setLatLng(p);issPontos.push(p);if(issPontos.length>60)issPontos.shift();issTrilho.setLatLngs(issPontos);
+ const html='<b>🛰️ ISS — Estação Espacial Internacional</b><br>Altitude: '+Math.round(j.altitude)+' km<br>Velocidade: '+Math.round(j.velocity).toLocaleString('pt-PT')+' km/h<br>Posição: '+j.latitude.toFixed(2)+'°, '+j.longitude.toFixed(2)+'°';
+ issMarcador.bindPopup(html);if(modo==='iss'){mapa.panTo(p,{animate:true});estado('🛰️ A seguir a ISS · altitude '+Math.round(j.altitude)+' km · '+Math.round(j.velocity).toLocaleString('pt-PT')+' km/h');info(html)}
+}catch(e){if(modo==='iss')estado('⚠️ Não consegui obter a posição da ISS agora (wheretheiss.at). A tentar outra vez…')}}
+setInterval(()=>{if(modo==='iss')buscarISS()},5000);
+/* ---------- APRS ---------- */
+let ws=null,aprsMarcadores=new Map(),aprsLigado=false;
+function aprsPosicao(cs,lat,lon,extra){if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
+ let m=aprsMarcadores.get(cs);
+ if(!m){if(aprsMarcadores.size>=400)return;m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="aprs"></div>',iconSize:[13,13],iconAnchor:[6,6]})}).addTo(camadaAPRS);
+  m.bindTooltip(esc(cs),{permanent:true,direction:'top',offset:[0,-8],className:'aprs-lab'});aprsMarcadores.set(cs,m)}
+ else m.setLatLng([lat,lon]);
+ m.bindPopup('<b>📡 '+esc(cs)+'</b><br>'+lat.toFixed(4)+'°, '+lon.toFixed(4)+'°'+(extra?'<br>'+esc(extra):''));
+ if(modo==='aprs')estado('📡 APRS ligado (anónimo, só leitura) · '+aprsMarcadores.size+' estações no mapa · última: '+cs)}
+function analisarAPRS(txt){
+ try{const j=JSON.parse(txt);const lista=Array.isArray(j)?j:[j];let ok=false;
+  for(const o of lista){const cs=o.callsign||o.from||o.call||o.name||o.source;const lat=+(o.lat??o.latitude),lon=+(o.lon??o.lng??o.longitude);
+   if(cs&&isFinite(lat)&&isFinite(lon)){aprsPosicao(String(cs),lat,lon,o.comment||o.info||'');ok=true}}
+  if(ok)return;if(j.raw||j.packet||j.data)txt=String(j.raw||j.packet||j.data);else return}catch(e){}
+ for(const linha of String(txt).split(/\r?\n/)){
+  const m=linha.match(/^([A-Z0-9-]{3,12})>[^:]*:[!\/=@](\d{2})(\d{2}\.\d+)([NS]).(\d{3})(\d{2}\.\d+)([EW])/i);
+  if(m){let lat=+m[2]+ +m[3]/60;if(m[4]==='S')lat=-lat;let lon=+m[5]+ +m[6]/60;if(m[7]==='W')lon=-lon;aprsPosicao(m[1].toUpperCase(),lat,lon,'')}}
+}
+function ligarAPRS(){if(ws&&(ws.readyState===0||ws.readyState===1))return;
+ estado('📡 A ligar ao feed APRS (anónimo, só leitura)…');
+ try{ws=new WebSocket('wss://www.aprsnet.uk/ws')}catch(e){estado('⚠️ O feed APRS não ligou neste browser.');return}
+ ws.onopen=()=>{aprsLigado=true;if(modo==='aprs')estado('📡 APRS ligado (anónimo, só leitura) · à espera de estações…')};
+ ws.onmessage=e=>{if(typeof e.data==='string')analisarAPRS(e.data);else if(e.data&&e.data.text)e.data.text().then(analisarAPRS)};
+ ws.onerror=()=>{if(modo==='aprs')estado('⚠️ O feed APRS falhou a ligar. Verifica a ligação e tenta outra vez.')};
+ ws.onclose=()=>{aprsLigado=false;if(modo==='aprs'){estado('⚠️ Ligação APRS fechada — a tentar religar em 10 s…');setTimeout(()=>{if(modo==='aprs')ligarAPRS()},10000)}}}
+/* ---------- MODOS ---------- */
+function mudar(m){modo=m;for(const x of['avioes','iss','aprs'])$('b-'+x).classList.toggle('on',x===m);
+ mapa.removeLayer(camadaAvioes);mapa.removeLayer(camadaISS);mapa.removeLayer(camadaAPRS);
+ if(m==='avioes'){camadaAvioes.addTo(mapa);mapa.setView([39.6,-8.6],7);info('Toca num avião para ver indicativo, altitude e velocidade.');if(avioes.length)desenharAvioes();else buscarAvioes()}
+ if(m==='iss'){camadaISS.addTo(mapa);estado('🛰️ A procurar a ISS…');info('A estação espacial é seguida automaticamente no mapa.');buscarISS()}
+ if(m==='aprs'){camadaAPRS.addTo(mapa);info('Estações APRS reais à medida que chegam do feed. Toca numa estação para detalhes.');ligarAPRS();
+  if(aprsMarcadores.size)estado('📡 APRS ligado (anónimo, só leitura) · '+aprsMarcadores.size+' estações no mapa')}}
+$('b-avioes').onclick=()=>mudar('avioes');$('b-iss').onclick=()=>mudar('iss');$('b-aprs').onclick=()=>mudar('aprs');
+buscarAvioes();
+/* ---------- INSTALAR / SW ---------- */
+let promptInstalar=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstalar=e});
+$('instalar').onclick=async()=>{if(promptInstalar){promptInstalar.prompt();await promptInstalar.userChoice;promptInstalar=null}
+ else alert('Para instalar o devlabio Aviões: no menu do browser escolhe «Instalar aplicação» ou «Adicionar ao ecrã principal».')};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

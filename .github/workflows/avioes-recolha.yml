@@ -1,0 +1,62 @@
+name: Aviões recolha automática
+"on":
+  schedule:
+    - cron: '*/5 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'avioes/**'
+      - '.github/workflows/avioes-recolha.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: avioes-recolha
+  cancel-in-progress: false
+jobs:
+  recolher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Obter branch publicada
+        uses: actions/checkout@v4
+        with:
+          ref: backup-transit-20261228-0022-repor-caixa-antiga
+          fetch-depth: 0
+      - name: Recolher aviões reais
+        run: python3 avioes/recolher.py
+      - name: Guardar só dados.json
+        run: |
+          git config user.name "devlabio-avioes"
+          git config user.email "actions@users.noreply.github.com"
+          git add avioes/dados.json
+          if git diff --cached --quiet; then
+            echo "Sem alterações"
+          else
+            git commit -m "Aviões: recolha automática"
+            git pull --rebase origin backup-transit-20261228-0022-repor-caixa-antiga
+            git push origin HEAD:backup-transit-20261228-0022-repor-caixa-antiga
+          fi
+  sincronizar-main:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Copiar avioes da branch publicada para a main
+        run: |
+          git config user.name "devlabio-avioes"
+          git config user.email "actions@users.noreply.github.com"
+          git fetch origin backup-transit-20261228-0022-repor-caixa-antiga
+          git checkout origin/backup-transit-20261228-0022-repor-caixa-antiga -- avioes .github/workflows/avioes-recolha.yml
+          git add avioes .github/workflows/avioes-recolha.yml
+          if git diff --cached --quiet; then
+            echo "Main já sincronizada"
+          else
+            git commit -m "Aviões+ISS+APRS: sincronizar main com publicada"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

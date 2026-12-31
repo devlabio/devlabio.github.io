@@ -19,7 +19,7 @@ function presenca(){const n=[...peers.values()];$('presenca').textContent=n.leng
 function erro(m){$('erro').innerHTML='<span class="erro">'+m+'</span>'}
 $('entrar').onclick=async()=>{if(room)return;$('erro').textContent='';$('estado').textContent='A ligar ao canal '+canal+'…';
 try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});stream.getAudioTracks().forEach(t=>t.enabled=false);
-const{joinRoom}=await import('https://esm.run/trystero@0.21.5');
+const{joinRoom}=await import('https://esm.run/trystero@0.21.5/mqtt');
 room=joinRoom({appId:'devlabio-walkie-talkie-v1'},'canal-'+canal);
 [sendName]=room.makeAction('nome');let getName;[,getName]=room.makeAction('nome2');
 const acoes=room.makeAction('dados');sendTalk=acoes[0];const getDados=acoes[1];

@@ -9,6 +9,16 @@ a{color:inherit;text-decoration:none}.red{color:#ff2a35}.green{color:#22c55e}.mu
 .digi{font-size:22px;font-weight:800;letter-spacing:-.5px}.digi i{font-style:normal;color:#e60012}.digi sup{color:#ff2a35;font-size:12px}
 .btn{display:block;background:linear-gradient(90deg,#d9000d,#ff2a1f);color:#fff;text-align:center;font-weight:700;font-size:19px;padding:17px 30px;border-radius:13px;box-shadow:0 12px 30px #e6001240}
 .btn span{float:right}.instalar{margin:14px auto 0;display:none;background:#161616;color:#fff;border:1px solid #333;padding:11px 20px;border-radius:999px;font-weight:700;cursor:pointer}
+.login{background:#101010;border:1px solid #3a1114;border-radius:16px;padding:20px;margin-bottom:16px}
+.login h2{font-size:19px;margin-bottom:6px}.login p{color:#aaa;font-size:14px;line-height:1.5}
+.login .frow{display:flex;gap:12px;margin-top:14px;flex-wrap:wrap}
+.login input[type=password]{flex:1;min-width:200px;background:#050505;border:1px solid #333;border-radius:12px;color:#fff;padding:15px;font-size:17px}
+.login button{background:linear-gradient(90deg,#d9000d,#ff2a1f);border:0;color:#fff;font-weight:700;font-size:17px;padding:15px 28px;border-radius:12px;cursor:pointer}
+.login label{display:flex;gap:9px;align-items:center;color:#ccc;margin-top:14px;font-size:15px}
+.login .st{margin-top:14px;border-radius:12px;padding:13px 15px;font-size:14px;line-height:1.55;display:none}
+.login .st.warn{display:block;background:#2a1a05;border:1px solid #7a4a08;color:#ffd28a}
+.login .st.ok{display:block;background:#052e16;border:1px solid #14532d;color:#86efac}
+.login .st.err{display:block;background:#2a0508;border:1px solid #7a0d16;color:#ffb3b8}
 footer{color:#777;text-align:center;padding:22px;font-size:13px}
 /* icons */
 .bars{display:flex;align-items:flex-end;gap:4px;justify-content:center;height:42px}.bars i{width:7px;background:#ff2a35;border-radius:3px}.bars i:nth-child(1){height:14px}.bars i:nth-child(2){height:22px}.bars i:nth-child(3){height:32px}.bars i:nth-child(4){height:42px}
@@ -67,6 +77,10 @@ main{padding:22px 30px}.topbar{display:flex;justify-content:flex-end;gap:22px;al
 <div class="topbar"><span>⌕</span><span>🔔</span><span class="avatar">A</span><span>Admin ▾</span></div>
 <div class="head"><div><h1>Acesso ao Router<span class="exemplo">Exemplo</span></h1><p class="sub">ZTE DIGI 4G &nbsp;•&nbsp; Gestão da ligação</p></div><span class="online">● Online</span></div>
 
+<section class="login"><h2>Login do router</h2><p>Escreve a password do router aqui. Ela só é enviada para o router (192.168.10.1), nunca para fora.</p>
+<form class="lform"><div class="frow"><input type="password" class="lpw" placeholder="Password do router" autocomplete="current-password"><button type="submit">Entrar</button></div>
+<label><input type="checkbox" class="lmem"> Memorizar neste aparelho</label>
+<div class="st"></div></form></section>
 <section class="cards">
 <div class="card"><div class="bars"><i></i><i></i><i></i><i></i></div><small>Sinal</small><b>Excelente</b><p>-87 dBm &nbsp;•&nbsp; 4G</p></div>
 <div class="card"><div class="batt"><i></i></div><small>Bateria</small><b>78%</b><p>Autonomia aprox. 12 h</p></div>
@@ -102,6 +116,10 @@ main{padding:22px 30px}.topbar{display:flex;justify-content:flex-end;gap:22px;al
 <h1>Acesso ao Router<span class="exemplo">Exemplo</span></h1>
 <p class="sub">ZTE DIGI 4G &nbsp;•&nbsp; Ligado <span class="green">●</span></p>
 
+<section class="login"><h2>Login do router</h2><p>Escreve a password do router aqui. Ela só é enviada para o router (192.168.10.1), nunca para fora.</p>
+<form class="lform"><div class="frow"><input type="password" class="lpw" placeholder="Password do router" autocomplete="current-password"><button type="submit">Entrar</button></div>
+<label><input type="checkbox" class="lmem"> Memorizar neste aparelho</label>
+<div class="st"></div></form></section>
 <section class="mpanel">
 <div><div class="bars"><i></i><i></i><i></i><i></i></div><small>Sinal</small><b>Excelente</b><p>-87 dBm</p></div>
 <div><div class="batt"><i></i></div><small>Bateria</small><b>78%</b><p>Bom estado</p></div>
@@ -125,4 +143,40 @@ main{padding:22px 30px}.topbar{display:flex;justify-content:flex-end;gap:22px;al
 <p class="muted" style="text-align:center;margin-top:10px;font-size:12px">Valores de exemplo — os reais estão dentro do router.</p>
 <footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
 </div>
+
+<script>
+(function(){
+var KEY='devlabio-router-pw',BASE='http://192.168.10.1';
+function st(f,cls,msg){var e=f.querySelector('.st');e.className='st '+cls;e.innerHTML=msg}
+async function sha256hex(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function post(pwEncoded){
+ var body=new URLSearchParams({goformId:'LOGIN',password:pwEncoded});
+ return fetch(BASE+'/goform/goform_set_cmd_process',{method:'POST',mode:'no-cors',credentials:'include',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+}
+async function dados(){
+ var cmd='battery_vol_percent,signalbar,network_type,ppp_status,monthly_rx_bytes,monthly_tx_bytes,station_num';
+ return fetch(BASE+'/goform/goform_get_cmd_process?isTest=false&multi_data=1&cmd='+encodeURIComponent(cmd),{mode:'no-cors',credentials:'include',cache:'no-store'});
+}
+document.querySelectorAll('.lform').forEach(function(f){
+ var pw=f.querySelector('.lpw'),mem=f.querySelector('.lmem'),saved=null;
+ try{saved=localStorage.getItem(KEY)}catch(e){}
+ if(saved){pw.value=saved;mem.checked=true}
+ if(location.protocol==='https:')st(f,'warn','<b>Aviso honesto:</b> esta página está em HTTPS e o router só fala HTTP. O browser pode bloquear a ligação direta (mixed content) e, mesmo quando não bloqueia, não deixa esta página ler os dados do router. Se falhar, usa o botão <b>Abrir Router</b> — lá o login e os dados reais funcionam.');
+ f.addEventListener('submit',async function(ev){
+  ev.preventDefault();var v=pw.value;if(!v){st(f,'err','Escreve a password primeiro.');return}
+  try{mem.checked?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}
+  st(f,'warn','A tentar entrar no router…');
+  try{
+   var b64=btoa(unescape(encodeURIComponent(v)));
+   await post(b64);
+   try{await post(await sha256hex(b64))}catch(e){}
+   await dados();
+   st(f,'warn','Pedido enviado ao router, mas o browser não deixa esta página confirmar o login nem ler sinal/bateria/dados (resposta opaca / bloqueio HTTPS→HTTP). Confirma em <b>Abrir Router</b>: se lá já estiveres dentro sem pedir password, o login resultou.');
+  }catch(e){
+   st(f,'err','<b>O browser bloqueou a ligação</b> desta página HTTPS para o router HTTP (mixed content / rede privada), por isso o login não chegou ao router. Não é a password. Usa o botão <b>Abrir Router</b> e faz login lá; marca “memorizar” no browser se ele perguntar.');
+  }
+ });
+});
+})();
+</script>
 </body></html>

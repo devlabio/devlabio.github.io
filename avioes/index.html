@@ -23,20 +23,20 @@ footer a{color:#67e8f9}.apoiar{display:inline-block;background:#111827;border:1p
 .iss{font-size:30px;text-align:center;line-height:34px;filter:drop-shadow(0 0 9px #a855f7)}
 .aprs{width:13px;height:13px;border-radius:50%;background:#c084fc;border:2px solid #f5d0fe;box-shadow:0 0 9px #a855f7}
 .aprs-lab{background:#0b0618cc!important;color:#e9d5ff!important;border:1px solid #7e22ce!important;border-radius:6px!important;font-size:10px!important;font-weight:700;box-shadow:none!important;padding:1px 4px!important}
-.aprs-lab:before{display:none}.leaflet-popup-content{font-size:14px}.leaflet-container{background:#05080f}
+.aprs-lab:before{display:none}.leaflet-popup-content{font-size:14px}.leaflet-container{background:#05080f}.leaflet-tile-pane{filter:invert(92%) hue-rotate(185deg) brightness(.92) contrast(.92)}
 </style></head><body>
 <header><img src="logo.svg" alt="Logo devlabio Aviões: avião, órbita da ISS e ondas APRS"><div><h1>devlabio Aviões</h1><div class="sub">Aviões + ISS + APRS · ao vivo</div></div><div class="sp"></div><button id="instalar"><img src="logo.svg" alt="">Instalar</button></header>
 <nav><button id="b-avioes" class="on">✈️ Aviões</button><button id="b-iss">🛰️ ISS</button><button id="b-aprs">📡 APRS</button></nav>
 <div id="estado">A carregar aviões sobre Portugal…</div><div id="mapa"></div>
 <div id="info">Toca num avião para ver indicativo, altitude e velocidade.</div>
 <footer><a class="apoiar" href="https://buymeacoffee.com/devlabio" target="_blank" rel="noopener">☕ Apoiar devlabio</a><br>
-Fontes: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a> · <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · <a href="https://wheretheiss.at" target="_blank" rel="noopener">wheretheiss.at</a> · APRS via aprsnet.uk · Mapa © OpenStreetMap © CARTO<br>
+Fontes: <a href="https://adsb.fi" target="_blank" rel="noopener">adsb.fi</a> · <a href="https://www.adsb.lol" target="_blank" rel="noopener">adsb.lol</a> · <a href="https://wheretheiss.at" target="_blank" rel="noopener">wheretheiss.at</a> · APRS via aprsnet.uk · Mapa © OpenStreetMap<br>
 © 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 'use strict';const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mapa=L.map('mapa',{worldCopyJump:true}).setView([39.6,-8.6],7);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:18}).addTo(mapa);
 let modo='avioes';const camadaAvioes=L.layerGroup().addTo(mapa),camadaISS=L.layerGroup(),camadaAPRS=L.layerGroup();
 function estado(t){$('estado').textContent=t}function info(t){$('info').innerHTML=t}
 /* ---------- AVIÕES ---------- */

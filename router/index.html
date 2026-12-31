@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>devlabio Router — Acesso ao Router</title><meta name="description" content="Acesso rápido ao router ZTE DIGI 4G em 192.168.10.1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="icon" href="../logo.jpg">
+<style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Segoe UI',system-ui,sans-serif;background:radial-gradient(700px 400px at 90% -10%,#e6001233,transparent),#050505;color:#fff;min-height:100vh}
+.layout{display:grid;grid-template-columns:210px 1fr;max-width:1180px;margin:auto;min-height:100vh}
+aside{border-right:1px solid #222;padding:22px 16px}.brand{font-size:28px;font-weight:800;letter-spacing:-1px}.brand span{color:#ff1a2b}.digi{color:#fff;font-weight:800;margin:6px 0 28px}.digi b{color:#ff1a2b}nav a{display:block;color:#ddd;text-decoration:none;padding:12px;border-radius:10px;margin:4px 0}nav a.on{background:linear-gradient(90deg,#7a0d16,#2a0508);color:#fff}
+main{padding:28px}h1{font-size:34px;letter-spacing:-1px}.sub{color:#aaa;margin:6px 0 22px}.sub i{color:#22c55e;font-style:normal}.exemplo{display:inline-block;border:1px solid #e60012;color:#ff6b76;border-radius:999px;padding:3px 10px;font-size:12px;margin-left:8px;vertical-align:middle}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.card,.panel{background:#111;border:1px solid #262626;border-radius:16px;padding:20px;text-align:center}.ico{font-size:38px;color:#ff1a2b}.card small{display:block;color:#aaa;margin:8px}.card b{font-size:26px}.card p{color:#999;font-size:13px;margin-top:6px}
+.row{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px}.panel{text-align:left}.panel h2{font-size:17px;margin-bottom:16px}.bar{height:8px;background:#2a2a2a;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff1a2b,#ff5a4e)}.kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #222;color:#bbb}.kv b{color:#fff}
+h2.sec{margin:26px 0 14px}.devs{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.dev{background:#111;border:1px solid #262626;border-radius:16px;padding:18px;text-align:center;color:#999}.dev div{font-size:36px}.dev b{display:block;color:#fff;margin:10px 0 4px}
+.abrir{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:24px;color:#999}.btn{background:linear-gradient(90deg,#e60012,#ff2a1f);color:#fff;text-decoration:none;font-weight:800;font-size:19px;padding:17px 42px;border-radius:14px;box-shadow:0 14px 34px #e6001255}
+.instalar{margin-top:14px;background:#1a1a1a;color:#fff;border:1px solid #333;padding:12px 22px;border-radius:999px;font-weight:700;cursor:pointer}
+footer{color:#777;text-align:center;padding:28px;font-size:14px}.feats{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;color:#ccc;margin-top:8px}.feats span b{color:#ff5a4e}
+@media(max-width:760px){.layout{grid-template-columns:1fr}aside{border:0;padding-bottom:0}nav{display:none}main{padding:18px}.cards{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:1fr}.devs{grid-template-columns:repeat(2,1fr)}.abrir{flex-direction:column;align-items:stretch;text-align:center}.btn{text-align:center}}
+</style><script>let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;document.getElementById('inst').style.display='inline-block'});function instalar(){ip?ip.prompt():alert('No menu do browser escolhe Instalar aplicação / Adicionar ao ecrã principal.')}if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></head>
+<body><div class="layout"><aside><div class="brand">ZTE</div><div class="digi"><b>◉</b> DIGI <span style="color:#ff1a2b">4G</span></div>
+<nav><a class="on" href="#">⌂ Visão Geral</a><a href="http://192.168.10.1/">📶 Wi-Fi</a><a href="http://192.168.10.1/">💻 Dispositivos</a><a href="http://192.168.10.1/">📊 Dados</a><a href="http://192.168.10.1/">🔋 Bateria</a><a href="http://192.168.10.1/">⚙ Definições</a></nav></aside>
+<main><h1>Acesso ao Router</h1><p class="sub">ZTE DIGI 4G • Gestão da ligação • <i>●</i> 192.168.10.1</p>
+<p style="color:#ffb3b8;margin-bottom:16px">Os valores reais (sinal, bateria, dados e dispositivos) só aparecem dentro do router — toca em <b>Abrir Router</b>.</p>
+<section class="cards">
+<div class="card"><div class="ico">📶</div><small>Sinal</small><b>—</b><p>Ver no router • 4G</p></div>
+<div class="card"><div class="ico">🔋</div><small>Bateria</small><b>—</b><p>Ver no router</p></div>
+<div class="card"><div class="ico">◉</div><small>Dados utilizados</small><b>—</b><p>Ver no router</p></div>
+<div class="card"><div class="ico">👥</div><small>Dispositivos ligados</small><b>—</b><p><a style="color:#ff5a4e" href="http://192.168.10.1/">Ver lista ›</a></p></div></section>
+<div class="row"><section class="panel"><h2>Consumo de dados</h2><div class="bar"><i></i></div><p style="color:#999;margin-top:12px">Sem dados inventados: o consumo real está na página do router.</p></section>
+<section class="panel"><h2>Ligação atual</h2><div class="kv"><span>Rede</span><b>DIGI 4G</b></div><div class="kv"><span>Velocidade</span><b>—</b></div><div class="kv"><span>IP do Router</span><b>192.168.10.1</b></div></section></div>
+<h2 class="sec">Dispositivos ligados</h2><section class="devs">
+<div class="dev"><div>📱</div><b>Telemóvel</b>Ver no router</div><div class="dev"><div>💻</div><b>Portátil</b>Ver no router</div><div class="dev"><div>📺</div><b>Smart TV</b>Ver no router</div><div class="dev"><div>📱</div><b>Tablet</b>Ver no router</div><div class="dev"><div>🎮</div><b>Consola</b>Ver no router</div></section>
+<div class="abrir"><span>Página de acesso local • 192.168.10.1<br><button class="instalar" id="inst" style="display:none" onclick="instalar()">📲 Instalar devlabio Router</button></span><a class="btn" href="http://192.168.10.1/">Abrir Router ↗</a></div>
+<div class="feats"><span><b>📶</b> Ligação 4G rápida</span><span><b>🛡</b> Gestão simples e segura</span><span><b>📱💻</b> Telemóvel e computador</span></div>
+<footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer></main></div></body></html>

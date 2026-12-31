@@ -88,3 +88,5 @@ new MutationObserver(function(){addLogos();sync()}).observe(document.getElementB
 addLogos();sync();
 })();
 </script>
+
+<script>document.getElementById('audio').addEventListener('pause',function(){var s=document.getElementById('status');if(s&&!/Erro|terminada/.test(s.textContent))s.textContent='⏸ Pausado.'});</script>

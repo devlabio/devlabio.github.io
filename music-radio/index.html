@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>devlabio Music &amp; Radio</title><meta name="description" content="Pesquisa músicas com pré-visualizações de 30s e ouve rádios portuguesas ao vivo.">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#070312">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f1ff;background:radial-gradient(700px 420px at 85% -5%,rgba(124,58,237,.55),transparent 60%),radial-gradient(650px 420px at 0% 10%,rgba(37,99,235,.45),transparent 60%),#070312;min-height:100vh;padding:14px 14px 118px}
+.wrap{max-width:980px;margin:0 auto}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header img{width:54px;height:54px;border-radius:15px;box-shadow:0 10px 28px rgba(124,58,237,.5)}
+h1{font-size:clamp(22px,5vw,34px);margin:0;line-height:1.05}h1 span{background:linear-gradient(90deg,#a78bfa,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:#b9b3d9;font-size:13px;margin-top:3px}.sp{flex:1}
+.btn{border:1px solid rgba(167,139,250,.55);background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}.btn.ghost{background:rgba(255,255,255,.06)}.btn:active{transform:scale(.98)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:6px;border-radius:18px;margin:18px 0 14px;position:sticky;top:8px;z-index:5;backdrop-filter:blur(10px)}
+.tab{border:0;border-radius:13px;padding:12px;font-size:16px;font-weight:800;background:transparent;color:#cfc9ef;cursor:pointer;min-height:48px}.tab.on{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;box-shadow:0 8px 20px rgba(99,102,241,.45)}
+.note{color:#b9b3d9;font-size:13px;line-height:1.45}.search{display:flex;gap:8px;margin:10px 0}.search input{flex:1;min-width:0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;color:#fff;padding:12px 14px;font-size:16px;min-height:48px}.search input::placeholder{color:#8f89b5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:12px;overflow:hidden}.card img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#1b1435}.card h3{font-size:15px;margin:9px 0 2px;line-height:1.25;overflow-wrap:anywhere}.card p{margin:0;color:#aaa4cc;font-size:13px;overflow-wrap:anywhere}.row{display:flex;gap:8px;margin-top:10px}.play{flex:1;border:0;border-radius:11px;padding:10px;background:linear-gradient(135deg,#8b5cf6,#0ea5e9);color:#fff;font-weight:800;cursor:pointer;min-height:44px;font-size:14px}.fav{width:46px;border-radius:11px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#ffd166;font-size:19px;cursor:pointer;min-height:44px}.badge{display:inline-block;margin-top:7px;font-size:11px;font-weight:700;color:#7dd3fc;border:1px solid rgba(125,211,252,.4);padding:2px 7px;border-radius:999px}
+.radio{display:flex;align-items:center;gap:11px}.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--c1),var(--c2));font-size:15px}.radio .info{flex:1;min-width:0}.radio h3{margin:0}.radio .row{margin:0}.radio .play{flex:0 0 52px;padding:10px 0}
+#player{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;max-width:980px;margin:0 auto;background:rgba(18,12,38,.94);border:1px solid rgba(167,139,250,.45);border-radius:19px;padding:10px 12px;display:flex;align-items:center;gap:11px;box-shadow:0 16px 40px rgba(0,0,0,.55);backdrop-filter:blur(12px)}
+#pp{width:52px;height:52px;flex:0 0 52px;border-radius:50%;border:0;background:linear-gradient(135deg,#a855f7,#0284c7);color:#fff;font-size:21px;cursor:pointer}#now{flex:1;min-width:0}#now b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}#status{color:#aaa4cc;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#status.err{color:#fda4af;white-space:normal}input[type=range]{width:86px;accent-color:#8b5cf6}
+footer{text-align:center;color:#8f89b5;font-size:13px;margin:26px 0 8px;line-height:2}h2{font-size:18px;margin:18px 0 4px}.hide{display:none!important}#installHelp{background:rgba(124,58,237,.16);border:1px solid rgba(167,139,250,.45);border-radius:14px;padding:11px 13px;font-size:13px;line-height:1.5;margin-top:12px}
+@media(max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}input[type=range]{width:58px}header img{width:46px;height:46px}.btn{padding:9px 12px}}
+</style></head><body><div class="wrap">
+<header><img src="icon.svg" alt="Ícone Music &amp; Radio"><div><h1>devlabio <span>Music &amp; Radio</span></h1><div class="sub">Música e rádios portuguesas, num só lugar 🎧</div></div><div class="sp"></div><button class="btn" id="install">⬇️ Instalar app</button><a class="btn ghost" href="https://buymeacoffee.com/devlabio" target="_blank" rel="noopener">☕ Apoiar devlabio</a></header>
+<div id="installHelp" class="hide">Para instalar: no Chrome, toca no menu <b>⋮</b> → <b>Instalar aplicação</b> / <b>Adicionar ao ecrã principal</b>. No iPhone/Safari: <b>Partilhar</b> → <b>Adicionar ao ecrã principal</b>.</div>
+<nav class="tabs"><button class="tab on" id="tabMusic">🎵 Music</button><button class="tab" id="tabRadio">📻 Radio</button></nav>
+<section id="musicSec">
+<form class="search" id="searchForm"><input id="q" type="search" placeholder="Pesquisar música ou artista…" aria-label="Pesquisar música ou artista" autocomplete="off"><button class="btn" type="submit">🔎 Pesquisar</button></form>
+<p class="note">Fonte: <b>iTunes Search API (Apple)</b>. Os resultados tocam uma <b>pré-visualização de 30 segundos</b> — não é a música completa nem download.</p>
+<div id="favMusicWrap" class="hide"><h2>⭐ Músicas favoritas</h2><div class="grid" id="favMusic"></div></div>
+<h2 id="resultsTitle">Sugestões</h2><p class="note" id="searchMsg">A carregar sugestões…</p><div class="grid" id="results"></div>
+</section>
+<section id="radioSec" class="hide">
+<p class="note">Rádios portuguesas ao vivo, a tocar dentro da página. Streams públicos das próprias emissoras. Se uma falhar, o erro aparece no leitor em baixo.</p>
+<div class="grid" id="radios" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
+</section>
+<footer>© 2026 devlabio · Site criado por Mandy, secretária do Nuno<br><a class="btn ghost" href="https://buymeacoffee.com/devlabio" target="_blank" rel="noopener">☕ Apoiar devlabio</a></footer>
+</div>
+<div id="player"><button id="pp" aria-label="Tocar ou pausar">▶️</button><div id="now"><b id="nowTitle">Nada a tocar</b><div id="status">Escolhe uma música ou uma rádio.</div></div><label aria-label="Volume">🔊 <input id="vol" type="range" min="0" max="1" step="0.05" value="0.9"></label></div>
+<audio id="audio" preload="none"></audio>
+<script>
+const $=s=>document.querySelector(s),audio=$('#audio');let current=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let favR=load('mr_fav_radio',[]),favM=load('mr_fav_music',[]);
+const STATIONS=[
+{name:'Antena 1',desc:'RTP · notícias e música',url:'https://radiocast.rtp.pt/antena180a.mp3',ini:'A1',c:['#7c3aed','#2563eb']},
+{name:'Antena 2',desc:'RTP · clássica e cultura',url:'https://radiocast.rtp.pt/antena280a.mp3',ini:'A2',c:['#6d28d9','#0ea5e9']},
+{name:'Antena 3',desc:'RTP · música nova',url:'https://radiocast.rtp.pt/antena380a.mp3',ini:'A3',c:['#9333ea','#2563eb']},
+{name:'RFM',desc:'Só grandes músicas',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RFMAAC_SC',ini:'RFM',c:['#db2777','#7c3aed']},
+{name:'Rádio Comercial',desc:'A rádio mais ouvida',url:'https://stream-icy.bauermedia.pt/comercial.mp3',ini:'RC',c:['#f59e0b','#db2777']},
+{name:'M80',desc:'Clássicos dos 70, 80 e 90',url:'https://stream-icy.bauermedia.pt/m80.mp3',ini:'M80',c:['#0ea5e9','#22c55e']},
+{name:'Cidade FM',desc:'Hits e música urbana',url:'https://stream-icy.bauermedia.pt/cidade.mp3',ini:'CF',c:['#2563eb','#06b6d4']},
+{name:'Mega Hits',desc:'Dance e pop jovem',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/MEGA_HITS_SC',ini:'MH',c:['#a855f7','#ec4899']},
+{name:'TSF',desc:'Rádio notícias',url:'https://directo.tsf.pt/tsfdirecto.mp3',ini:'TSF',c:['#dc2626','#7c2d12']}];
+function setStatus(t,err){const s=$('#status');s.textContent=t;s.className=err?'err':''}
+function playItem(title,url,kind){if(current&&current.url===url&&!audio.paused){audio.pause();return}current={title,url,kind};$('#nowTitle').textContent=title;setStatus('A ligar…');audio.src=url;audio.play().then(()=>setStatus(kind==='radio'?'🔴 Ao vivo':'🎵 Pré-visualização de 30s (iTunes)')).catch(()=>setStatus('⚠️ Não consegui tocar. Verifica a ligação ou tenta outra vez.',1))}
+audio.addEventListener('playing',()=>{$('#pp').textContent='⏸️';if(current)setStatus(current.kind==='radio'?'🔴 Ao vivo':'🎵 Pré-visualização de 30s (iTunes)')});
+audio.addEventListener('pause',()=>$('#pp').textContent='▶️');
+audio.addEventListener('ended',()=>setStatus('Pré-visualização terminada (30s).'));
+audio.addEventListener('error',()=>{if(current)setStatus('⚠️ Erro no stream de “'+current.title+'”. Tenta outra rádio/música.',1)});
+$('#pp').onclick=()=>{if(!current){setStatus('Escolhe primeiro uma música ou rádio.',1);return}audio.paused?audio.play().catch(()=>setStatus('⚠️ Não consegui tocar.',1)):audio.pause()};
+$('#vol').oninput=e=>audio.volume=+e.target.value;audio.volume=.9;
+function showTab(radio){$('#musicSec').classList.toggle('hide',radio);$('#radioSec').classList.toggle('hide',!radio);$('#tabMusic').classList.toggle('on',!radio);$('#tabRadio').classList.toggle('on',radio)}
+$('#tabMusic').onclick=()=>showTab(false);$('#tabRadio').onclick=()=>showTab(true);
+function renderRadios(){const list=[...STATIONS].sort((a,b)=>(favR.includes(b.name)?1:0)-(favR.includes(a.name)?1:0));$('#radios').innerHTML=list.map(s=>`<div class="card radio"><div class="avatar" style="--c1:${s.c[0]};--c2:${s.c[1]}">${s.ini}</div><div class="info"><h3>${esc(s.name)}</h3><p>${esc(s.desc)}</p></div><div class="row"><button class="play" data-radio="${esc(s.name)}" aria-label="Ouvir ${esc(s.name)}">▶️</button><button class="fav" data-favr="${esc(s.name)}" aria-label="Favorito ${esc(s.name)}">${favR.includes(s.name)?'⭐':'☆'}</button></div></div>`).join('')}
+$('#radios').addEventListener('click',e=>{const p=e.target.closest('[data-radio]'),f=e.target.closest('[data-favr]');if(p){const s=STATIONS.find(x=>x.name===p.dataset.radio);playItem('📻 '+s.name,s.url,'radio')}if(f){const n=f.dataset.favr;favR=favR.includes(n)?favR.filter(x=>x!==n):[...favR,n];save('mr_fav_radio',favR);renderRadios()}});
+let songs=[];
+function songCard(s,i){return `<div class="card"><img loading="lazy" src="${esc(s.artwork)}" alt=""><h3>${esc(s.title)}</h3><p>${esc(s.artist)}</p><span class="badge">pré-visualização 30s · iTunes</span><div class="row"><button class="play" data-song="${i}">▶️ Ouvir</button><button class="fav" data-favm="${i}" aria-label="Favorito">${favM.some(x=>x.id===s.id)?'⭐':'☆'}</button></div></div>`}
+function renderFavMusic(){$('#favMusicWrap').classList.toggle('hide',!favM.length);$('#favMusic').innerHTML=favM.map((s,i)=>songCard(s,'f'+i)).join('')}
+function handleSongClick(e){const p=e.target.closest('[data-song]'),f=e.target.closest('[data-favm]');const get=k=>String(k).startsWith('f')?favM[+String(k).slice(1)]:songs[+k];if(p){const s=get(p.dataset.song);if(s)playItem('🎵 '+s.title+' — '+s.artist,s.preview,'music')}if(f){const s=get(f.dataset.favm);if(!s)return;favM=favM.some(x=>x.id===s.id)?favM.filter(x=>x.id!==s.id):[...favM,s];save('mr_fav_music',favM);renderFavMusic();$('#results').innerHTML=songs.map(songCard).join('')}}
+$('#results').addEventListener('click',handleSongClick);$('#favMusic').addEventListener('click',handleSongClick);
+async function search(term,title){$('#resultsTitle').textContent=title;$('#searchMsg').textContent='A pesquisar no iTunes…';try{const r=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(term)+'&media=music&entity=song&limit=24&country=PT');if(!r.ok)throw 0;const d=await r.json();songs=(d.results||[]).filter(x=>x.previewUrl).map(x=>({id:x.trackId,title:x.trackName,artist:x.artistName,artwork:(x.artworkUrl100||'').replace('100x100','300x300'),preview:x.previewUrl}));$('#results').innerHTML=songs.map(songCard).join('');$('#searchMsg').textContent=songs.length?songs.length+' resultados · pré-visualizações de 30s da Apple/iTunes.':'Sem resultados com pré-visualização. Tenta outro nome.'}catch(e){$('#searchMsg').textContent='⚠️ A pesquisa falhou (sem ligação?). Tenta outra vez.'}}
+$('#searchForm').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(q)search(q,'Resultados para “'+q+'”')};
+renderRadios();renderFavMusic();search('música portuguesa','Sugestões');
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+$('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else{$('#installHelp').classList.toggle('hide');$('#installHelp').scrollIntoView({behavior:'smooth',block:'center'})}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

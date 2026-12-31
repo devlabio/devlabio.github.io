@@ -12,7 +12,7 @@ let canal=Math.min(16,Math.max(1,parseInt(new URLSearchParams(location.search).g
 $('nome').value=localStorage.getItem('walkie-nome')||'';$('nome').oninput=()=>localStorage.setItem('walkie-nome',$('nome').value);
 const nome=()=>$('nome').value.trim()||'Sem nome';
 const meuId=Math.random().toString(36).slice(2,10);
-let dentro=false,stream=null,falando=false,actx=null;
+let dentro=false,stream=null,falando=false,actx=null,grav=null,partesGrav=[],clips={};
 const pres=new Map(),pcs=new Map(); // pres: canal/id->{n,t}; pcs:id->{pc,n,ultimaOferta}
 const botoes=[];
 for(let i=1;i<=16;i++){const b=document.createElement('button');b.className='canal';b.innerHTML=i+'<span class="dot"></span><span class="cnt"></span>';b.onclick=()=>{if(dentro)return;canal=i;history.replaceState(null,'','?canal='+i);pintar()};$('canais').appendChild(b);botoes.push(b)}
@@ -36,7 +36,7 @@ function ligarMQTT(){ws=new WebSocket(brokers[brokerIdx%brokers.length],'mqtt');
  ws.onclose=()=>{ligado=false;if(dentro)$('estado').textContent='A religar ao servidor de ligação…';brokerIdx++;setTimeout(ligarMQTT,1500)};
  ws.onerror=()=>{try{ws.close()}catch(e){}};}
 function processar(){while(buf.length>=2){let mult=1,len=0,i=1,b;do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*mult;mult*=128}while(b&128);if(buf.length<i+len)return;const tipo=buf[0]>>4,corpo=buf.slice(i,i+len);buf=buf.slice(i+len);
- if(tipo===2){ligado=true;subscrever(['devlabio/walkie/v2/+/p/+','devlabio/walkie/v2/c'+canal+'/s/'+meuId,'devlabio/walkie/v2/c'+canal+'/fala']);if(dentro){anunciar();$('estado').textContent='● No canal '+canal}}
+ if(tipo===2){ligado=true;subscrever(['devlabio/walkie/v2/+/p/+','devlabio/walkie/v2/c'+canal+'/s/'+meuId,'devlabio/walkie/v2/c'+canal+'/fala','devlabio/walkie/v2/c'+canal+'/clip']);if(dentro){anunciar();$('estado').textContent='● No canal '+canal}}
  else if(tipo===3){const tl=(corpo[0]<<8)|corpo[1];const topico=dec.decode(corpo.slice(2,2+tl));const msg=dec.decode(corpo.slice(2+tl));receber(topico,msg)}}}
 setInterval(()=>{if(ligado)enviar(new Uint8Array([0xc0,0]))},20000);
 ligarMQTT();
@@ -48,7 +48,7 @@ function sinal(id,obj){publicar('devlabio/walkie/v2/c'+canal+'/s/'+id,JSON.strin
 function criarPeer(id,n){if(pcs.has(id))return pcs.get(id);const pc=new RTCPeerConnection({iceServers});const reg={pc,n:n||'A ligar…',ultimaOferta:0,fila:[]};pcs.set(id,reg);
  if(stream)stream.getTracks().forEach(t=>pc.addTrack(t,stream));
  pc.onicecandidate=e=>{if(e.candidate)sinal(id,{tipo:'ice',c:e.candidate})};
- pc.ontrack=e=>{let a=document.getElementById('a-'+id);if(!a){a=document.createElement('audio');a.id='a-'+id;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.play().catch(()=>{})};
+ pc.ontrack=e=>{let a=document.getElementById('a-'+id);if(!a){a=document.createElement('audio');a.id='a-'+id;a.autoplay=true;a.playsInline=true;document.body.appendChild(a)}a.srcObject=e.streams[0];a.muted=false;a.volume=1;a.play().catch(()=>setTimeout(()=>a.play().catch(()=>{}),1000))};
  pc.onconnectionstatechange=()=>{if(pc.connectionState==='connected'){$('erro').textContent='';$('estado').textContent='● No canal '+canal+' · voz ligada ✓'}else if(['failed','disconnected'].includes(pc.connectionState)&&dentro){$('erro').textContent='Ligação de voz com '+reg.n+' falhou ('+pc.connectionState+'). A tentar outra vez…';if(meuId<id){reg.ultimaOferta=0;setTimeout(()=>ofertar(id,reg.n),1000)}}};  pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed'&&meuId<id){reg.ultimaOferta=0;setTimeout(()=>ofertar(id,reg.n),1000)}};
  return reg}
 function fecharPeer(id){const r=pcs.get(id);if(r){try{r.pc.close()}catch(e){}pcs.delete(id)}const a=document.getElementById('a-'+id);if(a)a.remove()}
@@ -56,7 +56,7 @@ async function ofertar(id,n){const r=criarPeer(id,n);if(Date.now()-r.ultimaOfert
 async function receber(topico,msg){let d;try{d=JSON.parse(msg)}catch(e){return}const partes=topico.split('/');
  if(partes[4]==='p'){const c=+partes[3].slice(1),id=partes[5];pres.set(c+'/'+id,{n:d.n||'Sem nome',t:Date.now()});pintar();if(dentro&&c===canal&&id!==meuId){presenca();if(meuId<id)ofertar(id,d.n);else criarPeer(id,d.n)}return}
  if(!dentro)return;
- if(partes[4]==='fala'){if(d.de!==meuId){$('quem').textContent=d.on?('🔊 '+d.n+' a falar…'):'';bip(d.on?880:660)}return}
+ if(partes[4]==='clip'){if(d.de!==meuId){const k=d.de+d.id;clips[k]=clips[k]||{partes:[],total:d.total,mime:d.mime,n:d.n};clips[k].partes[d.i]=d.dados;if(clips[k].partes.filter(Boolean).length===d.total){const b64=clips[k].partes.join('');const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);const a=new Audio(URL.createObjectURL(new Blob([bytes],{type:d.mime||'audio/webm'})));a.volume=1;$('quem').textContent='🔊 Mensagem de '+d.n;a.play().catch(()=>{$('erro').textContent='Toca no ecrã para ouvir a mensagem de '+d.n});delete clips[k]}}return}  if(partes[4]==='fala'){if(d.de!==meuId){$('quem').textContent=d.on?('🔊 '+d.n+' a falar…'):'';bip(d.on?880:660)}return}
  if(partes[4]==='s'&&d.de&&d.de!==meuId){const r=criarPeer(d.de,d.n);try{
   if(d.tipo==='offer'){await r.pc.setRemoteDescription(d.sdp);for(const c of r.fila)await r.pc.addIceCandidate(c).catch(()=>{});r.fila=[];const a=await r.pc.createAnswer();await r.pc.setLocalDescription(a);sinal(d.de,{tipo:'answer',sdp:a})}
   else if(d.tipo==='answer'){if(r.pc.signalingState!=='stable'){await r.pc.setRemoteDescription(d.sdp);for(const c of r.fila)await r.pc.addIceCandidate(c).catch(()=>{});r.fila=[]}}
@@ -65,14 +65,14 @@ async function receber(topico,msg){let d;try{d=JSON.parse(msg)}catch(e){return}c
 $('entrar').onclick=async()=>{if(dentro)return;const ocup=[...pres.keys()].filter(k=>+k.split('/')[0]===canal).length;if(ocup>=2){$('erro').textContent='Canal cheio — escolhe outro canal.';$('estado').textContent='Canal '+canal+' cheio (2/2)';return}$('erro').textContent='';$('estado').textContent='A ligar…';
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});stream.getAudioTracks().forEach(t=>t.enabled=false);
   dentro=true;pres.set(canal+'/'+meuId,{n:nome(),t:Date.now()});
-  if(ligado){subscrever(['devlabio/walkie/v2/c'+canal+'/s/'+meuId,'devlabio/walkie/v2/c'+canal+'/fala']);anunciar()}
+  if(ligado){subscrever(['devlabio/walkie/v2/c'+canal+'/s/'+meuId,'devlabio/walkie/v2/c'+canal+'/fala','devlabio/walkie/v2/c'+canal+'/clip']);anunciar()}
   $('estado').textContent=ligado?('● No canal '+canal):'A ligar ao servidor…';$('entrar').disabled=true;$('sair').disabled=false;$('ptt').disabled=false;pintar();presenca();
   // ligar a quem já cá estava
   pres.forEach((v,k)=>{const[c,id]=k.split('/');if(+c===canal&&id!==meuId){if(meuId<id)ofertar(id,v.n);else criarPeer(id,v.n)}});
  }catch(e){$('estado').textContent='Fora do canal';$('erro').textContent='Não foi possível entrar: '+e.message+'. Verifica a permissão do microfone.'}};
 $('sair').onclick=()=>{if(falando)soltar();dentro=false;pres.delete(canal+'/'+meuId);[...pcs.keys()].forEach(fecharPeer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('estado').textContent='Fora do canal';$('presenca').textContent='Escolhe o canal e prime Entrar.';$('quem').textContent='';$('entrar').disabled=false;$('sair').disabled=true;$('ptt').disabled=true;pintar()};
-function carregar(e){e.preventDefault();if(!dentro||falando)return;falando=true;stream.getAudioTracks().forEach(t=>t.enabled=true);$('ptt').classList.add('falando');$('quem').textContent='🔊 Tu a falar…';bip(880);publicar('devlabio/walkie/v2/c'+canal+'/fala',JSON.stringify({de:meuId,n:nome(),on:true}))}
-function soltar(){if(!falando)return;falando=false;if(stream)stream.getAudioTracks().forEach(t=>t.enabled=false);$('ptt').classList.remove('falando');$('quem').textContent='';bip(660);publicar('devlabio/walkie/v2/c'+canal+'/fala',JSON.stringify({de:meuId,n:nome(),on:false}))}
+function carregar(e){e.preventDefault();if(!dentro||falando)return;falando=true;stream.getAudioTracks().forEach(t=>t.enabled=true);document.querySelectorAll('audio').forEach(a=>{a.muted=false;a.volume=1;a.play().catch(()=>{})});try{partesGrav=[];grav=new MediaRecorder(stream);grav.ondataavailable=ev=>{if(ev.data.size)partesGrav.push(ev.data)};grav.onstop=async()=>{const ligadoVoz=[...pcs.values()].some(r=>r.pc.connectionState==='connected');if(ligadoVoz||!partesGrav.length)return;const blob=new Blob(partesGrav,{type:grav.mimeType||'audio/webm'});const buf=new Uint8Array(await blob.arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode(...buf.subarray(i,i+8192));const b64=btoa(bin);const total=Math.ceil(b64.length/10000),id=Date.now();for(let i=0;i<total;i++)publicar('devlabio/walkie/v2/c'+canal+'/clip',JSON.stringify({de:meuId,n:nome(),id,i,total,mime:blob.type,dados:b64.slice(i*10000,(i+1)*10000)}))};grav.start()}catch(err){grav=null}$('ptt').classList.add('falando');$('quem').textContent='🔊 Tu a falar…';bip(880);publicar('devlabio/walkie/v2/c'+canal+'/fala',JSON.stringify({de:meuId,n:nome(),on:true}))}
+function soltar(){if(!falando)return;falando=false;if(grav&&grav.state!=='inactive')try{grav.stop()}catch(e){}if(stream)stream.getAudioTracks().forEach(t=>t.enabled=false);$('ptt').classList.remove('falando');$('quem').textContent='';bip(660);publicar('devlabio/walkie/v2/c'+canal+'/fala',JSON.stringify({de:meuId,n:nome(),on:false}))}
 const ptt=$('ptt');ptt.addEventListener('pointerdown',carregar);['pointerup','pointercancel','pointerleave'].forEach(ev=>ptt.addEventListener(ev,soltar));
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&document.activeElement!==$('nome'))carregar(e)});addEventListener('keyup',e=>{if(e.code==='Space')soltar()});
 let instalarEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalarEv=e;$('instalar').style.display='block'});

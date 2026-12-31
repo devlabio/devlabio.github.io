@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>devlabio Mix — mesa de mistura DJ</title>
+<meta name="description" content="Dois decks, crossfader e as tuas músicas do aparelho, sem enviar nada para servidor.">
+<meta name="theme-color" content="#030712">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="logo.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#eef2ff;background:radial-gradient(700px 420px at 12% 0,rgba(124,58,237,.42),transparent 65%),radial-gradient(700px 420px at 92% 8%,rgba(34,211,238,.30),transparent 65%),#030712;min-height:100vh;padding:14px}
+.wrap{max-width:1080px;margin:auto}header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}header img{width:64px;height:64px;border-radius:16px;box-shadow:0 0 28px rgba(124,58,237,.65)}h1{margin:0;font-size:clamp(28px,6vw,46px);letter-spacing:-1px}h1 span{background:linear-gradient(90deg,#a78bfa,#38bdf8,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{margin:2px 0 0;color:#a5b4fc;font-size:14px}.sp{flex:1}
+button,.choose{font:inherit;font-weight:750;border:1px solid rgba(167,139,250,.55);color:#fff;background:linear-gradient(135deg,rgba(124,58,237,.55),rgba(8,145,178,.45));border-radius:14px;padding:11px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;min-height:46px}button:active,.choose:active{transform:scale(.98)}#instalar img{width:26px;height:26px;border-radius:7px}
+.mesa{background:linear-gradient(160deg,rgba(30,27,75,.92),rgba(2,6,23,.96) 55%,rgba(8,47,73,.9));border:1px solid rgba(129,140,248,.45);border-radius:24px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.deck{min-width:0;background:rgba(2,6,23,.62);border:1px solid rgba(148,163,255,.28);border-radius:20px;padding:14px;text-align:center}.deck.b{border-color:rgba(34,211,238,.4)}.tag{display:inline-block;font-weight:900;letter-spacing:2px;padding:4px 12px;border-radius:999px;background:rgba(124,58,237,.35);color:#ddd6fe}.b .tag{background:rgba(8,145,178,.35);color:#cffafe}
+.prato{width:min(190px,72%);aspect-ratio:1;margin:14px auto;border-radius:50%;background:repeating-radial-gradient(circle,#111827 0 10px,#1e1b4b 11px 13px,#020617 14px 24px);border:3px solid #8b5cf6;box-shadow:0 0 26px rgba(139,92,246,.55),inset 0 0 34px #000;position:relative}.b .prato{border-color:#22d3ee;box-shadow:0 0 26px rgba(34,211,238,.5),inset 0 0 34px #000}.prato:after{content:'';position:absolute;inset:39%;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#22d3ee)}.prato:before{content:'';position:absolute;left:50%;top:7%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#e0e7ff;z-index:1}.tocar .prato{animation:gira 2.4s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.nome{min-height:42px;font-weight:750;overflow-wrap:anywhere;color:#e0e7ff}.choose{width:100%;font-size:15px}input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.play{width:72px;height:72px;border-radius:50%;font-size:30px;margin:14px auto 8px;background:linear-gradient(135deg,#7c3aed,#0891b2);box-shadow:0 0 24px rgba(124,58,237,.7);padding:0}
+label.lab{display:block;text-align:left;color:#a5b4fc;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin:12px 0 4px}input[type=range]{width:100%;accent-color:#8b5cf6;height:34px;margin:0}.b input[type=range]{accent-color:#22d3ee}.tempos{display:flex;justify-content:space-between;color:#94a3b8;font-size:12px;font-variant-numeric:tabular-nums}
+.cross{margin-top:14px;background:rgba(2,6,23,.66);border:1px solid rgba(148,163,255,.3);border-radius:20px;padding:14px 18px}.cross .lab{text-align:center;margin-top:0}.crossrow{display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:10px;font-size:24px;font-weight:950}.crossrow .ca{color:#c4b5fd}.crossrow .cb{color:#67e8f9;text-align:right}#crossfader{accent-color:#38bdf8;height:44px}.centro{text-align:center;color:#64748b;font-size:12px;margin-top:-4px}
+.nota{color:#a5b4fc;font-size:14px;line-height:1.55}.ajuda{display:none;background:rgba(30,27,75,.85);border:1px solid rgba(167,139,250,.5);border-radius:16px;padding:12px 16px;margin-top:12px;line-height:1.55}.ajuda.aberta{display:block}footer{text-align:center;color:#94a3b8;margin:22px 0 8px;font-size:14px;line-height:2}footer a{color:#facc15;font-weight:800;text-decoration:none}.teste{background:rgba(15,23,42,.8);font-size:14px;padding:9px 12px;min-height:42px}
+@media(max-width:560px){body{padding:10px}header img{width:52px;height:52px}.mesa{padding:10px;border-radius:20px}.decks{gap:8px}.deck{padding:10px 8px;border-radius:16px}.choose{font-size:13px;padding:10px 6px}.play{width:60px;height:60px;font-size:25px}.nome{font-size:13px}button{padding:10px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><img src="logo.svg" alt="Logo devlabio Mix: dois pratos de DJ com ondas de som"><div><h1>devlabio <span>Mix</span></h1><p class="sub">Mesa de mistura · as músicas ficam no teu aparelho</p></div><div class="sp"></div><button id="instalar" type="button"><img src="logo.svg" alt="">⬇️ Instalar app</button><button id="ecra" type="button">⛶ Ecrã inteiro</button></header>
+<main class="mesa">
+<section class="decks">
+<article class="deck a" id="deckA"><span class="tag">DECK A</span><div class="prato" aria-hidden="true"></div><p class="nome" id="nomeA">Sem música escolhida</p><label class="choose" for="ficheiroA">🎵 Escolher música A</label><input id="ficheiroA" type="file" accept="audio/*"><br><button class="play" id="playA" type="button" aria-label="Play ou pausa do deck A">▶</button><label class="lab" for="progA">Progresso</label><input id="progA" type="range" min="0" max="1000" value="0"><div class="tempos"><span id="atualA">0:00</span><span id="totalA">0:00</span></div><label class="lab" for="volA">🔊 Volume A</label><input id="volA" type="range" min="0" max="100" value="90"></article>
+<article class="deck b" id="deckB"><span class="tag">DECK B</span><div class="prato" aria-hidden="true"></div><p class="nome" id="nomeB">Sem música escolhida</p><label class="choose" for="ficheiroB">🎵 Escolher música B</label><input id="ficheiroB" type="file" accept="audio/*"><br><button class="play" id="playB" type="button" aria-label="Play ou pausa do deck B">▶</button><label class="lab" for="progB">Progresso</label><input id="progB" type="range" min="0" max="1000" value="0"><div class="tempos"><span id="atualB">0:00</span><span id="totalB">0:00</span></div><label class="lab" for="volB">🔊 Volume B</label><input id="volB" type="range" min="0" max="100" value="90"></article>
+</section>
+<section class="cross"><label class="lab" for="crossfader">Crossfader</label><div class="crossrow"><span class="ca">A</span><input id="crossfader" type="range" min="0" max="100" value="50" aria-label="Crossfader entre deck A e deck B"><span class="cb">B</span></div><div class="centro">◀ só A &nbsp;·&nbsp; centro: os dois &nbsp;·&nbsp; só B ▶</div></section>
+<p class="nota">Escolhe uma música em cada deck, carrega play nos dois e desliza o crossfader para passar de uma para a outra. Os ficheiros são lidos localmente pelo browser — não são enviados para nenhum servidor.</p>
+<button class="teste" id="teste" type="button">🎧 Sem músicas à mão? Gerar som de teste nos dois decks</button>
+<div class="ajuda" id="ajuda"><strong>Instalar no Chrome:</strong> se não aparecer a janela de instalação, abre o menu <strong>⋮</strong> do Chrome e escolhe <strong>“Instalar aplicação”</strong> ou <strong>“Adicionar ao ecrã principal”</strong>. Depois abre o <strong>Mix (devlabio)</strong> pelo ícone novo.</div>
+</main>
+<footer><a href="https://buymeacoffee.com/devlabio" target="_blank" rel="noopener">☕ Apoiar devlabio</a><br>© 2026 devlabio · Site criado por Mandy, secretária do Nuno</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const decks={A:{audio:new Audio(),url:null},B:{audio:new Audio(),url:null}};
+function fmt(s){if(!isFinite(s)||s<0)s=0;const m=Math.floor(s/60),r=Math.floor(s%60);return m+':'+String(r).padStart(2,'0')}
+function ganhos(){const x=$('crossfader').value/100;decks.A.audio.volume=($('volA').value/100)*Math.sqrt(1-x);decks.B.audio.volume=($('volB').value/100)*Math.sqrt(x)}
+function ligar(k){const d=decks[k],a=d.audio;a.preload='metadata';
+$('ficheiro'+k).addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(d.url)URL.revokeObjectURL(d.url);d.url=URL.createObjectURL(f);a.src=d.url;$('nome'+k).textContent=f.name;$('prog'+k).value=0});
+$('play'+k).addEventListener('click',async()=>{if(!a.src){$('nome'+k).textContent='Escolhe primeiro uma música 🎵';return}try{if(a.paused)await a.play();else a.pause()}catch(err){$('nome'+k).textContent='Não consegui tocar este ficheiro.'}});
+a.addEventListener('play',()=>{$('play'+k).textContent='⏸';$('deck'+k).classList.add('tocar')});
+a.addEventListener('pause',()=>{$('play'+k).textContent='▶';$('deck'+k).classList.remove('tocar')});
+a.addEventListener('ended',()=>{$('play'+k).textContent='▶';$('deck'+k).classList.remove('tocar')});
+a.addEventListener('loadedmetadata',()=>{$('total'+k).textContent=fmt(a.duration)});
+a.addEventListener('timeupdate',()=>{$('atual'+k).textContent=fmt(a.currentTime);if(a.duration)$('prog'+k).value=Math.round(a.currentTime/a.duration*1000)});
+$('prog'+k).addEventListener('input',e=>{if(a.duration)a.currentTime=e.target.value/1000*a.duration});
+$('vol'+k).addEventListener('input',ganhos)}
+ligar('A');ligar('B');$('crossfader').addEventListener('input',ganhos);ganhos();
+function wav(freq){const sr=22050,seg=sr/2,n=seg*8,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);const txt=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};txt(0,'RIFF');v.setUint32(4,36+n*2,true);txt(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,'data');v.setUint32(40,n*2,true);const notas=[1,1.25,1.5,2,1.5,1.25,1,.75];for(let i=0;i<n;i++){const f=freq*notas[Math.floor(i/seg)],t=i/sr,env=Math.min(1,(i%seg)/800)*Math.min(1,(seg-(i%seg))/800);v.setInt16(44+i*2,Math.sin(2*Math.PI*f*t)*9000*env,true)}return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}))}
+$('teste').addEventListener('click',()=>{decks.A.audio.src=wav(330);decks.B.audio.src=wav(440);decks.A.audio.loop=true;decks.B.audio.loop=true;$('nomeA').textContent='Som de teste A (gerado)';$('nomeB').textContent='Som de teste B (gerado)';$('teste').textContent='🎧 Som de teste pronto — carrega play nos dois decks'});
+$('ecra').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}});
+let convite=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();convite=e});
+$('instalar').addEventListener('click',async()=>{if(convite){convite.prompt();await convite.userChoice;convite=null}else{$('ajuda').classList.add('aberta');$('ajuda').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

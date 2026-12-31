@@ -4,4 +4,5 @@ const cams=[['Lisboa',38.722,-9.139,'https://www.skylinewebcams.com/en/webcam/po
 function gps(){desc.textContent='A pedir localização...';navigator.geolocation.getCurrentPosition(async p=>{let{latitude:la,longitude:lo}=p.coords;let name='A minha localização';try{let g=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=pt`)).json();name=g.city||g.locality||name}catch(e){}load(la,lo,name)},e=>{desc.textContent='Localização recusada. A mostrar Loures.';load(38.83,-9.17,'Loures')},{timeout:8000})}
 async function search(){let v=q.value;if(!v)return;let d=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(v)+'&count=1&language=pt')).json();if(d.results)load(d.results[0].latitude,d.results[0].longitude,d.results[0].name)}
 load(38.83,-9.17,'Loures');
-</script></body></html>
+</script><a href="https://buymeacoffee.com/devlabio" target="_blank" rel="noopener">☕ Apoiar devlabio</a>
+</body></html>

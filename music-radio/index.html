@@ -39,7 +39,7 @@ const $=s=>document.querySelector(s),audio=$('#audio');let current=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let favR=load('mr_fav_radio',[]),favM=load('mr_fav_music',[]);
-const STATIONS=[
+const STATIONS=[ {name:'Rádio Orbital',desc:'Loures · 101.9 FM · dance',url:'https://centova.radio.com.pt/proxy/401?mp=/stream',ini:'RO',c:['#f59e0b','#dc2626']},
 {name:'Antena 1',desc:'RTP · notícias e música',url:'https://radiocast.rtp.pt/antena180a.mp3',ini:'A1',c:['#7c3aed','#2563eb']},
 {name:'Antena 2',desc:'RTP · clássica e cultura',url:'https://radiocast.rtp.pt/antena280a.mp3',ini:'A2',c:['#6d28d9','#0ea5e9']},
 {name:'Antena 3',desc:'RTP · música nova',url:'https://radiocast.rtp.pt/antena380a.mp3',ini:'A3',c:['#9333ea','#2563eb']},
@@ -48,7 +48,7 @@ const STATIONS=[
 {name:'M80',desc:'Clássicos dos 70, 80 e 90',url:'https://stream-icy.bauermedia.pt/m80.mp3',ini:'M80',c:['#0ea5e9','#22c55e']},
 {name:'Cidade FM',desc:'Hits e música urbana',url:'https://stream-icy.bauermedia.pt/cidade.mp3',ini:'CF',c:['#2563eb','#06b6d4']},
 {name:'Mega Hits',desc:'Dance e pop jovem',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/MEGA_HITS_SC',ini:'MH',c:['#a855f7','#ec4899']},
-{name:'TSF',desc:'Rádio notícias',url:'https://directo.tsf.pt/tsfdirecto.mp3',ini:'TSF',c:['#dc2626','#7c2d12']}];
+{name:'TSF',desc:'Rádio notícias',url:'https://directo.tsf.pt/tsfdirecto.mp3',ini:'TSF',c:['#dc2626','#7c2d12']}, {name:'Renascença',desc:'Nacional · notícias e música',url:'https://22593.live.streamtheworld.com/RADIO_RENASCENCAAAC.aac',ini:'RR',c:['#2563eb','#0ea5e9']}, {name:'Smooth FM',desc:'Jazz, soul e bossa nova',url:'https://stream-icy.bauermedia.pt/smooth.mp3',ini:'SM',c:['#0ea5e9','#22c55e']}, {name:'Batida FM',desc:'Música urbana · 107.2 Lisboa',url:'https://stream-icy.rayo.pt/batidafm.mp3?direct=true',ini:'BF',c:['#a855f7','#ec4899']}, {name:'Nova Era',desc:'Gaia/Porto · 101.3 FM',url:'https://centova.radio.com.pt/proxy/478?mp=/stream',ini:'NE',c:['#7c3aed','#2563eb']}, {name:'Rádio Festival',desc:'Grande Porto · 107.4 FM',url:'https://servidor23.brlogic.com:7110/live',ini:'FE',c:['#f59e0b','#dc2626']}, {name:'Rádio NoAr',desc:'Porto · música popular',url:'https://radios.justweb.pt/8034/stream',ini:'NA',c:['#22c55e','#0ea5e9']}, {name:'Rádio Maria',desc:'Rádio Maria Portugal',url:'https://dreamsiteradiocp5.com/proxy/rmportugal1?mp=/stream',ini:'RM',c:['#2563eb','#7c3aed']}];
 function setStatus(t,err){const s=$('#status');s.textContent=t;s.className=err?'err':''}
 function playItem(title,url,kind){if(current&&current.url===url&&!audio.paused){audio.pause();return}current={title,url,kind};$('#nowTitle').textContent=title;setStatus('A ligar…');audio.src=url;audio.play().then(()=>setStatus(kind==='radio'?'🔴 Ao vivo':'🎵 Pré-visualização de 30s (iTunes)')).catch(()=>setStatus('⚠️ Não consegui tocar. Verifica a ligação ou tenta outra vez.',1))}
 audio.addEventListener('playing',()=>{$('#pp').textContent='⏸️';if(current)setStatus(current.kind==='radio'?'🔴 Ao vivo':'🎵 Pré-visualização de 30s (iTunes)')});

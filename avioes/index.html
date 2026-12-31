@@ -84,7 +84,7 @@ async function buscarISS(){try{const j=await(await fetch('https://api.wheretheis
 setInterval(()=>{if(modo==='iss')buscarISS()},5000);
 /* ---------- APRS ---------- */
 let ws=null,aprsMarcadores=new Map(),aprsLigado=false;
-function aprsPosicao(cs,lat,lon,extra){if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
+function aprsPosicao(cs,lat,lon,extra){if(!isFinite(lat)||!isFinite(lon)||lat<34||lat>62||lon<-13||lon>30)return;
  let m=aprsMarcadores.get(cs);
  if(!m){if(aprsMarcadores.size>=400)return;m=L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<div class="aprs"></div>',iconSize:[13,13],iconAnchor:[6,6]})}).addTo(camadaAPRS);
   m.bindTooltip(esc(cs),{permanent:true,direction:'top',offset:[0,-8],className:'aprs-lab'});aprsMarcadores.set(cs,m)}
@@ -112,7 +112,7 @@ function mudar(m){modo=m;for(const x of['avioes','iss','aprs'])$('b-'+x).classLi
  mapa.removeLayer(camadaAvioes);mapa.removeLayer(camadaISS);mapa.removeLayer(camadaAPRS);
  if(m==='avioes'){camadaAvioes.addTo(mapa);mapa.setView([39.6,-8.6],7);info('Toca num avião para ver indicativo, altitude e velocidade.');if(avioes.length)desenharAvioes();else buscarAvioes()}
  if(m==='iss'){camadaISS.addTo(mapa);estado('🛰️ A procurar a ISS…');info('A estação espacial é seguida automaticamente no mapa.');buscarISS()}
- if(m==='aprs'){camadaAPRS.addTo(mapa);info('Estações APRS reais à medida que chegam do feed. Toca numa estação para detalhes.');ligarAPRS();
+ if(m==='aprs'){camadaAPRS.addTo(mapa);mapa.setView([43,-2],5);info('Estações APRS reais da Europa à medida que chegam do feed. Toca numa estação para detalhes.');ligarAPRS();
   if(aprsMarcadores.size)estado('📡 APRS ligado (anónimo, só leitura) · '+aprsMarcadores.size+' estações no mapa')}}
 $('b-avioes').onclick=()=>mudar('avioes');$('b-iss').onclick=()=>mudar('iss');$('b-aprs').onclick=()=>mudar('aprs');
 buscarAvioes();

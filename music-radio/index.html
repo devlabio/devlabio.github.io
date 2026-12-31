@@ -73,3 +73,18 @@ let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else{$('#installHelp').classList.toggle('hide');$('#installHelp').scrollIntoView({behavior:'smooth',block:'center'})}};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
+
+<script>
+/* Logos oficiais (favicons dos sites das estações) + play/pausa sincronizado */
+(function(){
+var LOGOS={'Cidade FM':'cidade.fm','Rádio Orbital':'orbital.pt','Antena 1':'rtp.pt','Antena 2':'rtp.pt','Antena 3':'rtp.pt','RFM':'rfm.pt','Rádio Comercial':'radiocomercial.pt','M80':'m80.pt','Mega Hits':'megahits.fm','TSF':'tsf.pt','Renascença':'renascenca.pt','Smooth FM':'smoothfm.pt','Batida FM':'batida.fm','Nova Era':'radionovaera.pt','Rádio Festival':'radiofestival.com.pt','Rádio NoAr':'radionoar.pt','Rádio Maria':'radiomaria.pt'};
+var st=document.createElement('style');st.textContent='.avatar{position:relative;overflow:hidden;flex:0 0 auto}.avatar img.logo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:4px;box-sizing:border-box}.play{font-size:20px;line-height:1}#pp{font-size:22px;line-height:1}';document.head.appendChild(st);
+var audio=document.getElementById('audio'),pp=document.getElementById('pp'),lastBtn=null,lastKey=null;
+function addLogos(){document.querySelectorAll('#radios .card.radio').forEach(function(card){var h=card.querySelector('h3'),av=card.querySelector('.avatar');if(!h||!av||av.querySelector('img.logo'))return;var d=LOGOS[h.textContent.trim()];if(!d)return;var img=document.createElement('img');img.className='logo';img.alt='Logo '+h.textContent.trim();img.loading='lazy';img.src='https://www.google.com/s2/favicons?domain='+d+'&sz=128';img.onerror=function(){img.remove()};av.appendChild(img)})}
+function sync(){var playing=!audio.paused&&!audio.ended;pp.textContent=playing?'⏸':'▶';pp.setAttribute('aria-label',playing?'Pausar':'Tocar');document.querySelectorAll('[data-radio],[data-song]').forEach(function(b){var on=playing&&b===lastBtn;b.textContent=on?'⏸':'▶';if(b.dataset.radio)b.setAttribute('aria-label',(on?'Pausar ':'Ouvir ')+b.dataset.radio)});if(playing&&lastKey){document.querySelectorAll('[data-radio]').forEach(function(b){if(b.dataset.radio===lastKey){b.textContent='⏸';b.setAttribute('aria-label','Pausar '+lastKey)}})}}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-radio],[data-song]');if(b){lastBtn=b;lastKey=b.dataset.radio||null;setTimeout(sync,50)}},true);
+['playing','pause','ended','error','waiting'].forEach(function(ev){audio.addEventListener(ev,function(){setTimeout(sync,30)})});
+new MutationObserver(function(){addLogos();sync()}).observe(document.getElementById('radios'),{childList:true});
+addLogos();sync();
+})();
+</script>
